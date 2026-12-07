@@ -4,21 +4,14 @@ istream& operator>>(istream& is, __int128_t& x) {
 	string S; is >> S;
 	x = 0;
 	bool f{};
-	for (auto &c : S) {
-		if (c == '-') { f = 1; continue; }
-		x *= 10;
-		x += c - '0';
-	}
+	for (auto &c : S) { if (c == '-') { f = 1; continue; } x *= 10; x += c - '0'; }
 	if (f) x = -x;
 	return is;
 }
 istream& operator>>(istream& is, __uint128_t& x) {
 	string S; is >> S;
 	x = 0;
-	for (auto &c : S) {
-		x *= 10;
-		x += c - '0';
-	}
+	for (auto &c : S) { x *= 10; x += c - '0'; }
 	return is;
 }
 ostream& operator<<(ostream& os, __int128_t x) {
@@ -48,15 +41,9 @@ template <ListLike  R> ostream& operator<<(ostream&, const R&);
 template <ListLike  R> istream& operator>>(istream&, R&&);
 
 template <TupleLike T>
-istream& operator>>(istream& is, T&& t) {
-	apply([&](auto&... x) { (..., (is >> x)); }, t);
-	return is;
-}
+istream& operator>>(istream& is, T&& t) { apply([&](auto&... x) { (..., (is >> x)); }, t); return is; }
 template <ListLike R>
-istream& operator>>(istream& is, R&& a) {
-	for (auto&& x : a) is >> x;
-	return is;
-}
+istream& operator>>(istream& is, R&& a) { for (auto&& x : a) is >> x; return is; }
 template <TupleLike T>
 ostream& operator<<(ostream& os, const T& t) {
 	bool f{};
@@ -151,19 +138,14 @@ template <ListLike R>
 void dump(const R& a) {
 	bool f{};
 	cerr << "[ ";
-	for (const auto& x : a) {
-		cerr << (exchange(f, 1) ? ", " : "");
-		dump(x);
-	}
+	for (const auto& x : a) { cerr << (exchange(f, 1) ? ", " : ""); dump(x); }
 	cerr << " ]";
 }
 
 template <TupleLike T>
 void dump(const T& t) {
 	bool f{};
-	apply([&](const auto&... x) {
-		(..., (cerr << (exchange(f, 1) ? ", " : "( "), dump(x)));
-	}, t);
+	apply([&](const auto&... x) { (..., (cerr << (exchange(f, 1) ? ", " : "( "), dump(x))); }, t);
 	cerr << " )";
 }
 

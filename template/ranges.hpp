@@ -258,7 +258,6 @@ inline constexpr yamadaAdaptorImpl::_Any Any{};
 inline constexpr yamadaAdaptorImpl::_CountIf CountIf{};
 inline constexpr yamadaAdaptorImpl::_Each Each{};
 inline constexpr yamadaAdaptorImpl::_IndexIf IndexIf{};
-inline constexpr yamadaAdaptorImpl::_rIndexIf rIndexIf{};
 inline constexpr yamadaAdaptorImpl::_IsSorted IsSorted{};
 inline constexpr yamadaAdaptorImpl::_IsSortedUntil IsSortedUntil{};
 inline constexpr yamadaAdaptorImpl::_Len Len{};
@@ -266,6 +265,7 @@ inline constexpr yamadaAdaptorImpl::_Max Max{};
 inline constexpr yamadaAdaptorImpl::_MaxIndex MaxIndex{};
 inline constexpr yamadaAdaptorImpl::_Min Min{};
 inline constexpr yamadaAdaptorImpl::_MinIndex MinIndex{};
+inline constexpr yamadaAdaptorImpl::_rIndexIf rIndexIf{};
 inline constexpr yamadaAdaptorImpl::_Sum Sum{};
 
 constexpr auto Fill = ranges::fill;

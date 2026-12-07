@@ -60,14 +60,6 @@
 #define INDEX6(x, y, z, u, v, w) IndexIf << [&](auto x, auto y, auto z, auto u, auto v, auto w)
 #define INDEX(...) OVERLOAD6(__VA_ARGS__, INDEX6, INDEX5, INDEX4, INDEX3, INDEX2, INDEX1)(__VA_ARGS__)
 
-#define RINDEX1(x) rIndexIf << [&](auto x)
-#define RINDEX2(x, y) rIndexIf << [&](auto x, auto y)
-#define RINDEX3(x, y, z) rIndexIf << [&](auto x, auto y, auto z)
-#define RINDEX4(x, y, z, u) rIndexIf << [&](auto x, auto y, auto z, auto u)
-#define RINDEX5(x, y, z, u, v) rIndexIf << [&](auto x, auto y, auto z, auto u, auto v)
-#define RINDEX6(x, y, z, u, v, w) rIndexIf << [&](auto x, auto y, auto z, auto u, auto v, auto w)
-#define RINDEX(...) OVERLOAD6(__VA_ARGS__, RINDEX6, RINDEX5, RINDEX4, RINDEX3, RINDEX2, RINDEX1)(__VA_ARGS__)
-
 #define MAP1(x) Map << [&](auto x)
 #define MAP2(x, y) Map << [&](auto x, auto y)
 #define MAP3(x, y, z) Map << [&](auto x, auto y, auto z)
@@ -107,6 +99,14 @@
 #define MINID5(x, y, z, u, v) MinIndex << [&](auto x, auto y, auto z, auto u, auto v)
 #define MINID6(x, y, z, u, v, w) MinIndex << [&](auto x, auto y, auto z, auto u, auto v, auto w)
 #define MINID(...) OVERLOAD6(__VA_ARGS__, MINID6, MINID5, MINID4, MINID3, MINID2, MINID1)(__VA_ARGS__)
+
+#define RINDEX1(x) rIndexIf << [&](auto x)
+#define RINDEX2(x, y) rIndexIf << [&](auto x, auto y)
+#define RINDEX3(x, y, z) rIndexIf << [&](auto x, auto y, auto z)
+#define RINDEX4(x, y, z, u) rIndexIf << [&](auto x, auto y, auto z, auto u)
+#define RINDEX5(x, y, z, u, v) rIndexIf << [&](auto x, auto y, auto z, auto u, auto v)
+#define RINDEX6(x, y, z, u, v, w) rIndexIf << [&](auto x, auto y, auto z, auto u, auto v, auto w)
+#define RINDEX(...) OVERLOAD6(__VA_ARGS__, RINDEX6, RINDEX5, RINDEX4, RINDEX3, RINDEX2, RINDEX1)(__VA_ARGS__)
 
 #define SORTED(a, b) Sorted << [&](auto a, auto b)
 
