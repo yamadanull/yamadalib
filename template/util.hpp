@@ -7,15 +7,10 @@ using u64 = unsigned long long;
 using i128 = __int128_t;
 using u128 = __uint128_t;
 using lld = long double;
-
-template <typename T>
-using vc = vector<T>;
-template <typename T>
-using vvc = vector<vector<T>>;
-template <typename T>
-using vvvc = vector<vector<vector<T>>>;
-template <typename T>
-using vvvvc = vector<vector<vector<vector<T>>>>;
+template <typename T> using vc = vector<T>;
+template <typename T> using vvc = vector<vector<T>>;
+template <typename T> using vvvc = vector<vector<vector<T>>>;
+template <typename T> using vvvvc = vector<vector<vector<vector<T>>>>;
 using vint = vector<int>;
 using vl = vector<long long>;
 using vd = vector<double>;
@@ -23,10 +18,8 @@ using vs = vector<string>;
 using vvl = vector<vector<long long>>;
 using vvvl = vector<vector<vector<long long>>>;
 using vvvvl = vector<vector<vector<vector<long long>>>>;
-template <typename T>
-using minpq = priority_queue<T, vector<T>, greater<T>>;
-template <typename T>
-using maxpq = priority_queue<T, vector<T>, less<T>>;
+template <typename T> using minpq = priority_queue<T, vector<T>, greater<T>>;
+template <typename T> using maxpq = priority_queue<T, vector<T>, less<T>>;
 using pint = pair<int, int>;
 using pl = pair<ll, ll>;
 using vp = vector<pl>;
@@ -70,7 +63,6 @@ vector<T> mkrui(const vector<T> &v, const bool rev = false) {
 	}
 	return ret;
 };
-
 template <typename T>
 vector<T> mkuni(const vector<T> &v) {
 	vector<T> ret(v);
@@ -78,27 +70,25 @@ vector<T> mkuni(const vector<T> &v) {
 	ret.erase(ranges::unique(ret).begin(), ret.end());
 	return ret;
 }
-
 template <typename F>
 vector<int> mkord(int N, const F &f) {
 	vector<int> ord = views::iota(0, N) | ranges::to<vector>();
 	ranges::sort(ord, f);
 	return ord;
 }
-
 template <typename T>
 vector<int> mkinv(const vector<T> &v) {
 	vector<int> inv(ranges::max(v) + 1, -1);
 	for (int i = 0; i < (int)v.size(); i++) inv[v[i]] = i;
 	return inv;
 }
-
 vector<int> mkiota(int N) { return views::iota(0, N) | ranges::to<vector>(); }
+template <typename T>
+T mkrev(const T &v) { return v | views::reverse | ranges::to<vector>(); }
 
 vector<int> p_mrg(const vector<int> &f, const vector<int> &g) { // g o f
 	return f | views::transform([&](auto a) { return g[a]; }) | ranges::to<vector>();
 }
-
 template <typename T> // f: old_idx -> new_idx
 vector<T> p_shf(const vector<T>& A, const vector<int>& f, const bool inv = false) {
 	int n = A.size();
@@ -107,9 +97,6 @@ vector<T> p_shf(const vector<T>& A, const vector<int>& f, const bool inv = false
 	else for (int i = 0; i < n; i++) ret[i] = A[f[i]];
 	return ret;
 }
-
-template <typename T>
-T mkrev(const T &v) { return v | views::reverse | ranges::to<vector>(); }
 
 template <typename C>
 bool nxp(C &v) { return ranges::next_permutation(v).found; }
@@ -135,10 +122,7 @@ void Product(const int N, const int M, const F& f) { vector<int> A(N, M); Produc
 template <typename T, typename U>
 vector<U> Digits(T a, const U &x, int siz = -1) {
 	vector<U> ret;
-	while (a > 0) {
-		ret.emplace_back(a % x);
-		a /= x;
-	}
+	while (a > 0) ret.emplace_back(a % x), a /= x;
 	if (siz >= 0) ret.resize(siz);
 	return ret;
 }
@@ -148,9 +132,7 @@ vector<U> Digits(T a, const U &x, int siz = -1) {
 template <typename T>
 T Power(T a, long long n, const T &I, const function<void(T &)> &f) {
 	T res = I;
-	for (; n; f(a = a * a), n >>= 1) {
-		if (n & 1) f(res = res * a);
-	}
+	for (; n; f(a = a * a), n >>= 1) if (n & 1) f(res = res * a);
 	return res;
 }
 // T : 整数型のときはオーバーフローに注意する
@@ -175,33 +157,18 @@ vector<T> RotateGrid(const vector<T> &A) {
 	}) | views::reverse | ranges::to<vector<T>>();
 }
 
-template <integral T, typename F>
-T bisect(T l, T r, F f) { // l < r でも l > r でも可能 // !f(l) && f(r) が必要
-	while (abs(r - l) > 1) { T mid = (l + r) / 2; (f(mid) ? r : l) = mid; } 
-	return r;
-}
+template <integral T, typename F> // l < r でも l > r でも可能 // !f(l) && f(r) が必要
+T bisect(T l, T r, F f) { while (abs(r - l) > 1) { T mid = (l + r) / 2; (f(mid) ? r : l) = mid; } return r; }
 template <integral T, typename F> // 判定回数は上限を決め打ちした場合の高々２倍程度
-T bisect(T l, F f) { // !f(l) && f(inf) が必要 (0000...1111...)
-	T r = l + 1;
-	while (!f(r)) r += r - l;
-	return bisect(l, r, f);
-}
+T bisect(T l, F f) { T r = l + 1; while (!f(r)) r += r - l; return bisect(l, r, f); }
 template <integral T, typename F> 
 T bisect(F f) { return bisect(T(0), f); }
-
 template <floating_point T, typename F>
-T bisect(T l, T r, F f, int iter = 100) {
-	while (iter--) { T mid = (l + r) / 2; (f(mid) ? r : l) = mid; } 
-	return l;
-}
+T bisect(T l, T r, F f, int C = 100) { while (C--) { T mid = (l + r) / 2; (f(mid) ? r : l) = mid; } return l; }
 template <floating_point T, typename F>
-T bisect(T l, F f, int iter = 100) {
-	T r = l + 1;
-	while (!f(r)) r += r - l;
-	return bisect(l, r, f, iter);
-}
+T bisect(T l, F f, int C = 100) { T r = l + 1; while (!f(r)) r += r - l; return bisect(l, r, f, C); }
 template <floating_point T, typename F>
-T bisect(F f, int iter = 100) { return bisect(T(0), f, iter); }
+T bisect(F f, int C = 100) { return bisect(T(0), f, C); }
 
 template <typename T0, typename T1, typename T2>
 bool inLR(T0 L, T1 x, T2 R){ return L <= x && x < R; }
@@ -236,21 +203,15 @@ T ceil (T a, T b) { assert(b); if (b < 0) a = -a, b = -b; return a / b + (a % b 
 template <typename T>
 T over (T a, T b) { assert(b); if (b < 0) a = -a, b = -b; return a / b + (a % b >= 0); }
 template <typename T>
-T modulo(T a, T b) { assert(b > 0); T c = a % b; return c < 0 ? c + b : c; }
-
+T modulo(T a, T b){ assert(b > 0); T c = a % b; return c < 0 ? c + b : c; }
 template <typename T>
-pair<T, T> divmod(T a, T b) {
-	assert(b > 0);
-	T q = a / b, r = a % b;
-	if (r < 0) --q, r += b;
-	return {q, r};
-}
+pair<T, T> divmod(T a, T b) { assert(b > 0); T q = a / b, r = a % b; if (r < 0) --q, r += b; return {q, r}; }
 
-template <typename mint, int iter = 1000>
+template <typename mint, int K = 1000>
 string tof(const mint &a) {
-	for (int deno = 1; deno <= iter; deno++) {
+	for (int deno = 1; deno <= K; deno++) {
 		mint inv = ((mint)deno).inverse();
-		for (int nume = 0; nume <= iter; nume++) {
+		for (int nume = 0; nume <= K; nume++) {
 			mint val = inv * nume;
 			if (val == a) {
 				if (deno == 1) return to_string(nume);

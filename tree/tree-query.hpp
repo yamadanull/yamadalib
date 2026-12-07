@@ -38,7 +38,7 @@ struct Tree {
 	Tree(G& _g, int _r = 0) : g(_g), root(_r) { build(); }
 
 	int depth(int u) const { return dp[u]; }
-	int size(int u) const {return sz[u]; }
+	int size(int u) const { return sz[u]; }
 	int par(int u) const { return u == root ? -1 : bl[u][0]; }
 
 	int kth_ancestor(int u, int k) const {

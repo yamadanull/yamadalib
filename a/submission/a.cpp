@@ -1,10 +1,10 @@
 /**
- * date    : 2026-12-07 18:07:29
+ * date    : 2026-12-08 02:15:24
  * author  : yamadanull
  * library : https://github.com/yamadanull/yamadalib/
  */
 
-// ===== BEGIN INCLUDE: template.hpp =====
+// ===== BEGIN INCLUDE: ../../template/multitest-template.hpp =====
 
 #include <bits/stdc++.h>
 using namespace std;
@@ -19,15 +19,10 @@ using u64 = unsigned long long;
 using i128 = __int128_t;
 using u128 = __uint128_t;
 using lld = long double;
-
-template <typename T>
-using vc = vector<T>;
-template <typename T>
-using vvc = vector<vector<T>>;
-template <typename T>
-using vvvc = vector<vector<vector<T>>>;
-template <typename T>
-using vvvvc = vector<vector<vector<vector<T>>>>;
+template <typename T> using vc = vector<T>;
+template <typename T> using vvc = vector<vector<T>>;
+template <typename T> using vvvc = vector<vector<vector<T>>>;
+template <typename T> using vvvvc = vector<vector<vector<vector<T>>>>;
 using vint = vector<int>;
 using vl = vector<long long>;
 using vd = vector<double>;
@@ -35,10 +30,8 @@ using vs = vector<string>;
 using vvl = vector<vector<long long>>;
 using vvvl = vector<vector<vector<long long>>>;
 using vvvvl = vector<vector<vector<vector<long long>>>>;
-template <typename T>
-using minpq = priority_queue<T, vector<T>, greater<T>>;
-template <typename T>
-using maxpq = priority_queue<T, vector<T>, less<T>>;
+template <typename T> using minpq = priority_queue<T, vector<T>, greater<T>>;
+template <typename T> using maxpq = priority_queue<T, vector<T>, less<T>>;
 using pint = pair<int, int>;
 using pl = pair<ll, ll>;
 using vp = vector<pl>;
@@ -82,7 +75,6 @@ vector<T> mkrui(const vector<T> &v, const bool rev = false) {
 	}
 	return ret;
 };
-
 template <typename T>
 vector<T> mkuni(const vector<T> &v) {
 	vector<T> ret(v);
@@ -90,27 +82,25 @@ vector<T> mkuni(const vector<T> &v) {
 	ret.erase(ranges::unique(ret).begin(), ret.end());
 	return ret;
 }
-
 template <typename F>
 vector<int> mkord(int N, const F &f) {
 	vector<int> ord = views::iota(0, N) | ranges::to<vector>();
 	ranges::sort(ord, f);
 	return ord;
 }
-
 template <typename T>
 vector<int> mkinv(const vector<T> &v) {
 	vector<int> inv(ranges::max(v) + 1, -1);
 	for (int i = 0; i < (int)v.size(); i++) inv[v[i]] = i;
 	return inv;
 }
-
 vector<int> mkiota(int N) { return views::iota(0, N) | ranges::to<vector>(); }
+template <typename T>
+T mkrev(const T &v) { return v | views::reverse | ranges::to<vector>(); }
 
 vector<int> p_mrg(const vector<int> &f, const vector<int> &g) { // g o f
 	return f | views::transform([&](auto a) { return g[a]; }) | ranges::to<vector>();
 }
-
 template <typename T> // f: old_idx -> new_idx
 vector<T> p_shf(const vector<T>& A, const vector<int>& f, const bool inv = false) {
 	int n = A.size();
@@ -119,9 +109,6 @@ vector<T> p_shf(const vector<T>& A, const vector<int>& f, const bool inv = false
 	else for (int i = 0; i < n; i++) ret[i] = A[f[i]];
 	return ret;
 }
-
-template <typename T>
-T mkrev(const T &v) { return v | views::reverse | ranges::to<vector>(); }
 
 template <typename C>
 bool nxp(C &v) { return ranges::next_permutation(v).found; }
@@ -147,10 +134,7 @@ void Product(const int N, const int M, const F& f) { vector<int> A(N, M); Produc
 template <typename T, typename U>
 vector<U> Digits(T a, const U &x, int siz = -1) {
 	vector<U> ret;
-	while (a > 0) {
-		ret.emplace_back(a % x);
-		a /= x;
-	}
+	while (a > 0) ret.emplace_back(a % x), a /= x;
 	if (siz >= 0) ret.resize(siz);
 	return ret;
 }
@@ -160,9 +144,7 @@ vector<U> Digits(T a, const U &x, int siz = -1) {
 template <typename T>
 T Power(T a, long long n, const T &I, const function<void(T &)> &f) {
 	T res = I;
-	for (; n; f(a = a * a), n >>= 1) {
-		if (n & 1) f(res = res * a);
-	}
+	for (; n; f(a = a * a), n >>= 1) if (n & 1) f(res = res * a);
 	return res;
 }
 // T : 整数型のときはオーバーフローに注意する
@@ -187,33 +169,18 @@ vector<T> RotateGrid(const vector<T> &A) {
 	}) | views::reverse | ranges::to<vector<T>>();
 }
 
-template <integral T, typename F>
-T bisect(T l, T r, F f) { // l < r でも l > r でも可能 // !f(l) && f(r) が必要
-	while (abs(r - l) > 1) { T mid = (l + r) / 2; (f(mid) ? r : l) = mid; } 
-	return r;
-}
+template <integral T, typename F> // l < r でも l > r でも可能 // !f(l) && f(r) が必要
+T bisect(T l, T r, F f) { while (abs(r - l) > 1) { T mid = (l + r) / 2; (f(mid) ? r : l) = mid; } return r; }
 template <integral T, typename F> // 判定回数は上限を決め打ちした場合の高々２倍程度
-T bisect(T l, F f) { // !f(l) && f(inf) が必要 (0000...1111...)
-	T r = l + 1;
-	while (!f(r)) r += r - l;
-	return bisect(l, r, f);
-}
+T bisect(T l, F f) { T r = l + 1; while (!f(r)) r += r - l; return bisect(l, r, f); }
 template <integral T, typename F> 
 T bisect(F f) { return bisect(T(0), f); }
-
 template <floating_point T, typename F>
-T bisect(T l, T r, F f, int iter = 100) {
-	while (iter--) { T mid = (l + r) / 2; (f(mid) ? r : l) = mid; } 
-	return l;
-}
+T bisect(T l, T r, F f, int C = 100) { while (C--) { T mid = (l + r) / 2; (f(mid) ? r : l) = mid; } return l; }
 template <floating_point T, typename F>
-T bisect(T l, F f, int iter = 100) {
-	T r = l + 1;
-	while (!f(r)) r += r - l;
-	return bisect(l, r, f, iter);
-}
+T bisect(T l, F f, int C = 100) { T r = l + 1; while (!f(r)) r += r - l; return bisect(l, r, f, C); }
 template <floating_point T, typename F>
-T bisect(F f, int iter = 100) { return bisect(T(0), f, iter); }
+T bisect(F f, int C = 100) { return bisect(T(0), f, C); }
 
 template <typename T0, typename T1, typename T2>
 bool inLR(T0 L, T1 x, T2 R){ return L <= x && x < R; }
@@ -248,21 +215,15 @@ T ceil (T a, T b) { assert(b); if (b < 0) a = -a, b = -b; return a / b + (a % b 
 template <typename T>
 T over (T a, T b) { assert(b); if (b < 0) a = -a, b = -b; return a / b + (a % b >= 0); }
 template <typename T>
-T modulo(T a, T b) { assert(b > 0); T c = a % b; return c < 0 ? c + b : c; }
-
+T modulo(T a, T b){ assert(b > 0); T c = a % b; return c < 0 ? c + b : c; }
 template <typename T>
-pair<T, T> divmod(T a, T b) {
-	assert(b > 0);
-	T q = a / b, r = a % b;
-	if (r < 0) --q, r += b;
-	return {q, r};
-}
+pair<T, T> divmod(T a, T b) { assert(b > 0); T q = a / b, r = a % b; if (r < 0) --q, r += b; return {q, r}; }
 
-template <typename mint, int iter = 1000>
+template <typename mint, int K = 1000>
 string tof(const mint &a) {
-	for (int deno = 1; deno <= iter; deno++) {
+	for (int deno = 1; deno <= K; deno++) {
 		mint inv = ((mint)deno).inverse();
-		for (int nume = 0; nume <= iter; nume++) {
+		for (int nume = 0; nume <= K; nume++) {
 			mint val = inv * nume;
 			if (val == a) {
 				if (deno == 1) return to_string(nume);
@@ -539,13 +500,13 @@ struct GEN {
 	auto operator+(auto d) const {
 		return ioImpl::GEN{[p = *this, d](long long i) { return p(i) + d; }};
 	}
-	auto operator--() const { // 前置デクリメントで使う (例: --LL --INT) (後置だと CE)
+	auto operator--() const {
 		return ioImpl::GEN{[p = *this](long long i) { return p(i) - 1; }};
 	}
 	auto operator++() const {
 		return ioImpl::GEN{[p = *this](long long i) { return p(i) + 1; }};
 	}
-	auto operator~() { // 例: BIND(L, R) = ~PR(--LL, LL)[N]()
+	auto operator~() {
 		return ioImpl::GEN{[p = *this](long long i) {
 			auto v = p(i);
 			using T = ranges::range_value_t<decltype(v)>;
@@ -568,7 +529,6 @@ const auto RD = GEN{[](long long) { return read<T>(); }};
 [[maybe_unused]] const auto STR = RD<string>;
 [[maybe_unused]] const auto DBL = RD<double>;
 [[maybe_unused]] const auto LLD = RD<long double>;
-auto CON(auto x) { return GEN{[x = move(x)](long long) { return x; }}; } // CONstant
 auto PR(auto p, auto q) { return GEN{[=](ll i) { return pair{p(i), q(i)}; }}; } // PaiR
 auto TP(auto... p) { return GEN{[=](long long i) { return tuple{p(i)...}; }}; } // TuPle
 
@@ -582,7 +542,6 @@ using ioImpl::CHR;
 using ioImpl::STR;
 using ioImpl::DBL;
 using ioImpl::LLD;
-using ioImpl::CON;
 using ioImpl::PR;
 using ioImpl::TP;
 
@@ -737,35 +696,6 @@ struct _IndexIf : ranges::range_adaptor_closure<_IndexIf<F>> {
 	auto operator<<(G&& g) const { return _IndexIf<decay_t<G>>(forward<G>(g)); }
 };
 
-template <class T>
-struct _rIndex : ranges::range_adaptor_closure<_rIndex<T>> {
-	T x;
-	explicit _rIndex(T x) : x(x) {}
-	template <ranges::forward_range R>
-	auto operator()(R&& r) const {
-		auto beg = ranges::begin(r);
-		return ranges::distance(beg, ranges::find_last(beg, ranges::end(r), x).begin());
-	}
-};
-
-template <class F = identity>
-struct _rIndexIf : ranges::range_adaptor_closure<_rIndexIf<F>> {
-	F f;
-	constexpr _rIndexIf() requires default_initializable<F> = default;
-	constexpr explicit _rIndexIf(F f) : f(move(f)) {}
-	template <ranges::forward_range R>
-	auto operator()(R&& r) const {
-		auto beg = ranges::begin(r);
-		auto itr = ranges::find_last_if(beg, ranges::end(r), [f = f](auto&& t) mutable -> decltype(auto) {
-			if constexpr (invocable<decltype(f)&, decltype(t)>) return invoke(f, forward<decltype(t)>(t));
-			else return apply(f, forward<decltype(t)>(t));
-		}).begin();
-		return ranges::distance(beg, itr);
-	}
-	template <class G>
-	auto operator<<(G&& g) const { return _rIndexIf<decay_t<G>>(forward<G>(g)); }
-};
-
 struct _IsSorted : ranges::range_adaptor_closure<_IsSorted> {
 	template <ranges::input_range R>
 	auto operator()(R&& r) const { return ranges::is_sorted(forward<R>(r)); }
@@ -847,6 +777,35 @@ struct _MinIndex : ranges::range_adaptor_closure<_MinIndex<F>> {
 	auto operator<<(G&& g) const { return _MinIndex<decay_t<G>>(forward<G>(g)); }
 };
 
+template <class T>
+struct _rIndex : ranges::range_adaptor_closure<_rIndex<T>> {
+	T x;
+	explicit _rIndex(T x) : x(x) {}
+	template <ranges::forward_range R>
+	auto operator()(R&& r) const {
+		auto beg = ranges::begin(r);
+		return ranges::distance(beg, ranges::find_last(beg, ranges::end(r), x).begin());
+	}
+};
+
+template <class F = identity>
+struct _rIndexIf : ranges::range_adaptor_closure<_rIndexIf<F>> {
+	F f;
+	constexpr _rIndexIf() requires default_initializable<F> = default;
+	constexpr explicit _rIndexIf(F f) : f(move(f)) {}
+	template <ranges::forward_range R>
+	auto operator()(R&& r) const {
+		auto beg = ranges::begin(r);
+		auto itr = ranges::find_last_if(beg, ranges::end(r), [f = f](auto&& t) mutable -> decltype(auto) {
+			if constexpr (invocable<decltype(f)&, decltype(t)>) return invoke(f, forward<decltype(t)>(t));
+			else return apply(f, forward<decltype(t)>(t));
+		}).begin();
+		return ranges::distance(beg, itr);
+	}
+	template <class G>
+	auto operator<<(G&& g) const { return _rIndexIf<decay_t<G>>(forward<G>(g)); }
+};
+
 template <class F = identity>
 struct _Sum : ranges::range_adaptor_closure<_Sum<F>> {
 	F f;
@@ -881,7 +840,9 @@ inline constexpr yamadaAdaptorImpl::_IsSorted IsSorted{};
 inline constexpr yamadaAdaptorImpl::_IsSortedUntil IsSortedUntil{};
 inline constexpr yamadaAdaptorImpl::_Len Len{};
 inline constexpr yamadaAdaptorImpl::_Max Max{};
+inline constexpr yamadaAdaptorImpl::_MaxIndex MaxIndex{};
 inline constexpr yamadaAdaptorImpl::_Min Min{};
+inline constexpr yamadaAdaptorImpl::_MinIndex MinIndex{};
 inline constexpr yamadaAdaptorImpl::_Sum Sum{};
 
 constexpr auto Fill = ranges::fill;
@@ -993,13 +954,69 @@ constexpr auto Zip = views::zip;
 #define OVERLOAD6(a, b, c, d, e, f, g, ...) g
 #define OVERLOAD7(a, b, c, d, e, f, g, h, ...) h
 
-#define FORE1(x, v) for (auto&& x : v)
-#define FORE2(x, y, v) for (auto&& [x, y] : v)
-#define FORE3(x, y, z, v) for (auto&& [x, y, z] : v)
-#define FORE4(x, y, z, u, v) for (auto&& [x, y, z, u] : v)
-#define FORE5(x, y, z, t, u, v) for (auto&& [x, y, z, t, u] : v)
-#define FORE6(x, y, z, s, t, u, v) for (auto&& [x, y, z, s, t, u] : v)
-#define each(...) OVERLOAD7(__VA_ARGS__, FORE6, FORE5, FORE4, FORE3, FORE2, FORE1)(__VA_ARGS__)
+#define ALL1(x) All << [&](auto x)
+#define ALL2(x, y) All << [&](auto x, auto y)
+#define ALL3(x, y, z) All << [&](auto x, auto y, auto z)
+#define ALL4(x, y, z, u) All << [&](auto x, auto y, auto z, auto u)
+#define ALL5(x, y, z, u, v) All << [&](auto x, auto y, auto z, auto u, auto v)
+#define ALL6(x, y, z, u, v, w) All << [&](auto x, auto y, auto z, auto u, auto v, auto w)
+#define ALL(...) OVERLOAD6(__VA_ARGS__, ALL6, ALL5, ALL4, ALL3, ALL2, ALL1)(__VA_ARGS__)
+
+#define ANY1(x) Any << [&](auto x)
+#define ANY2(x, y) Any << [&](auto x, auto y)
+#define ANY3(x, y, z) Any << [&](auto x, auto y, auto z)
+#define ANY4(x, y, z, u) Any << [&](auto x, auto y, auto z, auto u)
+#define ANY5(x, y, z, u, v) Any << [&](auto x, auto y, auto z, auto u, auto v)
+#define ANY6(x, y, z, u, v, w) Any << [&](auto x, auto y, auto z, auto u, auto v, auto w)
+#define ANY(...) OVERLOAD6(__VA_ARGS__, ANY6, ANY5, ANY4, ANY3, ANY2, ANY1)(__VA_ARGS__)
+
+#define COUNT1(x) CountIf << [&](auto x)
+#define COUNT2(x, y) CountIf << [&](auto x, auto y)
+#define COUNT3(x, y, z) CountIf << [&](auto x, auto y, auto z)
+#define COUNT4(x, y, z, u) CountIf << [&](auto x, auto y, auto z, auto u)
+#define COUNT5(x, y, z, u, v) CountIf << [&](auto x, auto y, auto z, auto u, auto v)
+#define COUNT6(x, y, z, u, v, w) CountIf << [&](auto x, auto y, auto z, auto u, auto v, auto w)
+#define COUNT(...) OVERLOAD6(__VA_ARGS__, COUNT6, COUNT5, COUNT4, COUNT3, COUNT2, COUNT1)(__VA_ARGS__)
+
+#define DROP1(x) DropWhile << [&](auto x)
+#define DROP2(x, y) DropWhile << [&](auto x, auto y)
+#define DROP3(x, y, z) DropWhile << [&](auto x, auto y, auto z)
+#define DROP4(x, y, z, u) DropWhile << [&](auto x, auto y, auto z, auto u)
+#define DROP5(x, y, z, u, v) DropWhile << [&](auto x, auto y, auto z, auto u, auto v)
+#define DROP6(x, y, z, u, v, w) DropWhile << [&](auto x, auto y, auto z, auto u, auto v, auto w)
+#define DROP(...) OVERLOAD6(__VA_ARGS__, DROP6, DROP5, DROP4, DROP3, DROP2, DROP1)(__VA_ARGS__)
+
+#define EH1(x) Each << [&](auto x)
+#define EH2(x, y) Each << [&](auto x, auto y)
+#define EH3(x, y, z) Each << [&](auto x, auto y, auto z)
+#define EH4(x, y, z, u) Each << [&](auto x, auto y, auto z, auto u)
+#define EH5(x, y, z, u, v) Each << [&](auto x, auto y, auto z, auto u, auto v)
+#define EH6(x, y, z, u, v, w) Each << [&](auto x, auto y, auto z, auto u, auto v, auto w)
+#define EH(...) OVERLOAD6(__VA_ARGS__, EH6, EH5, EH4, EH3, EH2, EH1)(__VA_ARGS__)
+
+#define FILTER1(x) Filter << [&](auto x)
+#define FILTER2(x, y) Filter << [&](auto x, auto y)
+#define FILTER3(x, y, z) Filter << [&](auto x, auto y, auto z)
+#define FILTER4(x, y, z, u) Filter << [&](auto x, auto y, auto z, auto u)
+#define FILTER5(x, y, z, u, v) Filter << [&](auto x, auto y, auto z, auto u, auto v)
+#define FILTER6(x, y, z, u, v, w) Filter << [&](auto x, auto y, auto z, auto u, auto v, auto w)
+#define FILTER(...) OVERLOAD6(__VA_ARGS__, FILTER6, FILTER5, FILTER4, FILTER3, FILTER2, FILTER1)(__VA_ARGS__)
+
+#define INDEX1(x) IndexIf << [&](auto x)
+#define INDEX2(x, y) IndexIf << [&](auto x, auto y)
+#define INDEX3(x, y, z) IndexIf << [&](auto x, auto y, auto z)
+#define INDEX4(x, y, z, u) IndexIf << [&](auto x, auto y, auto z, auto u)
+#define INDEX5(x, y, z, u, v) IndexIf << [&](auto x, auto y, auto z, auto u, auto v)
+#define INDEX6(x, y, z, u, v, w) IndexIf << [&](auto x, auto y, auto z, auto u, auto v, auto w)
+#define INDEX(...) OVERLOAD6(__VA_ARGS__, INDEX6, INDEX5, INDEX4, INDEX3, INDEX2, INDEX1)(__VA_ARGS__)
+
+#define RINDEX1(x) rIndexIf << [&](auto x)
+#define RINDEX2(x, y) rIndexIf << [&](auto x, auto y)
+#define RINDEX3(x, y, z) rIndexIf << [&](auto x, auto y, auto z)
+#define RINDEX4(x, y, z, u) rIndexIf << [&](auto x, auto y, auto z, auto u)
+#define RINDEX5(x, y, z, u, v) rIndexIf << [&](auto x, auto y, auto z, auto u, auto v)
+#define RINDEX6(x, y, z, u, v, w) rIndexIf << [&](auto x, auto y, auto z, auto u, auto v, auto w)
+#define RINDEX(...) OVERLOAD6(__VA_ARGS__, RINDEX6, RINDEX5, RINDEX4, RINDEX3, RINDEX2, RINDEX1)(__VA_ARGS__)
 
 #define MAP1(x) Map << [&](auto x)
 #define MAP2(x, y) Map << [&](auto x, auto y)
@@ -1009,13 +1026,63 @@ constexpr auto Zip = views::zip;
 #define MAP6(x, y, z, u, v, w) Map << [&](auto x, auto y, auto z, auto u, auto v, auto w)
 #define MAP(...) OVERLOAD6(__VA_ARGS__, MAP6, MAP5, MAP4, MAP3, MAP2, MAP1)(__VA_ARGS__)
 
-#define EH1(x) Each << [&](auto x)
-#define EH2(x, y) Each << [&](auto x, auto y)
-#define EH3(x, y, z) Each << [&](auto x, auto y, auto z)
-#define EH4(x, y, z, u) Each << [&](auto x, auto y, auto z, auto u)
-#define EH5(x, y, z, u, v) Each << [&](auto x, auto y, auto z, auto u, auto v)
-#define EH6(x, y, z, u, v, w) Each << [&](auto x, auto y, auto z, auto u, auto v, auto w)
-#define EH(...) OVERLOAD6(__VA_ARGS__, EH6, EH5, EH4, EH3, EH2, EH1)(__VA_ARGS__)
+#define MAX1(x) Max << [&](auto x)
+#define MAX2(x, y) Max << [&](auto x, auto y)
+#define MAX3(x, y, z) Max << [&](auto x, auto y, auto z)
+#define MAX4(x, y, z, u) Max << [&](auto x, auto y, auto z, auto u)
+#define MAX5(x, y, z, u, v) Max << [&](auto x, auto y, auto z, auto u, auto v)
+#define MAX6(x, y, z, u, v, w) Max << [&](auto x, auto y, auto z, auto u, auto v, auto w)
+#define MAX(...) OVERLOAD6(__VA_ARGS__, MAX6, MAX5, MAX4, MAX3, MAX2, MAX1)(__VA_ARGS__)
+
+#define MAXID1(x) MaxIndex << [&](auto x)
+#define MAXID2(x, y) MaxIndex << [&](auto x, auto y)
+#define MAXID3(x, y, z) MaxIndex << [&](auto x, auto y, auto z)
+#define MAXID4(x, y, z, u) MaxIndex << [&](auto x, auto y, auto z, auto u)
+#define MAXID5(x, y, z, u, v) MaxIndex << [&](auto x, auto y, auto z, auto u, auto v)
+#define MAXID6(x, y, z, u, v, w) MaxIndex << [&](auto x, auto y, auto z, auto u, auto v, auto w)
+#define MAXID(...) OVERLOAD6(__VA_ARGS__, MAXID6, MAXID5, MAXID4, MAXID3, MAXID2, MAXID1)(__VA_ARGS__)
+
+#define MIN1(x) Min << [&](auto x)
+#define MIN2(x, y) Min << [&](auto x, auto y)
+#define MIN3(x, y, z) Min << [&](auto x, auto y, auto z)
+#define MIN4(x, y, z, u) Min << [&](auto x, auto y, auto z, auto u)
+#define MIN5(x, y, z, u, v) Min << [&](auto x, auto y, auto z, auto u, auto v)
+#define MIN6(x, y, z, u, v, w) Min << [&](auto x, auto y, auto z, auto u, auto v, auto w)
+#define MIN(...) OVERLOAD6(__VA_ARGS__, MIN6, MIN5, MIN4, MIN3, MIN2, MIN1)(__VA_ARGS__)
+
+#define MINID1(x) MinIndex << [&](auto x)
+#define MINID2(x, y) MinIndex << [&](auto x, auto y)
+#define MINID3(x, y, z) MinIndex << [&](auto x, auto y, auto z)
+#define MINID4(x, y, z, u) MinIndex << [&](auto x, auto y, auto z, auto u)
+#define MINID5(x, y, z, u, v) MinIndex << [&](auto x, auto y, auto z, auto u, auto v)
+#define MINID6(x, y, z, u, v, w) MinIndex << [&](auto x, auto y, auto z, auto u, auto v, auto w)
+#define MINID(...) OVERLOAD6(__VA_ARGS__, MINID6, MINID5, MINID4, MINID3, MINID2, MINID1)(__VA_ARGS__)
+
+#define SORTED(a, b) Sorted << [&](auto a, auto b)
+
+#define SUM1(x) Sum << [&](auto x)
+#define SUM2(x, y) Sum << [&](auto x, auto y)
+#define SUM3(x, y, z) Sum << [&](auto x, auto y, auto z)
+#define SUM4(x, y, z, u) Sum << [&](auto x, auto y, auto z, auto u)
+#define SUM5(x, y, z, u, v) Sum << [&](auto x, auto y, auto z, auto u, auto v)
+#define SUM6(x, y, z, u, v, w) Sum << [&](auto x, auto y, auto z, auto u, auto v, auto w)
+#define SUM(...) OVERLOAD6(__VA_ARGS__, SUM6, SUM5, SUM4, SUM3, SUM2, SUM1)(__VA_ARGS__)
+
+#define TAKE1(x) TakeWhile << [&](auto x)
+#define TAKE2(x, y) TakeWhile << [&](auto x, auto y)
+#define TAKE3(x, y, z) TakeWhile << [&](auto x, auto y, auto z)
+#define TAKE4(x, y, z, u) TakeWhile << [&](auto x, auto y, auto z, auto u)
+#define TAKE5(x, y, z, u, v) TakeWhile << [&](auto x, auto y, auto z, auto u, auto v)
+#define TAKE6(x, y, z, u, v, w) TakeWhile << [&](auto x, auto y, auto z, auto u, auto v, auto w)
+#define TAKE(...) OVERLOAD6(__VA_ARGS__, TAKE6, TAKE5, TAKE4, TAKE3, TAKE2, TAKE1)(__VA_ARGS__)
+
+#define FORE1(x, v) for (auto&& x : v)
+#define FORE2(x, y, v) for (auto&& [x, y] : v)
+#define FORE3(x, y, z, v) for (auto&& [x, y, z] : v)
+#define FORE4(x, y, z, u, v) for (auto&& [x, y, z, u] : v)
+#define FORE5(x, y, z, t, u, v) for (auto&& [x, y, z, t, u] : v)
+#define FORE6(x, y, z, s, t, u, v) for (auto&& [x, y, z, s, t, u] : v)
+#define each(...) OVERLOAD7(__VA_ARGS__, FORE6, FORE5, FORE4, FORE3, FORE2, FORE1)(__VA_ARGS__)
 
 #define FOR1(a) for (long long _ = 0; _ < (long long)(a); ++_)
 #define FOR2(i, a) for (long long i = 0; i < (long long)(a); ++i)
@@ -1049,11 +1116,33 @@ constexpr auto Zip = views::zip;
 namespace yamada {
 void solve();
 }
-int main() { yamada::solve(); }
-// ===== END INCLUDE: template.hpp =====
-
+int main() { int T; cin >> T; while (T--) yamada::solve(); }
+// ===== END INCLUDE: ../../template/multitest-template.hpp =====
+ 
+const int LG=7;
 void yamada::solve()
 {
-	vc<int>A{3,1,4,1,5};
-	A|Enumerate|EH(i,a){err(i,a);};
+	IN(N,A=LL*N);
+	ll sumor=0;
+	vl cnt(1<<LG);
+	each(a,A)cnt[a]++;
+	each(a,A)sumor|=a;
+ 
+	ll ans=0;
+	repr(t,LG){
+		if(!gbit(sumor,t))continue;
+		ll msk=sumor&~MSK(t+1);
+		each(a,A)if(a>>t&1)msk&=~a;
+		vl dp(1<<LG,infLL); // tが0であるものを最低限採用してmskを全部立たせる
+		dp[0]=0;
+		rep(nsk,1<<LG)if((msk&nsk)==nsk){
+			rep(ksk,1<<LG)if(cnt[ksk]){
+				amin(dp[(nsk|ksk)&msk],dp[nsk]+1);
+			}
+		}
+		ll bns=-dp[msk];
+		rep(a,1<<LG)if(!gbit(a,t))bns+=cnt[a];
+		if(bns<N)amax(ans,bns);
+	}
+	out=ans;
 }

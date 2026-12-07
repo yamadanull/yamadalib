@@ -119,35 +119,6 @@ struct _IndexIf : ranges::range_adaptor_closure<_IndexIf<F>> {
 	auto operator<<(G&& g) const { return _IndexIf<decay_t<G>>(forward<G>(g)); }
 };
 
-template <class T>
-struct _rIndex : ranges::range_adaptor_closure<_rIndex<T>> {
-	T x;
-	explicit _rIndex(T x) : x(x) {}
-	template <ranges::forward_range R>
-	auto operator()(R&& r) const {
-		auto beg = ranges::begin(r);
-		return ranges::distance(beg, ranges::find_last(beg, ranges::end(r), x).begin());
-	}
-};
-
-template <class F = identity>
-struct _rIndexIf : ranges::range_adaptor_closure<_rIndexIf<F>> {
-	F f;
-	constexpr _rIndexIf() requires default_initializable<F> = default;
-	constexpr explicit _rIndexIf(F f) : f(move(f)) {}
-	template <ranges::forward_range R>
-	auto operator()(R&& r) const {
-		auto beg = ranges::begin(r);
-		auto itr = ranges::find_last_if(beg, ranges::end(r), [f = f](auto&& t) mutable -> decltype(auto) {
-			if constexpr (invocable<decltype(f)&, decltype(t)>) return invoke(f, forward<decltype(t)>(t));
-			else return apply(f, forward<decltype(t)>(t));
-		}).begin();
-		return ranges::distance(beg, itr);
-	}
-	template <class G>
-	auto operator<<(G&& g) const { return _rIndexIf<decay_t<G>>(forward<G>(g)); }
-};
-
 struct _IsSorted : ranges::range_adaptor_closure<_IsSorted> {
 	template <ranges::input_range R>
 	auto operator()(R&& r) const { return ranges::is_sorted(forward<R>(r)); }
@@ -229,6 +200,35 @@ struct _MinIndex : ranges::range_adaptor_closure<_MinIndex<F>> {
 	auto operator<<(G&& g) const { return _MinIndex<decay_t<G>>(forward<G>(g)); }
 };
 
+template <class T>
+struct _rIndex : ranges::range_adaptor_closure<_rIndex<T>> {
+	T x;
+	explicit _rIndex(T x) : x(x) {}
+	template <ranges::forward_range R>
+	auto operator()(R&& r) const {
+		auto beg = ranges::begin(r);
+		return ranges::distance(beg, ranges::find_last(beg, ranges::end(r), x).begin());
+	}
+};
+
+template <class F = identity>
+struct _rIndexIf : ranges::range_adaptor_closure<_rIndexIf<F>> {
+	F f;
+	constexpr _rIndexIf() requires default_initializable<F> = default;
+	constexpr explicit _rIndexIf(F f) : f(move(f)) {}
+	template <ranges::forward_range R>
+	auto operator()(R&& r) const {
+		auto beg = ranges::begin(r);
+		auto itr = ranges::find_last_if(beg, ranges::end(r), [f = f](auto&& t) mutable -> decltype(auto) {
+			if constexpr (invocable<decltype(f)&, decltype(t)>) return invoke(f, forward<decltype(t)>(t));
+			else return apply(f, forward<decltype(t)>(t));
+		}).begin();
+		return ranges::distance(beg, itr);
+	}
+	template <class G>
+	auto operator<<(G&& g) const { return _rIndexIf<decay_t<G>>(forward<G>(g)); }
+};
+
 template <class F = identity>
 struct _Sum : ranges::range_adaptor_closure<_Sum<F>> {
 	F f;
@@ -263,7 +263,9 @@ inline constexpr yamadaAdaptorImpl::_IsSorted IsSorted{};
 inline constexpr yamadaAdaptorImpl::_IsSortedUntil IsSortedUntil{};
 inline constexpr yamadaAdaptorImpl::_Len Len{};
 inline constexpr yamadaAdaptorImpl::_Max Max{};
+inline constexpr yamadaAdaptorImpl::_MaxIndex MaxIndex{};
 inline constexpr yamadaAdaptorImpl::_Min Min{};
+inline constexpr yamadaAdaptorImpl::_MinIndex MinIndex{};
 inline constexpr yamadaAdaptorImpl::_Sum Sum{};
 
 constexpr auto Fill = ranges::fill;

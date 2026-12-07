@@ -42,13 +42,13 @@ struct GEN {
 	auto operator+(auto d) const {
 		return ioImpl::GEN{[p = *this, d](long long i) { return p(i) + d; }};
 	}
-	auto operator--() const { // 前置デクリメントで使う (例: --LL --INT) (後置だと CE)
+	auto operator--() const {
 		return ioImpl::GEN{[p = *this](long long i) { return p(i) - 1; }};
 	}
 	auto operator++() const {
 		return ioImpl::GEN{[p = *this](long long i) { return p(i) + 1; }};
 	}
-	auto operator~() { // 例: BIND(L, R) = ~PR(--LL, LL)[N]()
+	auto operator~() {
 		return ioImpl::GEN{[p = *this](long long i) {
 			auto v = p(i);
 			using T = ranges::range_value_t<decltype(v)>;
@@ -71,7 +71,6 @@ const auto RD = GEN{[](long long) { return read<T>(); }};
 [[maybe_unused]] const auto STR = RD<string>;
 [[maybe_unused]] const auto DBL = RD<double>;
 [[maybe_unused]] const auto LLD = RD<long double>;
-auto CON(auto x) { return GEN{[x = move(x)](long long) { return x; }}; } // CONstant
 auto PR(auto p, auto q) { return GEN{[=](ll i) { return pair{p(i), q(i)}; }}; } // PaiR
 auto TP(auto... p) { return GEN{[=](long long i) { return tuple{p(i)...}; }}; } // TuPle
 
@@ -85,7 +84,6 @@ using ioImpl::CHR;
 using ioImpl::STR;
 using ioImpl::DBL;
 using ioImpl::LLD;
-using ioImpl::CON;
 using ioImpl::PR;
 using ioImpl::TP;
 
