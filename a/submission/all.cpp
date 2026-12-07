@@ -1,13 +1,12 @@
 /**
- * date    : 2026-11-22 19:12:17
+ * date    : 2026-12-07 18:07:29
  * author  : yamadanull
  * library : https://github.com/yamadanull/yamadalib/
  */
 
-// ===== BEGIN INCLUDE: ../../template/multitest-template.hpp =====
+// ===== BEGIN INCLUDE: template.hpp =====
 
 #include <bits/stdc++.h>
-#include <cassert>
 using namespace std;
 
 // ===== BEGIN INCLUDE: util.hpp =====
@@ -40,11 +39,11 @@ template <typename T>
 using minpq = priority_queue<T, vector<T>, greater<T>>;
 template <typename T>
 using maxpq = priority_queue<T, vector<T>, less<T>>;
-
 using pint = pair<int, int>;
 using pl = pair<ll, ll>;
-using vp = vc<pl>;
-using vvp = vvc<pl>;
+using vp = vector<pl>;
+using vvp = vector<vector<pl>>;
+using str = string;
 
 template <typename T>
 int len(const T &t) { return t.size(); }
@@ -61,9 +60,6 @@ template <typename T, typename U>
 pair<T, U> mkp(const T &t, const U &u) { return make_pair(t, u); }
 template <typename... Args>
 tuple<Args...> mkt(const Args&... args) { return make_tuple(args...); }
-
-template <ranges::input_range R>
-ranges::range_value_t<R> Sum(const R &v) { return ranges::fold_left(v, ranges::range_value_t<R>(0), plus()); }
 
 template <typename T>
 int lb(const vector<T> &v, const T &a) { return ranges::lower_bound(v, a) - v.begin(); }
@@ -130,18 +126,18 @@ T mkrev(const T &v) { return v | views::reverse | ranges::to<vector>(); }
 template <typename C>
 bool nxp(C &v) { return ranges::next_permutation(v).found; }
 template <typename F>
-void nxp(int N, F f) {
+void nxp(int N, const F& f) {
 	auto a = views::iota(0, N) | ranges::to<vector>();
 	do { f(a); } while (nxp(a));
 }
 
 // i 要素目 : [0, A[i])
-template <typename F>
-void Product(const vector<int> &A, const F& f) {
-	vector<int> cur;
+template <typename T, typename F>
+void Product(const vector<T>& A, const F& f) {
+	vector<T> cur;
 	[&](this auto dfs, int i) -> void {
 		if (i == (int)A.size()) { f(cur); return; }
-		for (int j = 0; j < A[i]; j++) cur.emplace_back(j), dfs(i + 1), cur.pop_back();
+		for (T j = 0; j < A[i]; j++) cur.emplace_back(j), dfs(i + 1), cur.pop_back();
 	}(0);
 }
 // i 要素目 : [0, M)
@@ -149,7 +145,7 @@ template <typename F>
 void Product(const int N, const int M, const F& f) { vector<int> A(N, M); Product(A, f); }
 
 template <typename T, typename U>
-vector<U> Digit(T a, const U &x, int siz = -1) {
+vector<U> Digits(T a, const U &x, int siz = -1) {
 	vector<U> ret;
 	while (a > 0) {
 		ret.emplace_back(a % x);
@@ -192,38 +188,35 @@ vector<T> RotateGrid(const vector<T> &A) {
 }
 
 template <integral T, typename F>
-T bsearch(T ok, T ng, F f) { // ok < ng でも ok > ng でも可能 // f(ok) && !f(ng) が必要
-	while (abs(ok - ng) > 1) { T mid = (ok + ng) / 2; (f(mid) ? ok : ng) = mid; } 
-	return ok;
+T bisect(T l, T r, F f) { // l < r でも l > r でも可能 // !f(l) && f(r) が必要
+	while (abs(r - l) > 1) { T mid = (l + r) / 2; (f(mid) ? r : l) = mid; } 
+	return r;
 }
 template <integral T, typename F> // 判定回数は上限を決め打ちした場合の高々２倍程度
-T bsearch(T l, F f) { // !f(l) && f(inf) が必要 (0000...1111...)
+T bisect(T l, F f) { // !f(l) && f(inf) が必要 (0000...1111...)
 	T r = l + 1;
 	while (!f(r)) r += r - l;
-	return bsearch(r, l, f);
+	return bisect(l, r, f);
 }
 template <integral T, typename F> 
-T bsearch(F f) { return bsearch(T(0), f); }
+T bisect(F f) { return bisect(T(0), f); }
 
 template <floating_point T, typename F>
-T bsearch(T ok, T ng, F f, int iter = 100) {
-	while (iter--) { T mid = (ok + ng) / 2; (f(mid) ? ok : ng) = mid; } 
-	return ng;
+T bisect(T l, T r, F f, int iter = 100) {
+	while (iter--) { T mid = (l + r) / 2; (f(mid) ? r : l) = mid; } 
+	return l;
 }
 template <floating_point T, typename F>
-T bsearch(T l, F f, int iter = 100) {
+T bisect(T l, F f, int iter = 100) {
 	T r = l + 1;
 	while (!f(r)) r += r - l;
-	return bsearch(r, l, f, iter);
+	return bisect(l, r, f, iter);
 }
 template <floating_point T, typename F>
-T bsearch(F f, int iter = 100) { return bsearch(T(0), f, iter); }
+T bisect(F f, int iter = 100) { return bisect(T(0), f, iter); }
 
 template <typename T0, typename T1, typename T2>
 bool inLR(T0 L, T1 x, T2 R){ return L <= x && x < R; }
-bool YESNO(bool b) { cout << (b ? "YES\n" : "NO\n"); return b; }
-bool YesNo(bool b) { cout << (b ? "Yes\n" : "No\n"); return b; }
-bool yesno(bool b) { cout << (b ? "yes\n" : "no\n"); return b; }
 
 long long Isqrt(long long n) {
 	if (n <= 0) return 0;
@@ -385,12 +378,39 @@ ostream& operator<<(ostream& os, const R& a) {
 
 template <class... T>
 void in(T&&... x) { (cin >> ... >> x); }
-template <class... T>
-void out (const T&... x) { bool f{}; (..., (cout << (exchange(f, 1) ? " " : "") << x)); cout << '\n'; }
-template <class... T> // "Flush after OUT"
-void fout(const T&... x) { bool f{}; (..., (cout << (exchange(f, 1) ? " " : "") << x)); cout << endl; }
-template <class... T> // "WithOUT ln"
-void wout(const T&... x) { bool f{}; (..., (cout << (exchange(f, 1) ? " " : "") << x)); }
+
+template <bool FLUSH = false>
+struct _out {
+	template <class T>
+	void operator=(const T& x) const {
+		cout << x << "\n";
+		if constexpr (FLUSH) cout.flush();
+	}
+	template <class... T>
+	void operator()(const T&... x) const {
+		bool f{};
+		(..., (cout << (exchange(f, 1) ? " " : "") << x));
+		cout << '\n';
+		if constexpr (FLUSH) cout.flush();
+	}
+};
+struct _YESNO {
+	bool operator= (const bool& b) const { cout << (b ? "YES\n" : "NO\n"); return b; }
+	bool operator()(const bool& b) const { cout << (b ? "YES\n" : "NO\n"); return b; }
+};
+struct _YesNo {
+	bool operator= (const bool& b) const { cout << (b ? "Yes\n" : "No\n"); return b; }
+	bool operator()(const bool& b) const { cout << (b ? "Yes\n" : "No\n"); return b; }
+};
+struct _yesno {
+	bool operator= (const bool& b) const { cout << (b ? "yes\n" : "no\n"); return b; }
+	bool operator()(const bool& b) const { cout << (b ? "yes\n" : "no\n"); return b; }
+};
+inline constexpr _out<false> out{};
+inline constexpr _out<true> fout{};
+inline constexpr _YESNO YESNO{};
+inline constexpr _YesNo YesNo{};
+inline constexpr _yesno yesno{};
 
 struct IoSetupYamada {
 	IoSetupYamada() {
@@ -476,7 +496,6 @@ void trace(const T&... x) {
 // ===== END INCLUDE: io.hpp =====
 // ===== BEGIN INCLUDE: io-extension.hpp =====
 namespace yamada {
-// https://github.com/tatyam-prime/kyopro_library/blob/master/template/cpin.md
 namespace ioImpl {
 
 struct EVAL_TAG {};
@@ -526,7 +545,7 @@ struct GEN {
 	auto operator++() const {
 		return ioImpl::GEN{[p = *this](long long i) { return p(i) + 1; }};
 	}
-	auto operator~() { // 例: IN(BIND(L, R) = ~PR(--LL, LL)[N])
+	auto operator~() { // 例: BIND(L, R) = ~PR(--LL, LL)[N]()
 		return ioImpl::GEN{[p = *this](long long i) {
 			auto v = p(i);
 			using T = ranges::range_value_t<decltype(v)>;
@@ -569,7 +588,7 @@ using ioImpl::TP;
 
 }  // namespace yamada
 
-#define IN(...) __VA_OPT__(IOIMPL_E3(IOIMPL_EACH(__VA_ARGS__))) // これ衝突怖い
+#define IN(...) __VA_OPT__(IOIMPL_E3(IOIMPL_EACH(__VA_ARGS__)))
 #define BIND(...) ([__VA_ARGS__])
 
 #define IOIMPL_E0(...) __VA_ARGS__
@@ -598,79 +617,415 @@ using ioImpl::TP;
 // ===== END INCLUDE: io-extension.hpp =====
 // ===== BEGIN INCLUDE: ranges.hpp =====
 namespace yamada {
-constexpr auto All = ranges::all_of; // of なし (Python に合わせている）
-constexpr auto Any = ranges::any_of; // 同上
-constexpr auto BinarySearch = ranges::binary_search;
-constexpr auto Contains = ranges::contains;
-constexpr auto Copy = ranges::copy;
-constexpr auto Count = ranges::count;
-constexpr auto CountIf = ranges::count_if;
+
+namespace yamadaAdaptorImpl {
+
+template <class F = identity>
+struct _All : ranges::range_adaptor_closure<_All<F>> {
+	F f;
+	constexpr _All() requires default_initializable<F> = default;
+	constexpr explicit _All(F f) : f(move(f)) {}
+	template <ranges::input_range R>
+	auto operator()(R&& r) const {
+		return ranges::all_of(forward<R>(r), [f = f](auto&& t) mutable -> decltype(auto) {
+			if constexpr (invocable<decltype(f)&, decltype(t)>) return invoke(f, forward<decltype(t)>(t));
+			else return apply(f, forward<decltype(t)>(t));
+		});
+	}
+	template <class G>
+	auto operator<<(G&& g) const { return _All<decay_t<G>>(forward<G>(g)); }
+};
+
+template <class F = identity>
+struct _Any : ranges::range_adaptor_closure<_Any<F>> {
+	F f;
+	constexpr _Any() requires default_initializable<F> = default;
+	constexpr explicit _Any(F f) : f(move(f)) {}
+	template <ranges::input_range R>
+	auto operator()(R&& r) const {
+		return ranges::any_of(forward<R>(r), [f = f](auto&& t) mutable -> decltype(auto) {
+			if constexpr (invocable<decltype(f)&, decltype(t)>) return invoke(f, forward<decltype(t)>(t));
+			else return apply(f, forward<decltype(t)>(t));
+		});
+	}
+	template <class G>
+	auto operator<<(G&& g) const { return _Any<decay_t<G>>(forward<G>(g)); }
+};
+
+template <class T>
+struct _BinarySearch : ranges::range_adaptor_closure<_BinarySearch<T>> {
+	T x;
+	explicit _BinarySearch(T x) : x(x) {}
+	template <ranges::input_range R>
+	auto operator()(R&& r) const { return ranges::binary_search(forward<R>(r), x); }
+};
+
+template <class T>
+struct _Contains : ranges::range_adaptor_closure<_Contains<T>> {
+	T x;
+	explicit _Contains(T x) : x(x) {}
+	template <ranges::input_range R>
+	auto operator()(R&& r) const { return ranges::contains(forward<R>(r), x); }
+};
+
+template <class T>
+struct _Count : ranges::range_adaptor_closure<T> {
+	T x;
+	explicit _Count(T x) : x(x) {}
+	template <ranges::input_range R>
+	auto operator()(R&& r) const { return ranges::count(forward<R>(r), x); }
+};
+
+template <class F = identity>
+struct _CountIf : ranges::range_adaptor_closure<_CountIf<F>> {
+	F f;
+	constexpr _CountIf() requires default_initializable<F> = default;
+	constexpr explicit _CountIf(F f) : f(move(f)) {}
+	template <ranges::input_range R>
+	auto operator()(R&& r) const {
+		return ranges::count_if(forward<R>(r), [f = f](auto&& t) mutable -> decltype(auto) {
+			if constexpr (invocable<decltype(f)&, decltype(t)>) return invoke(f, forward<decltype(t)>(t));
+			else return apply(f, forward<decltype(t)>(t));
+		});
+	}
+	template <class G>
+	auto operator<<(G&& g) const { return _CountIf<decay_t<G>>(forward<G>(g)); }
+};
+
+template <class F = identity>
+struct _Each : ranges::range_adaptor_closure<_Each<F>> {
+	F f;
+	constexpr _Each() requires default_initializable<F> = default;
+	constexpr explicit _Each(F f) : f(move(f)) {}
+	template <ranges::input_range R>
+	auto operator()(R&& r) const {
+		return ranges::for_each(forward<R>(r), [f = f](auto&& t) mutable -> decltype(auto) {
+			if constexpr (invocable<decltype(f)&, decltype(t)>) return invoke(f, forward<decltype(t)>(t));
+			else return apply(f, forward<decltype(t)>(t));
+		});
+	}
+	template <class G>
+	auto operator<<(G&& g) const { return _Each<decay_t<G>>(forward<G>(g)); }
+};
+
+template <class T>
+struct _Index : ranges::range_adaptor_closure<_Index<T>> {
+	T x;
+	explicit _Index(T x) : x(x) {}
+	template <ranges::forward_range R>
+	auto operator()(R&& r) const {
+		auto beg = ranges::begin(r);
+		return ranges::distance(beg, ranges::find(beg, ranges::end(r), x));
+	}
+};
+
+template <class F = identity>
+struct _IndexIf : ranges::range_adaptor_closure<_IndexIf<F>> {
+	F f;
+	constexpr _IndexIf() requires default_initializable<F> = default;
+	constexpr explicit _IndexIf(F f) : f(move(f)) {}
+	template <ranges::forward_range R>
+	auto operator()(R&& r) const {
+		auto beg = ranges::begin(r);
+		auto itr = ranges::find_if(beg, ranges::end(r), [f = f](auto&& t) mutable -> decltype(auto) {
+			if constexpr (invocable<decltype(f)&, decltype(t)>) return invoke(f, forward<decltype(t)>(t));
+			else return apply(f, forward<decltype(t)>(t));
+		});
+		return ranges::distance(beg, itr);
+	}
+	template <class G>
+	auto operator<<(G&& g) const { return _IndexIf<decay_t<G>>(forward<G>(g)); }
+};
+
+template <class T>
+struct _rIndex : ranges::range_adaptor_closure<_rIndex<T>> {
+	T x;
+	explicit _rIndex(T x) : x(x) {}
+	template <ranges::forward_range R>
+	auto operator()(R&& r) const {
+		auto beg = ranges::begin(r);
+		return ranges::distance(beg, ranges::find_last(beg, ranges::end(r), x).begin());
+	}
+};
+
+template <class F = identity>
+struct _rIndexIf : ranges::range_adaptor_closure<_rIndexIf<F>> {
+	F f;
+	constexpr _rIndexIf() requires default_initializable<F> = default;
+	constexpr explicit _rIndexIf(F f) : f(move(f)) {}
+	template <ranges::forward_range R>
+	auto operator()(R&& r) const {
+		auto beg = ranges::begin(r);
+		auto itr = ranges::find_last_if(beg, ranges::end(r), [f = f](auto&& t) mutable -> decltype(auto) {
+			if constexpr (invocable<decltype(f)&, decltype(t)>) return invoke(f, forward<decltype(t)>(t));
+			else return apply(f, forward<decltype(t)>(t));
+		}).begin();
+		return ranges::distance(beg, itr);
+	}
+	template <class G>
+	auto operator<<(G&& g) const { return _rIndexIf<decay_t<G>>(forward<G>(g)); }
+};
+
+struct _IsSorted : ranges::range_adaptor_closure<_IsSorted> {
+	template <ranges::input_range R>
+	auto operator()(R&& r) const { return ranges::is_sorted(forward<R>(r)); }
+};
+
+struct _IsSortedUntil : ranges::range_adaptor_closure<_IsSortedUntil> {
+	template <ranges::input_range R>
+	auto operator()(R&& r) const { return ranges::is_sorted_until(forward<R>(r)); }
+};
+
+struct _Len : ranges::range_adaptor_closure<_Len> {
+	template <ranges::input_range R>
+	auto operator()(R&& r) const { return ranges::size(forward<R>(r)); }
+};
+
+template <class F = identity>
+struct _Max : ranges::range_adaptor_closure<_Max<F>> {
+	F f;
+	constexpr _Max() requires default_initializable<F> = default;
+	constexpr explicit _Max(F f) : f(move(f)) {}
+	template <ranges::input_range R>
+	auto operator()(R&& r) const {
+		return ranges::max(views::transform(forward<R>(r), [f = f](auto&& t) mutable {
+			if constexpr (invocable<F&, decltype(t)>) return invoke(f, forward<decltype(t)>(t));
+			else return apply(f, forward<decltype(t)>(t));
+		}));
+	}
+	template <class G>
+	auto operator<<(G&& g) const { return _Max<decay_t<G>>(forward<G>(g)); }
+};
+
+template <class F = identity>
+struct _MaxIndex : ranges::range_adaptor_closure<_MaxIndex<F>> {
+	F f;
+	constexpr _MaxIndex() requires default_initializable<F> = default;
+	constexpr explicit _MaxIndex(F f) : f(move(f)) {}
+	template <ranges::input_range R>
+	auto operator()(R&& r) const {
+		auto v = views::transform(forward<R>(r), [f = f](auto&& t) mutable {
+			if constexpr (invocable<F&, decltype(t)>) return invoke(f, forward<decltype(t)>(t));
+			else return apply(f, forward<decltype(t)>(t));
+		});
+		return ranges::max_element(v) - v.begin();
+	}
+	template <class G>
+	auto operator<<(G&& g) const { return _MaxIndex<decay_t<G>>(forward<G>(g)); }
+};
+
+template <class F = identity>
+struct _Min : ranges::range_adaptor_closure<_Min<F>> {
+	F f;
+	constexpr _Min() requires default_initializable<F> = default;
+	constexpr explicit _Min(F f) : f(move(f)) {}
+	template <ranges::input_range R>
+	auto operator()(R&& r) const {
+		return ranges::min(views::transform(forward<R>(r), [f = f](auto&& t) mutable {
+			if constexpr (invocable<F&, decltype(t)>) return invoke(f, forward<decltype(t)>(t));
+			else return apply(f, forward<decltype(t)>(t));
+		}));
+	}
+	template <class G>
+	auto operator<<(G&& g) const { return _Min<decay_t<G>>(forward<G>(g)); }
+};
+
+template <class F = identity>
+struct _MinIndex : ranges::range_adaptor_closure<_MinIndex<F>> {
+	F f;
+	constexpr _MinIndex() requires default_initializable<F> = default;
+	constexpr explicit _MinIndex(F f) : f(move(f)) {}
+	template <ranges::input_range R>
+	auto operator()(R&& r) const {
+		auto v = views::transform(forward<R>(r), [f = f](auto&& t) mutable {
+			if constexpr (invocable<F&, decltype(t)>) return invoke(f, forward<decltype(t)>(t));
+			else return apply(f, forward<decltype(t)>(t));
+		});
+		return ranges::min_element(v) - v.begin();
+	}
+	template <class G>
+	auto operator<<(G&& g) const { return _MinIndex<decay_t<G>>(forward<G>(g)); }
+};
+
+template <class F = identity>
+struct _Sum : ranges::range_adaptor_closure<_Sum<F>> {
+	F f;
+	constexpr _Sum() requires default_initializable<F> = default;
+	constexpr explicit _Sum(F f) : f(move(f)) {}
+	template <ranges::input_range R>
+	auto operator()(R&& r) const {
+		auto v = views::transform(forward<R>(r), [f = f](auto&& t) mutable {
+			if constexpr (invocable<F&, decltype(t)>) return invoke(f, forward<decltype(t)>(t));
+			else return apply(f, forward<decltype(t)>(t));
+		});
+		return ranges::fold_left(v, ranges::range_value_t<decltype(v)>{}, plus<>{});
+	}
+	template <class G>
+	auto operator<<(G&& g) const { return _Sum<decay_t<G>>(forward<G>(g)); }
+};
+
+} // namespace yamadaAdaptorImpl
+
+template <class T> auto BinarySearch(T x) { return yamadaAdaptorImpl::_BinarySearch(x); }
+template <class T> auto Contains(T x) { return yamadaAdaptorImpl::_Contains(x); }
+template <class T> auto Count(T x) { return yamadaAdaptorImpl::_Count(x); }
+template <class T> auto Index(T x) { return yamadaAdaptorImpl::_Index(x); }
+template <class T> auto rIndex(T x) { return yamadaAdaptorImpl::_rIndex(x); }
+inline constexpr yamadaAdaptorImpl::_All All{};
+inline constexpr yamadaAdaptorImpl::_Any Any{};
+inline constexpr yamadaAdaptorImpl::_CountIf CountIf{};
+inline constexpr yamadaAdaptorImpl::_Each Each{};
+inline constexpr yamadaAdaptorImpl::_IndexIf IndexIf{};
+inline constexpr yamadaAdaptorImpl::_rIndexIf rIndexIf{};
+inline constexpr yamadaAdaptorImpl::_IsSorted IsSorted{};
+inline constexpr yamadaAdaptorImpl::_IsSortedUntil IsSortedUntil{};
+inline constexpr yamadaAdaptorImpl::_Len Len{};
+inline constexpr yamadaAdaptorImpl::_Max Max{};
+inline constexpr yamadaAdaptorImpl::_Min Min{};
+inline constexpr yamadaAdaptorImpl::_Sum Sum{};
+
 constexpr auto Fill = ranges::fill;
-constexpr auto Find = ranges::find;
-constexpr auto FindIf = ranges::find_if;
-constexpr auto FoldLeft = ranges::fold_left;
-constexpr auto FoldRight = ranges::fold_right;
-constexpr auto IsSorted = ranges::is_sorted;
-constexpr auto IsSortedUntil = ranges::is_sorted_until;
-constexpr auto LowerBound = ranges::lower_bound;
-constexpr auto Max = ranges::max;
-constexpr auto MaxElement = ranges::max_element;
-constexpr auto Min = ranges::min;
-constexpr auto MinElement = ranges::min_element;
-constexpr auto MinMax = ranges::minmax;
-constexpr auto MinMaxElement = ranges::minmax_element;
-constexpr auto Reverse = ranges::reverse;
 constexpr auto Rotate = ranges::rotate;
+constexpr auto Reverse = ranges::reverse;
 constexpr auto Sort = ranges::sort;
-constexpr auto UpperBound = ranges::upper_bound;
+
+constexpr auto rtov = ranges::to<vector>();
+constexpr auto rtos = ranges::to<string>();
+
+constexpr auto Fold = ranges::fold_left;
+constexpr auto rFold = ranges::fold_right;
+
+} // namespace yamada
+// ===== END INCLUDE: ranges.hpp =====
+// ===== BEGIN INCLUDE: views.hpp =====
+namespace yamada {
+
+namespace yamadaAdaptorImpl {
+
+struct _DropWhile{
+	template<class F>
+	auto operator<<(F&& f) const {
+		return views::drop_while([f = forward<F>(f)](auto&& t) mutable -> decltype(auto) {
+			if constexpr (invocable<decltype(f)&, decltype(t)>) return invoke(f, forward<decltype(t)>(t));
+			else return apply(f, forward<decltype(t)>(t));
+		});
+	}
+};
+struct _Filter{
+	template<class F>
+	auto operator<<(F&& f) const {
+		return views::filter([f = f](auto&& t) mutable -> decltype(auto) {
+			if constexpr (invocable<decltype(f)&, decltype(t)>) return invoke(f, forward<decltype(t)>(t));
+			else return apply(f, forward<decltype(t)>(t));
+		});
+	}
+};
+struct _Map {
+	template<class F>
+	auto operator<<(F&& f) const {
+		return views::transform([f = forward<F>(f)](auto&& t) mutable -> decltype(auto) {
+			if constexpr (invocable<decltype(f)&, decltype(t)>) return invoke(f, forward<decltype(t)>(t));
+			else return apply(f, forward<decltype(t)>(t));
+		});
+	}
+};
+template <class F = ranges::less>
+struct _Sorted : ranges::range_adaptor_closure<_Sorted<F>> {
+	F f;
+	constexpr _Sorted() requires default_initializable<F> = default;
+	constexpr explicit _Sorted(F f) : f(move(f)) {}
+	template <ranges::input_range R>
+	auto operator()(R&& r) const {
+		auto ans = views::all(r) | ranges::to<vector>();
+		ranges::sort(ans, f);
+		return ans;
+	}
+	template <class G>
+	auto operator<<(G&& g) const { return _Sorted<decay_t<G>>(forward<G>(g)); }
+};
+struct _TakeWhile{
+	template<class F>
+	auto operator<<(F&& f) const {
+		return views::take_while([f = forward<F>(f)](auto&& t) mutable -> decltype(auto) {
+			if constexpr (invocable<decltype(f)&, decltype(t)>) return invoke(f, forward<decltype(t)>(t));
+			else return apply(f, forward<decltype(t)>(t));
+		});
+	}
+};
+struct _Uniqued : ranges::range_adaptor_closure<_Uniqued> {
+	template <ranges::input_range R>
+	auto operator()(R&& r) const {
+		auto ans = views::all(r) | ranges::to<vector>();
+		ranges::sort(ans);
+		ans.erase(ranges::unique(ans).begin(), ans.end());
+		return ans;
+	}
+};
+
+} // namespace adaptorImpl
+
+inline constexpr yamadaAdaptorImpl::_DropWhile DropWhile{};
+inline constexpr yamadaAdaptorImpl::_Filter Filter{};
+inline constexpr yamadaAdaptorImpl::_Map Map{};
+inline constexpr yamadaAdaptorImpl::_Sorted Sorted{};
+inline constexpr yamadaAdaptorImpl::_TakeWhile TakeWhile{};
+inline constexpr yamadaAdaptorImpl::_Uniqued Uniqued{};
 
 template <int K>
 constexpr auto Adjacent = views::adjacent<K>;
 constexpr auto Chunk = views::chunk;
 constexpr auto Drop = views::drop;
-constexpr auto DropWhile = views::drop_while;
 constexpr auto Enumerate = views::enumerate;
-constexpr auto Filter = views::filter;
+constexpr auto Iota = views::iota;
 constexpr auto Join = views::join;
+constexpr auto Reversed = views::reverse;
 constexpr auto Slide = views::slide;
 constexpr auto Stride = views::stride;
 constexpr auto Take = views::take;
-constexpr auto TakeWhile = views::take_while;
 constexpr auto Zip = views::zip;
 
-constexpr auto Rev = views::reverse; // ranges の方と混同しない "Re"verse "v"iew
-constexpr auto Transform = views::transform; // ranges の方は多分使わない
-constexpr auto Iota = views::iota; // ranges の方は多分使わない
-
-constexpr auto Map = views::transform;
-
-constexpr auto rtov = ranges::to<vector>();
-constexpr auto rtos = ranges::to<string>();
-
-constexpr auto Ofs(const int K = 1) { return views::transform(bind(plus(), placeholders::_1, K)); }
 } // namespace yamada
-// ===== END INCLUDE: ranges.hpp =====
+// ===== END INCLUDE: views.hpp =====
 // ===== BEGIN INCLUDE: macro.hpp =====
+#define OVERLOAD3(a, b, c, d, ...) d
+#define OVERLOAD4(a, b, c, d, e, ...) e
+#define OVERLOAD5(a, b, c, d, e, f, ...) f
+#define OVERLOAD6(a, b, c, d, e, f, g, ...) g
+#define OVERLOAD7(a, b, c, d, e, f, g, h, ...) h
+
 #define FORE1(x, v) for (auto&& x : v)
 #define FORE2(x, y, v) for (auto&& [x, y] : v)
 #define FORE3(x, y, z, v) for (auto&& [x, y, z] : v)
 #define FORE4(x, y, z, u, v) for (auto&& [x, y, z, u] : v)
 #define FORE5(x, y, z, t, u, v) for (auto&& [x, y, z, t, u] : v)
 #define FORE6(x, y, z, s, t, u, v) for (auto&& [x, y, z, s, t, u] : v)
-#define OVERLOAD7(a, b, c, d, e, f, g, h, ...) h
 #define each(...) OVERLOAD7(__VA_ARGS__, FORE6, FORE5, FORE4, FORE3, FORE2, FORE1)(__VA_ARGS__)
+
+#define MAP1(x) Map << [&](auto x)
+#define MAP2(x, y) Map << [&](auto x, auto y)
+#define MAP3(x, y, z) Map << [&](auto x, auto y, auto z)
+#define MAP4(x, y, z, u) Map << [&](auto x, auto y, auto z, auto u)
+#define MAP5(x, y, z, u, v) Map << [&](auto x, auto y, auto z, auto u, auto v)
+#define MAP6(x, y, z, u, v, w) Map << [&](auto x, auto y, auto z, auto u, auto v, auto w)
+#define MAP(...) OVERLOAD6(__VA_ARGS__, MAP6, MAP5, MAP4, MAP3, MAP2, MAP1)(__VA_ARGS__)
+
+#define EH1(x) Each << [&](auto x)
+#define EH2(x, y) Each << [&](auto x, auto y)
+#define EH3(x, y, z) Each << [&](auto x, auto y, auto z)
+#define EH4(x, y, z, u) Each << [&](auto x, auto y, auto z, auto u)
+#define EH5(x, y, z, u, v) Each << [&](auto x, auto y, auto z, auto u, auto v)
+#define EH6(x, y, z, u, v, w) Each << [&](auto x, auto y, auto z, auto u, auto v, auto w)
+#define EH(...) OVERLOAD6(__VA_ARGS__, EH6, EH5, EH4, EH3, EH2, EH1)(__VA_ARGS__)
 
 #define FOR1(a) for (long long _ = 0; _ < (long long)(a); ++_)
 #define FOR2(i, a) for (long long i = 0; i < (long long)(a); ++i)
 #define FOR3(i, a, b) for (long long i = a; i < (long long)(b); ++i)
 #define FOR4(i, a, b, c) for (long long i = a; i < (long long)(b); i += c)
-#define OVERLOAD4(a, b, c, d, e, ...) e
 #define rep(...) OVERLOAD4(__VA_ARGS__, FOR4, FOR3, FOR2, FOR1)(__VA_ARGS__)
 
 #define FOR_R1(a) for (long long i = (long long)(a)-1; i >= 0LL; --i)
 #define FOR_R2(i, a) for (long long i = (long long)(a)-1; i >= 0LL; --i)
 #define FOR_R3(i, a, b) for (long long i = (long long)(b)-1; i >= (long long)(a); --i)
-#define OVERLOAD3(a, b, c, d, ...) d
 #define repr(...) OVERLOAD3(__VA_ARGS__, FOR_R3, FOR_R2, FOR_R1)(__VA_ARGS__)
 
 #define eb emplace_back
@@ -694,574 +1049,11 @@ constexpr auto Ofs(const int K = 1) { return views::transform(bind(plus(), place
 namespace yamada {
 void solve();
 }
-int main() { int T; cin >> T; while (T--) yamada::solve(); }
-// ===== END INCLUDE: ../../template/multitest-template.hpp =====
-// ===== BEGIN INCLUDE: ../../segment-tree/lazy-segment-tree-utility.hpp =====
-
-// ===== BEGIN INCLUDE: ../monoid/add-max.hpp =====
-
-// ===== BEGIN INCLUDE: add.hpp =====
-
-namespace MONOID {
-
-template <typename E>
-struct Add {
-	using value_type = E;
-	static constexpr value_type O(const value_type& x, const value_type& y) noexcept { return x + y; }
-	static constexpr value_type inverse(const value_type &x) noexcept { return -x; }
-	static constexpr value_type power(const value_type& x, long long n) noexcept { return value_type(n) * x; }
-	static constexpr value_type I() { return value_type(0); }
-	static constexpr bool COMMUTATIVE = true;
-};
-
-} // namespace monoid
-// ===== END INCLUDE: add.hpp =====
-// ===== BEGIN INCLUDE: max.hpp =====
-
-#include <algorithm>
-#include <limits>
-
-namespace MONOID {
-
-template <typename E, E MNF = std::numeric_limits<E>::min()>
-struct Max {
-	using value_type = E;
-	static constexpr value_type O(const value_type& x, const value_type& y) { return std::max(x, y); }
-	static constexpr value_type I() { return MNF; }
-	static constexpr bool COMMUTATIVE = true;
-};
-
-} // namespace monoid
-// ===== END INCLUDE: max.hpp =====
-
-namespace ACTED_MONOID {
-
-template <typename E, E MNF = std::numeric_limits<E>::min()>
-struct Add_Max {
-	using Monoid_X = MONOID::Max<E, MNF>;
-	using Monoid_A = MONOID::Add<E>;
-	using X = typename Monoid_X::value_type; // E
-	using A = typename Monoid_A::value_type; // E
-	static constexpr X O(const X& x, const A& a, const long long) {
-		return x == MNF ? x : x + a;
-	}
-};
-
-} // namespace ACTED_MONOID
-
-// ===== END INCLUDE: ../monoid/add-max.hpp =====
-// ===== BEGIN INCLUDE: ../monoid/add-min.hpp =====
-
-// ===== BEGIN INCLUDE: min.hpp =====
-
-#include <algorithm>
-#include <limits>
-
-namespace MONOID {
-
-template <typename E, E INF = std::numeric_limits<E>::max()>
-struct Min {
-	using value_type = E;
-	static constexpr value_type O(const value_type& x, const value_type& y) { return std::min(x, y); }
-	static constexpr value_type I() { return INF; }
-	static constexpr bool COMMUTATIVE = true;
-};
-
-} // namespace monoid
-// ===== END INCLUDE: min.hpp =====
-
-namespace ACTED_MONOID {
-
-template <typename E, E INF = std::numeric_limits<E>::max()>
-struct Add_Min {
-	using Monoid_X = MONOID::Min<E, INF>;
-	using Monoid_A = MONOID::Add<E>;
-	using X = typename Monoid_X::value_type; // E
-	using A = typename Monoid_A::value_type; // E
-	static constexpr X O(const X& x, const A& a, const long long) { return x + a; }
-};
-
-} // namespace ACTED_MONOID
-
-// ===== END INCLUDE: ../monoid/add-min.hpp =====
-// ===== BEGIN INCLUDE: ../monoid/add-sum.hpp =====
-
-
-namespace ACTED_MONOID {
-
-template <typename E>
-struct Add_Sum {
-	using Monoid_X = MONOID::Add<E>;
-	using Monoid_A = MONOID::Add<E>;
-	using X = typename Monoid_X::value_type; // E
-	using A = typename Monoid_A::value_type; // E
-	static constexpr X O(const X& x, const A& a, const long long &size) {
-		return x + a * E(size);
-	}
-};
-
-} // namespace ACTED_MONOID
-
-// ===== END INCLUDE: ../monoid/add-sum.hpp =====
-// ===== BEGIN INCLUDE: ../monoid/update-max.hpp =====
-
-// ===== BEGIN INCLUDE: update.hpp =====
-
-#include <optional>
-
-namespace MONOID {
-
-template <typename T>
-struct Update {
-	using value_type = std::optional<T>;
-	static constexpr value_type O(const value_type& x, const value_type& y) { return y.has_value() ? y : x; }
-	static constexpr value_type I() { return std::nullopt; }
-	static constexpr bool COMMUTATIVE = false;
-};
-
-} // namespace monoid
-// ===== END INCLUDE: update.hpp =====
-
-namespace ACTED_MONOID {
-
-template <typename E, E MNF = std::numeric_limits<E>::min()>
-struct Update_Max {
-	using Monoid_X = MONOID::Max<E, MNF>;
-	using Monoid_A = MONOID::Update<E>;
-	using X = typename Monoid_X::value_type; // E
-	using A = typename Monoid_A::value_type; // optional<E>
-	static constexpr X O(const X& x, A& a, const long long) {
-		return a.has_value() ? a.value() : x;
-	}
-};
-
-} // namespace ACTED_MONOID
-
-// ===== END INCLUDE: ../monoid/update-max.hpp =====
-// ===== BEGIN INCLUDE: ../monoid/update-min.hpp =====
-
-
-namespace ACTED_MONOID {
-
-template <typename E, E INF = std::numeric_limits<E>::max()>
-struct Update_Min {
-	using Monoid_X = MONOID::Min<E, INF>;
-	using Monoid_A = MONOID::Update<E>;
-	using X = typename Monoid_X::value_type; // E
-	using A = typename Monoid_A::value_type; // optional<E>
-	static constexpr X O(const X& x, const A& a, const long long) {
-		return a.has_value() ? a.value() : x;
-	}
-};
-
-} // namespace ACTED_MONOID
-
-// ===== END INCLUDE: ../monoid/update-min.hpp =====
-// ===== BEGIN INCLUDE: ../monoid/update-sum.hpp =====
-
-
-namespace ACTED_MONOID {
-
-template <typename E>
-struct Update_Sum {
-	using Monoid_X = MONOID::Add<E>;
-	using Monoid_A = MONOID::Update<E>;
-	using X = typename Monoid_X::value_type; // E
-	using A = typename Monoid_A::value_type; // optional<E>
-	static constexpr X O(const X& x, const A& a, const long long &size) {
-		return a.has_value() ? a.value() * E(size) : x;
-	}
-};
-
-} // namespace ACTED_MONOID
-
-// ===== END INCLUDE: ../monoid/update-sum.hpp =====
-// ===== BEGIN INCLUDE: segment-tree.hpp =====
-#include <algorithm>
-#include <cassert>
-#include <vector>
-
-template <typename Monoid>
-struct SegmentTree {
-	using X = typename Monoid::value_type;
-	std::vector<X> dat;
-	int N, LOG, size;
-
-	SegmentTree() {}
-	SegmentTree(int N) { build(N); }
-	template <typename F>
-	SegmentTree(int N, F init) { build(N, init); }
-	template <std::ranges::input_range R>
-	SegmentTree(const R& v) { build(v); }
-
-	void build(int m) {
-		build(m, [](int i) -> X { return Monoid::I(); });
-	}
-	template <std::ranges::input_range R>
-	void build(const R& v) {
-		build(v.size(), [&](int i) -> X { return v[i]; });
-	}
-	template <typename F>
-	void build(int m, F init) {
-		N = m, LOG = 1;
-		while ((1 << LOG) < N) ++LOG;
-		size = 1 << LOG;
-		dat.assign(size << 1, Monoid::I());
-		for (int i = 0; i < N; i++) dat[size + i] = init(i);
-		for (int i = size - 1; i >= 1; i--) update(i);
-	}
-
-	X get(int i) const { return dat[size + i]; }
-	std::vector<X> get() const { return {dat.begin() + size, dat.begin() + size + N}; }
-
-	void update(int i) { dat[i] = Monoid::O(dat[2 * i], dat[2 * i + 1]); }
-	void set(int i, const X x) {
-		assert(i < N);
-		dat[i += size] = x;
-		while (i >>= 1) update(i);
-	}
-
-	void multiply(int i, const X x) {
-		assert(i < N);
-		i += size;
-		dat[i] = Monoid::O(dat[i], x);
-		while (i >>= 1) update(i);
-	}
-
-	X prod(int L, int R) const {
-		assert(0 <= L && L <= R && R <= N);
-		X vl = Monoid::I(), vr = Monoid::I();
-		L += size, R += size;
-		while (L < R) {
-			if (L & 1) vl = Monoid::O(vl, dat[L++]);
-			if (R & 1) vr = Monoid::O(dat[--R], vr);
-			L >>= 1, R >>= 1;
-		}
-		return Monoid::O(vl, vr);
-	}
-
-	std::vector<int> prod_ids(int L, int R) const {
-		assert(0 <= L && L <= R && R <= N);
-		std::vector<int> I, J;
-		L += size, R += size;
-		while (L < R) {
-			if (L & 1) I.emplace_back(L++);
-			if (R & 1) J.emplace_back(--R);
-			L >>= 1, R >>= 1;
-		}
-		std::ranges::reverse(J);
-		I.resize(I.size() + J.size());
-		for (int j = 0; j < (int)J.size(); j++) I[(int)I.size() - (int)J.size() + j] = J[j];
-		return I;
-	}
-
-	X prod() const { return dat[1]; }
-	template <typename... Args>
-	X operator()(Args... args) { return prod(args...); }
-	template <typename... Args>
-	X operator[](Args... args) { return get(args...); }
-
-	template <typename F>
-	int max_right(int L, F check) const {
-		assert(0 <= L && L <= N && check(Monoid::I()));
-		if (L == N) return N;
-		L += size;
-		X sm = Monoid::I();
-		do {
-			while (L % 2 == 0) L >>= 1;
-			if (!check(Monoid::O(sm, dat[L]))) {
-				while (L < size) {
-					L = 2 * L;
-					if (check(Monoid::O(sm, dat[L]))) {
-						sm = Monoid::O(sm, dat[L++]);
-					}
-				}
-				return L - size;
-			}
-			sm = Monoid::O(sm, dat[L++]);
-		} while ((L & -L) != L);
-		return N;
-	}
-
-	template <typename F>
-	int min_left(int R, F check) const {
-		assert(0 <= R && R <= N && check(Monoid::I()));
-		if (R == 0) return 0;
-		R += size;
-		X sm = Monoid::I();
-		do {
-			--R;
-			while (R > 1 && (R % 2)) R >>= 1;
-			if (!check(Monoid::O(dat[R], sm))) {
-				while (R < size) {
-					R = 2 * R + 1;
-					if (check(Monoid::O(dat[R], sm))) {
-						sm = Monoid::O(dat[R--], sm);
-					}
-				}
-				return R + 1 - size;
-			}
-			sm = Monoid::O(dat[R], sm);
-		} while ((R & -R) != R);
-		return 0;
-	}
-
-	// prod_{l<=i<r} A[i xor x]
-	X xor_prod(int l, int r, int xor_val) const {
-		static_assert(Monoid::COMMUTATIVE);
-		X x = Monoid::I();
-		for (int k = 0; k < LOG + 1; ++k) {
-			if (l >= r) break;
-			if (l & 1) {
-				x = Monoid::O(x, dat[(size >> k) + ((l++) ^ xor_val)]);
-			}
-			if (r & 1) {
-				x = Monoid::O(x, dat[(size >> k) + ((--r) ^ xor_val)]);
-			}
-			l /= 2, r /= 2, xor_val /= 2;
-		}
-		return x;
-	}
-};
-// ===== END INCLUDE: segment-tree.hpp =====
-// ===== BEGIN INCLUDE: lazy-segment-tree.hpp =====
-#include <vector>
-#include <cassert>
-
-template <typename ActedMonoid>
-struct LazySegmentTree {
-	using MX = typename ActedMonoid::Monoid_X;
-	using MA = typename ActedMonoid::Monoid_A;
-	using X = typename MX::value_type;
-	using A = typename MA::value_type;
-	int N, LOG, size;
-	std::vector<X> dat;
-	std::vector<A> laz;
-	std::vector<bool> has_laz;
-
-	LazySegmentTree() {}
-	LazySegmentTree(int N) { build(N); }
-	template <typename F>
-	LazySegmentTree(int N, F init) { build(N, init); }
-	template <std::ranges::input_range R>
-	LazySegmentTree(const R& v) { build(v); }
-
-	void build(int m) {
-		build(m, [](int i) -> X { return MX::I(); });
-	}
-	template <std::ranges::input_range R>
-	void build(const R& v) {
-		build(v.size(), [&](int i) -> X { return v[i]; });
-	}
-	template <typename F>
-	void build(int m, F init) {
-		N = m, LOG = 1;
-		while ((1 << LOG) < N) ++LOG;
-		size = 1 << LOG;
-		dat.assign(size << 1, MX::I());
-		laz.assign(size, MA::I());
-		has_laz.assign(size, false);
-		for (int i = 0; i < N; i++) dat[size + i] = init(i);
-		for (int i = size - 1; i >= 1; i--) update(i);
-	}
-
-	void update(int k) { dat[k] = MX::O(dat[2 * k], dat[2 * k + 1]); }
-	void set(int p, X x) {
-		assert(0 <= p && p < N);
-		p += size;
-		for (int i = LOG; i >= 1; i--) push(p >> i);
-		dat[p] = x;
-		for (int i = 1; i <= LOG; i++) update(p >> i);
-	}
-	void multiply(int p, const X& x) {
-		assert(0 <= p && p < N);
-		p += size;
-		for (int i = LOG; i >= 1; i--) push(p >> i);
-		dat[p] = MX::O(dat[p], x);
-		for (int i = 1; i <= LOG; i++) update(p >> i);
-	}
-
-	X get(int p) {
-		assert(0 <= p && p < N);
-		p += size;
-		for (int i = LOG; i >= 1; i--) push(p >> i);
-		return dat[p];
-	}
-
-	std::vector<X> get() {
-		for (int k = 0; k < size; k++) push(k);
-		return {dat.begin() + size, dat.begin() + size + N};
-	}
-
-	X prod(int l, int r) {
-		assert(0 <= l && l <= r && r <= N);
-		if (l == r) return MX::I();
-		l += size, r += size;
-		for (int i = LOG; i >= 1; i--) {
-			if (((l >> i) << i) != l) push(l >> i);
-			if (((r >> i) << i) != r) push((r - 1) >> i);
-		}
-		X xl = MX::I(), xr = MX::I();
-		while (l < r) {
-			if (l & 1) xl = MX::O(xl, dat[l++]);
-			if (r & 1) xr = MX::O(dat[--r], xr);
-			l >>= 1, r >>= 1;
-		}
-		return MX::O(xl, xr);
-	}
-
-	X prod() { return dat[1]; }
-	template <typename... Args>
-	X operator()(Args... args) { return prod(args...); }
-	template <typename... Args>
-	X operator[](Args... args) { return get(args...); }
-
-	void apply(int l, int r, A a) {
-		assert(0 <= l && l <= r && r <= N);
-		if (l == r) return;
-		l += size, r += size;
-		for (int i = LOG; i >= 1; i--) {
-			if (((l >> i) << i) != l) push(l >> i);
-			if (((r >> i) << i) != r) push((r - 1) >> i);
-		}
-		int l2 = l, r2 = r;
-		while (l < r) {
-			if (l & 1) apply_at(l++, a);
-			if (r & 1) apply_at(--r, a);
-			l >>= 1, r >>= 1;
-		}
-		l = l2, r = r2;
-		for (int i = 1; i <= LOG; i++) {
-			if (((l >> i) << i) != l) update(l >> i);
-			if (((r >> i) << i) != r) update((r - 1) >> i);
-		}
-	}
-
-	template <typename F>
-	int max_right(int l, const F check) {
-		assert(0 <= l && l <= N);
-		assert(check(MX::I()));
-		if (l == N) return N;
-		l += size;
-		for (int i = LOG; i >= 1; i--) push(l >> i);
-		X sm = MX::I();
-		do {
-			while (l % 2 == 0) l >>= 1;
-			if (!check(MX::O(sm, dat[l]))) {
-				while (l < size) {
-					push(l);
-					l = (2 * l);
-					if (check(MX::O(sm, dat[l]))) {
-						sm = MX::O(sm, dat[l++]);
-					}
-				}
-				return l - size;
-			}
-			sm = MX::O(sm, dat[l++]);
-		} while ((l & -l) != l);
-		return N;
-	}
-
-	template <typename F>
-	int min_left(int r, const F check) {
-		assert(0 <= r && r <= N);
-		assert(check(MX::I()));
-		if (r == 0) return 0;
-		r += size;
-		for (int i = LOG; i >= 1; i--) push((r - 1) >> i);
-		X sm = MX::I();
-		do {
-			r--;
-			while (r > 1 && (r % 2)) r >>= 1;
-			if (!check(MX::O(dat[r], sm))) {
-				while (r < size) {
-					push(r);
-					r = (2 * r + 1);
-					if (check(MX::O(dat[r], sm))) {
-						sm = MX::O(dat[r--], sm);
-					}
-				}
-				return r + 1 - size;
-			}
-			sm = MX::O(dat[r], sm);
-		} while ((r & -r) != r);
-		return 0;
-	}
-
-	// l <= i xor (xor_val) < r となる i 全体に apply
-	void apply_xor_range(int l, int r, int xor_val, A a) {
-		assert(!(N & (N - 1)));
-		assert(0 <= xor_val && xor_val < N);
-		assert(0 <= l && l <= r && r <= N);
-
-		auto dfs = [&](auto& dfs, int idx, int seg_l, int seg_r) -> void {
-			if (l <= seg_l && seg_r <= r) {
-				return apply_at(idx, a);
-			}
-			if (r <= seg_l || seg_r <= l) return;
-			push(idx);
-			int seg_m = (seg_l + seg_r) / 2;
-			int bit = (seg_r - seg_l) / 2;
-			int left = 2 * idx + 0, right = 2 * idx + 1;
-			if (xor_val & bit) std::swap(left, right);
-			dfs(dfs, left, seg_l, seg_m);
-			dfs(dfs, right, seg_m, seg_r);
-			update(idx);
-		};
-		dfs(dfs, 1, 0, N);
-	}
-
-	private:
-	inline int msb(const int &a) { return a ? 31 - __builtin_clz(a) : -1; }
-	void apply_at(int k, A a) {
-		long long sz = 1 << (LOG - msb(k));
-		dat[k] = ActedMonoid::O(dat[k], a, sz);
-		if (k < size) has_laz[k] = 1, laz[k] = MA::O(laz[k], a);
-	}
-	void push(int k) {
-		if (!has_laz[k]) return;
-		has_laz[k] = 0;
-		apply_at(2 * k, laz[k]), apply_at(2 * k + 1, laz[k]);
-		laz[k] = MA::I();
-	}
-};
-// ===== END INCLUDE: lazy-segment-tree.hpp =====
-
-template <typename T>
-using sum_segtree = SegmentTree<MONOID::Add<T>>;
-template <typename T>
-using min_segtree = SegmentTree<MONOID::Min<T>>;
-template <typename T>
-using max_segtree = SegmentTree<MONOID::Max<T>>;
-
-template <typename T>
-using addmax_lazyseg = LazySegmentTree<ACTED_MONOID::Add_Max<T>>;
-template <typename T>
-using addmin_lazyseg = LazySegmentTree<ACTED_MONOID::Add_Min<T>>;
-template <typename T>
-using addsum_lazyseg = LazySegmentTree<ACTED_MONOID::Add_Sum<T>>;
-template <typename T>
-using updatemax_lazyseg = LazySegmentTree<ACTED_MONOID::Update_Max<T>>;
-template <typename T>
-using updatemin_lazyseg = LazySegmentTree<ACTED_MONOID::Update_Min<T>>;
-template <typename T>
-using updatesum_lazyseg = LazySegmentTree<ACTED_MONOID::Update_Sum<T>>;
-
-// ===== END INCLUDE: ../../segment-tree/lazy-segment-tree-utility.hpp =====
+int main() { yamada::solve(); }
+// ===== END INCLUDE: template.hpp =====
 
 void yamada::solve()
 {
-	IN(N,A=LL*N);
-	auto B=mkrui(A);
-	if(Min(B)<0)DIE(-1);
-	auto cmp=mkuni(B);
-	ll M=len(cmp);
-	sum_segtree<ll> seg(vl(M,0));
-	ll ans=0;
-	rep(r,N+1){
-		ll ci=lb(cmp,B[r]);
-		ans+=seg(ci+1,M);
-		seg.set(ci,seg[ci]+1);
-	}
-	out(ans);
+	vc<int>A{3,1,4,1,5};
+	A|Enumerate|EH(i,a){err(i,a);};
 }

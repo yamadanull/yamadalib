@@ -2,6 +2,3 @@
 
 void yamada::solve()
 {
-	IN(N);
-	YesNo(lsb(N)!=1);
-}

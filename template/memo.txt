@@ -1,0 +1,51 @@
+2026/12/08 のこどふぉから一旦rangesアダプタのみを採用した版を使用開始
+int -> int とかのアダプタはまだ全体設計・命名を練る必要がある気がする
+
+現状の不満
+・C++ では変数 x に処理 f, g, h を施すとき、h(g(f(x))) と書かなくてはならないことが多い。これは読むときも書くときも脳みそに優しくない。x.f().g().h()や x|f|g|h などと書きたい
+・views によってその問題は1割ぐらい解決することができるが、タンピング数が終わってる。特にラムダを渡すとき
+・要素がtupleのとき、ラムダ系のranges関数に渡すと一つの引数にtupleを渡さなければならないゴミ仕様をどうにかしたい
+・ranges にワンライナーに役立ちそうな便利関数がいっぱいあるのに、今の書きにくさ・読みにくさのせいでわざわざ使う気になれない。行数削減する気にさせるテンプレートがほしい
+・Ruby の書きやすさを目標にする
+
+設計
+・rangesの補強が追加機能の9割
+・out(...) で python の print(...) と同じ処理がされる。それを out = ... でもできるようにする（結合順序的にこれが便利）（括弧の複雑化解消）
+・views のアダプタ関数は自作できるらしいので、それを作りまくる。
+・views ではない ranges 関数も使いたいものはパイプで渡せるようにする
+・テンプレートにないライブラリもパイプで渡せるようにしたいけど（転倒数とか）どうしよう
+
+・基本は元の名前のアッパーキャメルケースにする
+・例外
+	views::transform -> Map
+	views::reverse -> Reversed
+	ranges::fold_left -> Fold
+	ranges::fold_right -> rFold
+	ranges::all_of -> All
+	ranges::any_of -> Any
+	ranges::size -> Len
+
+・自作
+	BSearch (未実装)
+	Concat (未実装) (C++26で追加される)
+	Sorted
+	Uniqued
+	Index
+	rIndex
+	MaxIndex
+	MinIndex
+	Range（python の range(...) と同じ）（Iota、Rev、Stride で代替可能）
+	Sum (ラムダ渡せる)
+	Ofs (オフセット)
+
+・ラムダ式を渡す関数は << で渡す（多重カッコによる複雑化の解消）（結合順序的に << がベストだと思った）
+	ex) auto B = A | Map << [&](auto a){ return a * 2; } | rtov
+・渡すものが tuple だったとき、複数の引数で取れる
+	ex) auto B = A | Enumerate | Map << [&](auto i, auto a){ return i + a; } | rtov
+・MAP(...) で Map << [&](auto ., auto ., auto ., ...) と等価（マクロ）
+・EH(...) で Each << [&](auto ., auto ., auto ., ...) と等価（マクロ）
+
+考える必要のあること
+・Projってあったら便利だけどそんな苦労せずに代替可能だしテンプレが複雑になるのも良くないから要らないと思う
+・MaxElement いる？ MaxIndex だけでいいだろ
+・Find もいらないと思う Index (= FindIndex) だけでいい

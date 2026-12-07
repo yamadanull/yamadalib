@@ -1,0 +1,53 @@
+{
+  "contest": {
+    "id": "arc234",
+    "title": "AtCoder Regular Contest++ 234",
+    "url": "https://atcoder.jp/contests/arc234"
+  },
+  "tasks": [
+    {
+      "id": "arc234_a",
+      "label": "A",
+      "title": "Reverse, Recurse",
+      "url": "https://atcoder.jp/contests/arc234/tasks/arc234_a",
+      "directory": {
+        "path": "a",
+        "testdir": "test",
+        "submit": "a.cpp"
+      }
+    },
+    {
+      "id": "arc234_b",
+      "label": "B",
+      "title": "Three Vertices",
+      "url": "https://atcoder.jp/contests/arc234/tasks/arc234_b",
+      "directory": {
+        "path": "b",
+        "testdir": "test",
+        "submit": "a.cpp"
+      }
+    },
+    {
+      "id": "arc234_c",
+      "label": "C",
+      "title": "Blindfolded Cubing",
+      "url": "https://atcoder.jp/contests/arc234/tasks/arc234_c",
+      "directory": {
+        "path": "c",
+        "testdir": "test",
+        "submit": "a.cpp"
+      }
+    },
+    {
+      "id": "arc234_d",
+      "label": "D",
+      "title": "Greedy Balancer",
+      "url": "https://atcoder.jp/contests/arc234/tasks/arc234_d",
+      "directory": {
+        "path": "d",
+        "testdir": "test",
+        "submit": "a.cpp"
+      }
+    }
+  ]
+}

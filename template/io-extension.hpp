@@ -1,5 +1,4 @@
 namespace yamada {
-// https://github.com/tatyam-prime/kyopro_library/blob/master/template/cpin.md
 namespace ioImpl {
 
 struct EVAL_TAG {};
@@ -49,7 +48,7 @@ struct GEN {
 	auto operator++() const {
 		return ioImpl::GEN{[p = *this](long long i) { return p(i) + 1; }};
 	}
-	auto operator~() { // 例: IN(BIND(L, R) = ~PR(--LL, LL)[N])
+	auto operator~() { // 例: BIND(L, R) = ~PR(--LL, LL)[N]()
 		return ioImpl::GEN{[p = *this](long long i) {
 			auto v = p(i);
 			using T = ranges::range_value_t<decltype(v)>;
@@ -92,7 +91,7 @@ using ioImpl::TP;
 
 }  // namespace yamada
 
-#define IN(...) __VA_OPT__(IOIMPL_E3(IOIMPL_EACH(__VA_ARGS__))) // これ衝突怖い
+#define IN(...) __VA_OPT__(IOIMPL_E3(IOIMPL_EACH(__VA_ARGS__)))
 #define BIND(...) ([__VA_ARGS__])
 
 #define IOIMPL_E0(...) __VA_ARGS__

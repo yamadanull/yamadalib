@@ -1,7 +1,6 @@
 #pragma once
 
 #include <bits/stdc++.h>
-#include <cassert>
 using namespace std;
 
 #include "util.hpp"
@@ -9,6 +8,7 @@ using namespace std;
 #include "io.hpp"
 #include "io-extension.hpp"
 #include "ranges.hpp"
+#include "views.hpp"
 #include "macro.hpp"
 
 namespace yamada {

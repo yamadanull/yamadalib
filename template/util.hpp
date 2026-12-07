@@ -27,11 +27,11 @@ template <typename T>
 using minpq = priority_queue<T, vector<T>, greater<T>>;
 template <typename T>
 using maxpq = priority_queue<T, vector<T>, less<T>>;
-
 using pint = pair<int, int>;
 using pl = pair<ll, ll>;
-using vp = vc<pl>;
-using vvp = vvc<pl>;
+using vp = vector<pl>;
+using vvp = vector<vector<pl>>;
+using str = string;
 
 template <typename T>
 int len(const T &t) { return t.size(); }
@@ -48,9 +48,6 @@ template <typename T, typename U>
 pair<T, U> mkp(const T &t, const U &u) { return make_pair(t, u); }
 template <typename... Args>
 tuple<Args...> mkt(const Args&... args) { return make_tuple(args...); }
-
-template <ranges::input_range R>
-ranges::range_value_t<R> Sum(const R &v) { return ranges::fold_left(v, ranges::range_value_t<R>(0), plus()); }
 
 template <typename T>
 int lb(const vector<T> &v, const T &a) { return ranges::lower_bound(v, a) - v.begin(); }
@@ -117,18 +114,18 @@ T mkrev(const T &v) { return v | views::reverse | ranges::to<vector>(); }
 template <typename C>
 bool nxp(C &v) { return ranges::next_permutation(v).found; }
 template <typename F>
-void nxp(int N, F f) {
+void nxp(int N, const F& f) {
 	auto a = views::iota(0, N) | ranges::to<vector>();
 	do { f(a); } while (nxp(a));
 }
 
 // i 要素目 : [0, A[i])
-template <typename F>
-void Product(const vector<int> &A, const F& f) {
-	vector<int> cur;
+template <typename T, typename F>
+void Product(const vector<T>& A, const F& f) {
+	vector<T> cur;
 	[&](this auto dfs, int i) -> void {
 		if (i == (int)A.size()) { f(cur); return; }
-		for (int j = 0; j < A[i]; j++) cur.emplace_back(j), dfs(i + 1), cur.pop_back();
+		for (T j = 0; j < A[i]; j++) cur.emplace_back(j), dfs(i + 1), cur.pop_back();
 	}(0);
 }
 // i 要素目 : [0, M)
@@ -136,7 +133,7 @@ template <typename F>
 void Product(const int N, const int M, const F& f) { vector<int> A(N, M); Product(A, f); }
 
 template <typename T, typename U>
-vector<U> Digit(T a, const U &x, int siz = -1) {
+vector<U> Digits(T a, const U &x, int siz = -1) {
 	vector<U> ret;
 	while (a > 0) {
 		ret.emplace_back(a % x);
@@ -179,38 +176,35 @@ vector<T> RotateGrid(const vector<T> &A) {
 }
 
 template <integral T, typename F>
-T bsearch(T ok, T ng, F f) { // ok < ng でも ok > ng でも可能 // f(ok) && !f(ng) が必要
-	while (abs(ok - ng) > 1) { T mid = (ok + ng) / 2; (f(mid) ? ok : ng) = mid; } 
-	return ok;
+T bisect(T l, T r, F f) { // l < r でも l > r でも可能 // !f(l) && f(r) が必要
+	while (abs(r - l) > 1) { T mid = (l + r) / 2; (f(mid) ? r : l) = mid; } 
+	return r;
 }
 template <integral T, typename F> // 判定回数は上限を決め打ちした場合の高々２倍程度
-T bsearch(T l, F f) { // !f(l) && f(inf) が必要 (0000...1111...)
+T bisect(T l, F f) { // !f(l) && f(inf) が必要 (0000...1111...)
 	T r = l + 1;
 	while (!f(r)) r += r - l;
-	return bsearch(r, l, f);
+	return bisect(l, r, f);
 }
 template <integral T, typename F> 
-T bsearch(F f) { return bsearch(T(0), f); }
+T bisect(F f) { return bisect(T(0), f); }
 
 template <floating_point T, typename F>
-T bsearch(T ok, T ng, F f, int iter = 100) {
-	while (iter--) { T mid = (ok + ng) / 2; (f(mid) ? ok : ng) = mid; } 
-	return ng;
+T bisect(T l, T r, F f, int iter = 100) {
+	while (iter--) { T mid = (l + r) / 2; (f(mid) ? r : l) = mid; } 
+	return l;
 }
 template <floating_point T, typename F>
-T bsearch(T l, F f, int iter = 100) {
+T bisect(T l, F f, int iter = 100) {
 	T r = l + 1;
 	while (!f(r)) r += r - l;
-	return bsearch(r, l, f, iter);
+	return bisect(l, r, f, iter);
 }
 template <floating_point T, typename F>
-T bsearch(F f, int iter = 100) { return bsearch(T(0), f, iter); }
+T bisect(F f, int iter = 100) { return bisect(T(0), f, iter); }
 
 template <typename T0, typename T1, typename T2>
 bool inLR(T0 L, T1 x, T2 R){ return L <= x && x < R; }
-bool YESNO(bool b) { cout << (b ? "YES\n" : "NO\n"); return b; }
-bool YesNo(bool b) { cout << (b ? "Yes\n" : "No\n"); return b; }
-bool yesno(bool b) { cout << (b ? "yes\n" : "no\n"); return b; }
 
 long long Isqrt(long long n) {
 	if (n <= 0) return 0;
