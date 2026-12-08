@@ -39,9 +39,9 @@ void yamada::solve()
 	auto check=[&](i128 D)->bool{
 		return count(D).fi<=K;
 	};
-	i128 D=bsearch<i128>(0,infLL,check);
+	i128 D=bisect<i128>(infLL,0,check);
 	auto[ans,bns]=count(D);
 	err(D,ans,bns);
 	bns+=(K-ans)/(D+1);
-	out(bns);
+	out=ans;
 }

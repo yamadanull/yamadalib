@@ -78,6 +78,7 @@ constexpr auto Drop = views::drop;
 constexpr auto Enumerate = views::enumerate;
 constexpr auto Iota = views::iota;
 constexpr auto Join = views::join;
+constexpr auto Product = views::cartesian_product;
 constexpr auto Reversed = views::reverse;
 constexpr auto Slide = views::slide;
 constexpr auto Stride = views::stride;

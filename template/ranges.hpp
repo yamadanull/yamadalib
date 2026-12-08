@@ -267,6 +267,7 @@ inline constexpr yamadaAdaptorImpl::_Min Min{};
 inline constexpr yamadaAdaptorImpl::_MinIndex MinIndex{};
 inline constexpr yamadaAdaptorImpl::_rIndexIf rIndexIf{};
 inline constexpr yamadaAdaptorImpl::_Sum Sum{};
+constexpr auto Ofs(const int K = 1) { return views::transform(bind(plus(), placeholders::_1, K)); }
 
 constexpr auto Fill = ranges::fill;
 constexpr auto Rotate = ranges::rotate;

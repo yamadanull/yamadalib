@@ -1,10 +1,10 @@
 /**
- * date    : 2026-12-08 02:15:24
+ * date    : 2026-12-08 23:33:56
  * author  : yamadanull
  * library : https://github.com/yamadanull/yamadalib/
  */
 
-// ===== BEGIN INCLUDE: ../../template/multitest-template.hpp =====
+// ===== BEGIN INCLUDE: ../../template/template.hpp =====
 
 #include <bits/stdc++.h>
 using namespace std;
@@ -120,7 +120,7 @@ void nxp(int N, const F& f) {
 
 // i 要素目 : [0, A[i])
 template <typename T, typename F>
-void Product(const vector<T>& A, const F& f) {
+void RangeProduct(const vector<T>& A, const F& f) {
 	vector<T> cur;
 	[&](this auto dfs, int i) -> void {
 		if (i == (int)A.size()) { f(cur); return; }
@@ -129,7 +129,7 @@ void Product(const vector<T>& A, const F& f) {
 }
 // i 要素目 : [0, M)
 template <typename F>
-void Product(const int N, const int M, const F& f) { vector<int> A(N, M); Product(A, f); }
+void RangeProduct(const int N, const int M, const F& f) { vector<int> A(N, M); RangeProduct(A, f); }
 
 template <typename T, typename U>
 vector<U> Digits(T a, const U &x, int siz = -1) {
@@ -271,21 +271,14 @@ istream& operator>>(istream& is, __int128_t& x) {
 	string S; is >> S;
 	x = 0;
 	bool f{};
-	for (auto &c : S) {
-		if (c == '-') { f = 1; continue; }
-		x *= 10;
-		x += c - '0';
-	}
+	for (auto &c : S) { if (c == '-') { f = 1; continue; } x *= 10; x += c - '0'; }
 	if (f) x = -x;
 	return is;
 }
 istream& operator>>(istream& is, __uint128_t& x) {
 	string S; is >> S;
 	x = 0;
-	for (auto &c : S) {
-		x *= 10;
-		x += c - '0';
-	}
+	for (auto &c : S) { x *= 10; x += c - '0'; }
 	return is;
 }
 ostream& operator<<(ostream& os, __int128_t x) {
@@ -315,15 +308,9 @@ template <ListLike  R> ostream& operator<<(ostream&, const R&);
 template <ListLike  R> istream& operator>>(istream&, R&&);
 
 template <TupleLike T>
-istream& operator>>(istream& is, T&& t) {
-	apply([&](auto&... x) { (..., (is >> x)); }, t);
-	return is;
-}
+istream& operator>>(istream& is, T&& t) { apply([&](auto&... x) { (..., (is >> x)); }, t); return is; }
 template <ListLike R>
-istream& operator>>(istream& is, R&& a) {
-	for (auto&& x : a) is >> x;
-	return is;
-}
+istream& operator>>(istream& is, R&& a) { for (auto&& x : a) is >> x; return is; }
 template <TupleLike T>
 ostream& operator<<(ostream& os, const T& t) {
 	bool f{};
@@ -418,19 +405,14 @@ template <ListLike R>
 void dump(const R& a) {
 	bool f{};
 	cerr << "[ ";
-	for (const auto& x : a) {
-		cerr << (exchange(f, 1) ? ", " : "");
-		dump(x);
-	}
+	for (const auto& x : a) { cerr << (exchange(f, 1) ? ", " : ""); dump(x); }
 	cerr << " ]";
 }
 
 template <TupleLike T>
 void dump(const T& t) {
 	bool f{};
-	apply([&](const auto&... x) {
-		(..., (cerr << (exchange(f, 1) ? ", " : "( "), dump(x)));
-	}, t);
+	apply([&](const auto&... x) { (..., (cerr << (exchange(f, 1) ? ", " : "( "), dump(x))); }, t);
 	cerr << " )";
 }
 
@@ -835,7 +817,6 @@ inline constexpr yamadaAdaptorImpl::_Any Any{};
 inline constexpr yamadaAdaptorImpl::_CountIf CountIf{};
 inline constexpr yamadaAdaptorImpl::_Each Each{};
 inline constexpr yamadaAdaptorImpl::_IndexIf IndexIf{};
-inline constexpr yamadaAdaptorImpl::_rIndexIf rIndexIf{};
 inline constexpr yamadaAdaptorImpl::_IsSorted IsSorted{};
 inline constexpr yamadaAdaptorImpl::_IsSortedUntil IsSortedUntil{};
 inline constexpr yamadaAdaptorImpl::_Len Len{};
@@ -843,6 +824,7 @@ inline constexpr yamadaAdaptorImpl::_Max Max{};
 inline constexpr yamadaAdaptorImpl::_MaxIndex MaxIndex{};
 inline constexpr yamadaAdaptorImpl::_Min Min{};
 inline constexpr yamadaAdaptorImpl::_MinIndex MinIndex{};
+inline constexpr yamadaAdaptorImpl::_rIndexIf rIndexIf{};
 inline constexpr yamadaAdaptorImpl::_Sum Sum{};
 
 constexpr auto Fill = ranges::fill;
@@ -939,6 +921,7 @@ constexpr auto Drop = views::drop;
 constexpr auto Enumerate = views::enumerate;
 constexpr auto Iota = views::iota;
 constexpr auto Join = views::join;
+constexpr auto Product = views::cartesian_product;
 constexpr auto Reversed = views::reverse;
 constexpr auto Slide = views::slide;
 constexpr auto Stride = views::stride;
@@ -1010,14 +993,6 @@ constexpr auto Zip = views::zip;
 #define INDEX6(x, y, z, u, v, w) IndexIf << [&](auto x, auto y, auto z, auto u, auto v, auto w)
 #define INDEX(...) OVERLOAD6(__VA_ARGS__, INDEX6, INDEX5, INDEX4, INDEX3, INDEX2, INDEX1)(__VA_ARGS__)
 
-#define RINDEX1(x) rIndexIf << [&](auto x)
-#define RINDEX2(x, y) rIndexIf << [&](auto x, auto y)
-#define RINDEX3(x, y, z) rIndexIf << [&](auto x, auto y, auto z)
-#define RINDEX4(x, y, z, u) rIndexIf << [&](auto x, auto y, auto z, auto u)
-#define RINDEX5(x, y, z, u, v) rIndexIf << [&](auto x, auto y, auto z, auto u, auto v)
-#define RINDEX6(x, y, z, u, v, w) rIndexIf << [&](auto x, auto y, auto z, auto u, auto v, auto w)
-#define RINDEX(...) OVERLOAD6(__VA_ARGS__, RINDEX6, RINDEX5, RINDEX4, RINDEX3, RINDEX2, RINDEX1)(__VA_ARGS__)
-
 #define MAP1(x) Map << [&](auto x)
 #define MAP2(x, y) Map << [&](auto x, auto y)
 #define MAP3(x, y, z) Map << [&](auto x, auto y, auto z)
@@ -1057,6 +1032,14 @@ constexpr auto Zip = views::zip;
 #define MINID5(x, y, z, u, v) MinIndex << [&](auto x, auto y, auto z, auto u, auto v)
 #define MINID6(x, y, z, u, v, w) MinIndex << [&](auto x, auto y, auto z, auto u, auto v, auto w)
 #define MINID(...) OVERLOAD6(__VA_ARGS__, MINID6, MINID5, MINID4, MINID3, MINID2, MINID1)(__VA_ARGS__)
+
+#define RINDEX1(x) rIndexIf << [&](auto x)
+#define RINDEX2(x, y) rIndexIf << [&](auto x, auto y)
+#define RINDEX3(x, y, z) rIndexIf << [&](auto x, auto y, auto z)
+#define RINDEX4(x, y, z, u) rIndexIf << [&](auto x, auto y, auto z, auto u)
+#define RINDEX5(x, y, z, u, v) rIndexIf << [&](auto x, auto y, auto z, auto u, auto v)
+#define RINDEX6(x, y, z, u, v, w) rIndexIf << [&](auto x, auto y, auto z, auto u, auto v, auto w)
+#define RINDEX(...) OVERLOAD6(__VA_ARGS__, RINDEX6, RINDEX5, RINDEX4, RINDEX3, RINDEX2, RINDEX1)(__VA_ARGS__)
 
 #define SORTED(a, b) Sorted << [&](auto a, auto b)
 
@@ -1116,33 +1099,30 @@ constexpr auto Zip = views::zip;
 namespace yamada {
 void solve();
 }
-int main() { int T; cin >> T; while (T--) yamada::solve(); }
-// ===== END INCLUDE: ../../template/multitest-template.hpp =====
- 
-const int LG=7;
+int main() { yamada::solve(); }
+// ===== END INCLUDE: ../../template/template.hpp =====
+
+const int M=5;
 void yamada::solve()
 {
-	IN(N,A=LL*N);
-	ll sumor=0;
-	vl cnt(1<<LG);
-	each(a,A)cnt[a]++;
-	each(a,A)sumor|=a;
- 
-	ll ans=0;
-	repr(t,LG){
-		if(!gbit(sumor,t))continue;
-		ll msk=sumor&~MSK(t+1);
-		each(a,A)if(a>>t&1)msk&=~a;
-		vl dp(1<<LG,infLL); // tが0であるものを最低限採用してmskを全部立たせる
-		dp[0]=0;
-		rep(nsk,1<<LG)if((msk&nsk)==nsk){
-			rep(ksk,1<<LG)if(cnt[ksk]){
-				amin(dp[(nsk|ksk)&msk],dp[nsk]+1);
+	IN(N,A=LL*N,C=--LL*N);
+	using ARY=array<ll,2>;
+	out=Iota(0,1<<M)|MAX(msk){
+		VV(ARY,dp,N+1,1<<M,{-infLL,-infLL});
+		dp[0][0][0]=0;
+		rep(i,N)rep(nsk,1<<M)rep(p,2)if(dp[i][nsk][p]>=0){
+			amax(dp[i+1][nsk][0],dp[i][nsk][p]);
+			if(p==0){
+				if(A[i]==0){
+					amax(dp[i+1][nsk|1<<C[i]][1],dp[i][nsk][p]);
+				}
+				else{
+					ll add=0;
+					if(msk>>C[i]&1)add+=A[i];
+					amax(dp[i+1][nsk][1],dp[i][nsk][p]+add);
+				}
 			}
 		}
-		ll bns=-dp[msk];
-		rep(a,1<<LG)if(!gbit(a,t))bns+=cnt[a];
-		if(bns<N)amax(ans,bns);
-	}
-	out=ans;
+		return dp[N]|Enumerate|MAX(nsk,d){return (nsk&msk)==msk?Max(d):-infLL;};
+	};
 }

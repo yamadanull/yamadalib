@@ -108,7 +108,7 @@ void nxp(int N, const F& f) {
 
 // i 要素目 : [0, A[i])
 template <typename T, typename F>
-void Product(const vector<T>& A, const F& f) {
+void RangeProduct(const vector<T>& A, const F& f) {
 	vector<T> cur;
 	[&](this auto dfs, int i) -> void {
 		if (i == (int)A.size()) { f(cur); return; }
@@ -117,7 +117,7 @@ void Product(const vector<T>& A, const F& f) {
 }
 // i 要素目 : [0, M)
 template <typename F>
-void Product(const int N, const int M, const F& f) { vector<int> A(N, M); Product(A, f); }
+void RangeProduct(const int N, const int M, const F& f) { vector<int> A(N, M); RangeProduct(A, f); }
 
 template <typename T, typename U>
 vector<U> Digits(T a, const U &x, int siz = -1) {
