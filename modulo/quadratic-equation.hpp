@@ -10,9 +10,9 @@ vector<mint> QuadraticEquation(mint a, mint b, mint c) {
       assert(c != mint());
       return {};
     }
-    return vector<mint>{-c * b.inverse()};
+    return vector<mint>{-c * b.inv()};
   }
-  mint ia = a.inverse(), inv2 = mint(2).inverse();
+  mint ia = a.inv(), inv2 = mint(2).inv();
   b *= ia, c *= ia;
   auto D = mod_sqrt(((b * inv2).pow(2) - c).get(), mint::get_mod());
   if(D == -1) return {};

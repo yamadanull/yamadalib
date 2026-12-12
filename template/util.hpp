@@ -210,7 +210,7 @@ pair<T, T> divmod(T a, T b) { assert(b > 0); T q = a / b, r = a % b; if (r < 0) 
 template <typename mint, int K = 1000>
 string tof(const mint &a) {
 	for (int deno = 1; deno <= K; deno++) {
-		mint inv = ((mint)deno).inverse();
+		mint inv = mint(deno).inv();
 		for (int nume = 0; nume <= K; nume++) {
 			mint val = inv * nume;
 			if (val == a) {

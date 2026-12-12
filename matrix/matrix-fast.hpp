@@ -51,7 +51,7 @@ struct Matrix {
 
 	Matrix &operator/=(const Matrix &B) {
 		assert(H == W);
-		(*this) *= B.inverse();
+		(*this) *= B.inv();
 		return (*this);
 	}
 
@@ -124,7 +124,7 @@ struct Matrix {
 		return (ret);
 	}
 
-	Matrix inverse() const {
+	Matrix inv() const {
 		assert(H == W && H > 0);
 		int N = H;
 		assert(N > 0);

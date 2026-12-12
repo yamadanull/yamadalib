@@ -10,19 +10,18 @@ using namespace std;
 
 // f を入力として, f(g(x)) = x を満たす g(x) mod x^{deg} を返す
 template <typename mint>
-FormalPowerSeries<mint> compositional_inverse(FormalPowerSeries<mint> f,
-                                              int deg = -1) {
+FormalPowerSeries<mint> compositional_inverse(FormalPowerSeries<mint> f, int deg = -1) {
   using fps = FormalPowerSeries<mint>;
   assert((int)f.size() >= 2 and f[1] != 0);
   if (deg == -1) deg = f.size();
-  if (deg < 2) return fps{0, f[1].inverse()}.pre(deg);
+  if (deg < 2) return fps{0, f[1].inv()}.pre(deg);
   int n = deg - 1;
   fps h = pow_enumerate(f) * n;
   for (int k = 1; k <= n; k++) h[k] /= k;
   h = h.rev();
-  h *= h[0].inverse();
-  fps g = (h.log() * mint{-n}.inverse()).exp();
-  g *= f[1].inverse();
+  h *= h[0].inv();
+  fps g = (h.log() * mint{-n}.inv()).exp();
+  g *= f[1].inv();
   return (g << 1).pre(deg);
 }
 
@@ -33,7 +32,7 @@ fps compositional_inverse(function<fps(fps, int)> calc_f, int deg) {
   if (deg <= 2) {
     fps g = calc_f(fps{0, 1}, 2);
     assert(g[0] == 0 && g[1] != 0);
-    g[1] = g[1].inverse();
+    g[1] = g[1].inv();
     return g.pre(deg);
   }
   fps g = compositional_inverse(calc_f, (deg + 1) / 2);

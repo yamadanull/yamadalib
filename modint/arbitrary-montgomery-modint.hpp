@@ -45,7 +45,7 @@ struct ArbitraryLazyMontgomeryModIntBase {
     return *this;
   }
   mint &operator/=(const mint &b) {
-    *this *= b.inverse();
+    *this *= b.inv();
     return *this;
   }
 
@@ -83,7 +83,7 @@ struct ArbitraryLazyMontgomeryModIntBase {
     return (is);
   }
 
-  mint inverse() const {
+  mint inv() const {
     Int x = get(), y = get_mod(), u = 1, v = 0;
     while (y > 0) {
       Int t = x / y;

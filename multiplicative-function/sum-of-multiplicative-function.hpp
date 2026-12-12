@@ -64,7 +64,7 @@ struct mf_prefix_sum {
     if (M == 0) return {};
     i64 hls = s - sq;
     vector<T> h(s);
-    T inv2 = T{2}.inverse();
+    T inv2 = T{2}.inv();
     for (int i = 1; i < hls; i++) {
       T x = quo(M, i);
       h[i] = x * (x + 1) * inv2 - 1;

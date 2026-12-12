@@ -48,7 +48,7 @@ __attribute__((target("avx2"))) pair<int, mint> GaussianElimination(
     // normalize
     if (LinearEquation) {
       if (a[rank][j].get() != 1) {
-        mint coeff = a[rank][j].inverse();
+        mint coeff = a[rank][j].inv();
         __m256i COEFF = _mm256_set1_epi32(coeff.a);
         for (int i = j / 8 * 8; i < W; i += 8) {
           __m256i R = _mm256_load_si256((__m256i *)(a[rank] + i));

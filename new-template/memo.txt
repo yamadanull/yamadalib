@@ -26,27 +26,71 @@ CFのコード長制限頭おかしいからしばらくこれ以上増やさな
 	ranges::any_of -> Any
 	ranges::size -> Len
 
-・自作
-	BSearch (未実装)
-	Concat (未実装) (C++26で追加される)
-	Sorted
-	Uniqued
-	Index
-	rIndex
-	MaxIndex
-	MinIndex
+・(2026 12 08 版で)未実装
+	BSearch (ranges::partial_point をほぼそのまま使うが、false true 逆だろって思うので逆にする)
+	Permutation
+	Concat (C++26で追加される)
+	Scan (partial_sum)
 	Range（python の range(...) と同じ）（Iota、Rev、Stride で代替可能）
-	Sum (ラムダ渡せる)
-	Ofs (オフセット)
 
 ・ラムダ式を渡す関数は << で渡す（多重カッコによる複雑化の解消）（結合順序的に << がベストだと思った）
 	ex) auto B = A | Map << [&](auto a){ return a * 2; } | rtov
 ・渡すものが tuple だったとき、複数の引数で取れる
 	ex) auto B = A | Enumerate | Map << [&](auto i, auto a){ return i + a; } | rtov
 ・MAP(...) で Map << [&](auto ., auto ., auto ., ...) と等価（マクロ）
-・EH(...) で Each << [&](auto ., auto ., auto ., ...) と等価（マクロ）
+・EACH(...) で Each << [&](auto ., auto ., auto ., ...) と等価（マクロ）
 
 考える必要のあること
 ・Projってあったら便利だけどそんな苦労せずに代替可能だしテンプレが複雑になるのも良くないから要らないと思う
 ・MaxElement いる？ MaxIndex だけでいいだろ
 ・Find もいらないと思う Index (= FindIndex) だけでいい
+
+All
+Any
+BinarySearch
+Contains
+Count
+CountIf
+Each
+Index
+IndexIf
+rIndex
+rIndexIf
+IsSorted
+IsSortedUntil
+Len
+Max
+MaxIndex
+Min
+MinIndex
+Sum
+Ofs
+
+Fill
+Rotate
+Reverse
+Sort
+rtov
+rtos
+Fold
+rFold
+
+DropWhile
+Filter
+Map
+Sorted
+TakeWhile
+Uniqued
+
+Adjacent
+Chunk
+Drop
+Enumerate
+Iota
+Join
+Product
+Reversed
+Slide
+Stride
+Take
+Zip

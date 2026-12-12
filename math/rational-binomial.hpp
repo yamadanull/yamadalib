@@ -18,7 +18,7 @@ struct Binomial_rational {
   }
   R finv(int n) {
     if (n < 0) return 0;
-    return fac(n).inverse();
+    return fac(n).inv();
   }
   R inv(int n) {
     if (n < 0) return -inv(-n);

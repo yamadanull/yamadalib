@@ -33,7 +33,7 @@ vector<mint> FirstDegreeMatrixDeterminant(vector<vector<mint>>& M0, vector<vecto
 			detAdetBinv *= -1;
 		}
 
-		mint v = M1[p][p], vinv = v.inverse();
+		mint v = M1[p][p], vinv = v.inv();
 		detAdetBinv *= v;
 		for (int c = 0; c < N; ++c) {
 			M0[p][c] *= vinv;

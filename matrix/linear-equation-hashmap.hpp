@@ -24,7 +24,7 @@ vector<mint> LinearEquation_hashmap(vector<HashMap<int, mint>> A,
     pivots[j] = rank;
     vector<pair<int, mint>> arank;
     {
-      mint coeff = A[rank][j].inverse();
+      mint coeff = A[rank][j].inv();
       if (coeff * A[rank][j] != 1) return {};
       for (auto& [k, v] : A[rank]) {
         if (v != mint{}) {

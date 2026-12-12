@@ -42,7 +42,7 @@ struct modint_2_61m1 {
 	friend M operator*(const M& l, const M& r) {
 		return raw(modulo(u128(l.x) * r.x));
 	}
-	friend M operator/(const M& l, const M& r) { return l * r.inverse(); }
+	friend M operator/(const M& l, const M& r) { return l * r.inv(); }
 
 	M& operator+=(const M& r) { return *this = *this + r; }
 	M& operator-=(const M& r) { return *this = *this - r; }
@@ -60,7 +60,7 @@ struct modint_2_61m1 {
 		}
 		return res;
 	}
-	M inverse() const {
+	M inv() const {
 		assert(x != 0);
 		return this->pow(mod - 2);
 	}

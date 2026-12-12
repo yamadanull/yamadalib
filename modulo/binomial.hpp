@@ -27,7 +27,7 @@ struct Binomial {
 		g.resize(m);
 		h.resize(m);
 		for (int i = n; i < m; i++) f[i] = f[i - 1] * T(i);
-		g[m - 1] = f[m - 1].inverse();
+		g[m - 1] = f[m - 1].inv();
 		h[m - 1] = g[m - 1] * f[m - 2];
 		for (int i = m - 2; i >= n; i--) {
 			g[i] = g[i + 1] * T(i + 1);

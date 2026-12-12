@@ -24,7 +24,7 @@ struct ModInt {
   }
 
   ModInt &operator/=(const ModInt &p) {
-    *this *= p.inverse();
+    *this *= p.inv();
     return *this;
   }
 
@@ -43,7 +43,7 @@ struct ModInt {
 
   bool operator!=(const ModInt &p) const { return x != p.x; }
 
-  ModInt inverse() const {
+  ModInt inv() const {
     int a = x, b = mod, u = 1, v = 0, t;
     while (b > 0) {
       t = a / b;

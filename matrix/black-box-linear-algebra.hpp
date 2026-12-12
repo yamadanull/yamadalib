@@ -136,7 +136,7 @@ FormalPowerSeries<mint> fast_linear_equation(const Mat& A, const FormalPowerSeri
     res = buf * mp[i];
     buf = A * buf;
   }
-  return buf * mp[0].inverse();
+  return buf * mp[0].inv();
 }
 
 }  // namespace BBLAImpl

@@ -41,7 +41,7 @@ FormalPowerSeries<mint> multivariate_circular_convolution(
 		unordered_map<int, pair<submint, submint>> len_to_W;
 		for (auto& b : base) if (!len_to_W.count(b)) {
 			submint w = submint{proot}.pow((p - 1) / b);
-			submint iw = w.inverse();
+			submint iw = w.inv();
 			len_to_W[b] = {w, iw};
 		}
 
@@ -69,7 +69,7 @@ FormalPowerSeries<mint> multivariate_circular_convolution(
 		mdft.fft(s), mdft.fft(t);
 		for (int i = 0; i < prod; i++) s[i] *= t[i];
 		mdft.fft(s, true);
-		submint iprod = submint{prod}.inverse();
+		submint iprod = submint{prod}.inv();
 		vector<int> res;
 		for (auto& x : s) res.emplace_back((x * iprod).get());
 		buf.emplace_back(res);

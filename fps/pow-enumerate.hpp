@@ -23,9 +23,9 @@ FormalPowerSeries<mint> pow_enumerate(FormalPowerSeries<mint> f,
   for (int i = 0; i <= n; i++) Q[i * k + 0] = -f[i];
   Q[0] += 1;
   while (n) {
-    mint inv2 = mint{2}.inverse();
+    mint inv2 = mint{2}.inv();
     mint w = mint{fps::ntt_pr()}.pow((mint::get_mod() - 1) / (2 * k));
-    mint iw = w.inverse();
+    mint iw = w.inv();
 
     buf2.resize(k);
     auto ntt_doubling = [&]() {
@@ -61,7 +61,7 @@ FormalPowerSeries<mint> pow_enumerate(FormalPowerSeries<mint> f,
     fps p(2 * h), q(2 * h);
 
     w = mint{fps::ntt_pr()}.pow((mint::get_mod() - 1) / (2 * h));
-    iw = w.inverse();
+    iw = w.inv();
     vector<int> btr;
     if (n % 2) {
       btr.resize(h);

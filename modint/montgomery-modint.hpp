@@ -49,7 +49,7 @@ struct LazyMontgomeryModInt {
 	}
 
 	constexpr mint &operator/=(const mint &b) {
-		*this *= b.inverse();
+		*this *= b.inv();
 		return *this;
 	}
 
@@ -76,7 +76,7 @@ struct LazyMontgomeryModInt {
 		return ret;
 	}
 
-	constexpr mint inverse() const {
+	constexpr mint inv() const {
 		int x = get(), y = mod, u = 1, v = 0, t = 0, tmp = 0;
 		while (y > 0) {
 			t = x / y;

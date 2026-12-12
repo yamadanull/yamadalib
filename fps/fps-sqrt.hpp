@@ -25,7 +25,7 @@ FormalPowerSeries<mint> sqrt(const FormalPowerSeries<mint> &f, int deg = -1) {
   if (sqr == -1) return {};
   assert(sqr * sqr % mint::get_mod() == f[0].get());
   FormalPowerSeries<mint> ret = {mint(sqr)};
-  mint inv2 = mint(2).inverse();
+  mint inv2 = mint(2).inv();
   for (int i = 1; i < deg; i <<= 1) {
     ret = (ret + f.pre(i << 1) * ret.inv(i << 1)) * inv2;
   }

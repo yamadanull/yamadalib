@@ -13,7 +13,7 @@ FormalPowerSeries<mint> sparse_div(const FormalPowerSeries<mint>& f,
                                    int deg = -1) {
   assert(g.empty() == false && g[0] != mint(0));
   if (deg == -1) deg = f.size();
-  mint ig0 = g[0].inverse();
+  mint ig0 = g[0].inv();
   FormalPowerSeries<mint> s = f * ig0;
   s.resize(deg);
   vector<pair<int, mint>> gs;
@@ -39,7 +39,7 @@ FormalPowerSeries<mint> sparse_inv(const FormalPowerSeries<mint>& f,
     if (f[i] != 0) fs.emplace_back(i, f[i]);
   }
   FormalPowerSeries<mint> g(deg);
-  mint if0 = f[0].inverse();
+  mint if0 = f[0].inv();
   if (0 < deg) g[0] = if0;
   for (int k = 1; k < deg; k++) {
     for (auto& [j, fj] : fs) {
@@ -147,7 +147,7 @@ FormalPowerSeries<mint> sparse_pow(const FormalPowerSeries<mint>& f,
 
   FormalPowerSeries<mint> g(deg);
   g[0] = f[0].pow(k);
-  mint denom = f[0].inverse();
+  mint denom = f[0].inv();
   k %= mint::get_mod();
   for (int a = 1; a < deg; a++) {
     for (auto& [i, f_i] : fs) {

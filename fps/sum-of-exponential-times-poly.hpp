@@ -5,8 +5,7 @@
 // given  : f(0)...f(k) (deg(f) = k), a, n
 // return : sum_{i=0...n-1} a^i f(i)
 template <typename mint>
-mint sum_of_exp(const vector<mint>& f, mint a, long long n,
-                Binomial<mint>& C) {
+mint sum_of_exp(const vector<mint>& f, mint a, long long n, Binomial<mint>& C) {
   if (n == 0) return mint(0);
   if (a == mint(0)) return f[0];
   if (a == mint(1)) {
@@ -22,7 +21,7 @@ mint sum_of_exp(const vector<mint>& f, mint a, long long n,
   mint c = 0, buf2 = 1;
   for (int i = 0; i <= K; i++) c += C.C(K + 1, i) * buf2 * g[K - i], buf2 *= -a;
   c /= (-a + 1).pow(K + 1);
-  mint buf3 = 1, ia = a.inverse();
+  mint buf3 = 1, ia = a.inv();
   for (int i = 0; i < (int)g.size(); i++) g[i] = (g[i] - c) * buf3, buf3 *= ia;
   mint tn = lagrange_interpolation(g, n - 1, C);
   return tn * a.pow(n - 1) + c;

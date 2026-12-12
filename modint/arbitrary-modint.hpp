@@ -30,7 +30,7 @@ struct ArbitraryModIntBase {
   }
 
   ArbitraryModIntBase &operator/=(const ArbitraryModIntBase &p) {
-    *this *= p.inverse();
+    *this *= p.inv();
     return *this;
   }
 
@@ -57,7 +57,7 @@ struct ArbitraryModIntBase {
 
   bool operator!=(const ArbitraryModIntBase &p) const { return x != p.x; }
 
-  ArbitraryModIntBase inverse() const {
+  ArbitraryModIntBase inv() const {
     int a = x, b = get_mod(), u = 1, v = 0, t;
     while (b > 0) {
       t = a / b;

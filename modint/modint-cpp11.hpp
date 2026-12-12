@@ -40,7 +40,7 @@ struct MontgomeryModInt998244353 {
   }
 
   mint &operator/=(const mint &b) {
-    *this *= b.inverse();
+    *this *= b.inv();
     return *this;
   }
 
@@ -66,7 +66,7 @@ struct MontgomeryModInt998244353 {
     return ret;
   }
 
-  mint inverse() const { return pow(mod - 2); }
+  mint inv() const { return pow(mod - 2); }
 
   friend ostream &operator<<(ostream &os, const mint &b) {
     return os << b.get();

@@ -114,7 +114,7 @@ FPS<mint> PolyGCD(const FPS<mint>& a, const FPS<mint>& b) {
   Mat<mint> m = InnerPolyGCD(a, b);
   p = m * p;
   if (!p.first.empty()) {
-    mint coeff = p.first.back().inverse();
+    mint coeff = p.first.back().inv();
     for (auto& x : p.first) x *= coeff;
   }
   return p.first;
@@ -128,7 +128,7 @@ pair<int, FPS<mint>> PolyInv(const FPS<mint>& f, const FPS<mint>& g) {
   fps gcd_ = (m * p).first;
   if (gcd_.size() != 1) return {false, fps()};
   pair<fps, fps> x(fps{mint(1)}, g);
-  return {true, ((m * x).first % g) * gcd_[0].inverse()};
+  return {true, ((m * x).first % g) * gcd_[0].inv()};
 }
 
 }  // namespace poly_gcd

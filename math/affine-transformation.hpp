@@ -9,8 +9,8 @@ struct Affine {
 	friend Affine operator*(const Affine& l, const Affine& r) {
 		return Affine(l.a * r.a, l.b * r.a + r.b);
 	}
-	mint inverse() {
-		mint ainv = a.inverse();
+	mint inv() {
+		mint ainv = a.inv();
 		return Affine(ainv, ainv * (-b));
 	}
 	mint operator()(mint x) const { return a * x + b; }

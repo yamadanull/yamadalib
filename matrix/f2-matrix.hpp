@@ -79,7 +79,7 @@ struct F2_Matrix {
     return t;
   }
 
-  pair<bool, Mat> inverse() const {
+  pair<bool, Mat> inv() const {
     assert(H == W);
     int N = H;
     F2_Matrix<H_MAX, W_MAX * 2> c(H, W * 2);

@@ -83,7 +83,7 @@ mint pe_root(INT c, INT pi, INT ei, INT p) {
     }
 
     // BS-GS ... find (zpe * ( vspe ^ n ) ) ^( p_i ^ (td - 1) ) = 1
-    mint base_zpe = zpe.inverse();
+    mint base_zpe = zpe.inv();
     for (INT _ = 0; _ < td - 1; _++) base_zpe = base_zpe.pow(pi);
     INT bsgs = memo.find(base_zpe);
 

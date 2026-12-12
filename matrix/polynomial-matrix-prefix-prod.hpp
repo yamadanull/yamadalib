@@ -35,7 +35,7 @@ Matrix<mint> polynomial_matrix_prod(Matrix<FormalPowerSeries<mint>> &m,
   vector<Mat> G(deg + 1);
   long long v = 1;
   while (deg * v * v < k) v *= 2;
-  mint iv = mint(v).inverse();
+  mint iv = mint(v).inv();
 
   for (int i = 0; i < (int)G.size(); i++) {
     mint x = mint(v) * i;

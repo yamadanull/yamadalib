@@ -88,7 +88,7 @@ struct Matrix {
 		return false;
 	}
 
-	Matrix inverse() const {
+	Matrix inv() const {
 		assert(H() == W());
 		Matrix B(H());
 		B.A = inverse_matrix(A);

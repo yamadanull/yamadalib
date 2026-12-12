@@ -42,7 +42,7 @@ struct ModInt18446744069414584321 {
     return M{modulo(U128(l.x) * r.x)};
   }
   friend M operator/(const M& l, const M& r) {
-    return M{modulo(U128(l.x) * r.inverse().x)};
+    return M{modulo(U128(l.x) * r.inv().x)};
   }
 
   M& operator+=(const M& r) { return *this = *this + r; }
@@ -61,7 +61,7 @@ struct ModInt18446744069414584321 {
     }
     return res;
   }
-  M inverse() const {
+  M inv() const {
     assert(x != 0);
     return this->pow(mod - 2);
   }
@@ -83,7 +83,7 @@ struct NTT18446744069414584321 {
   void setwy(int k) {
     mint w[level], y[level];
     w[k - 1] = mint(pr).pow((mod - 1) / (1LL << k));
-    y[k - 1] = w[k - 1].inverse();
+    y[k - 1] = w[k - 1].inv();
     for (int i = k - 2; i > 0; --i)
       w[i] = w[i + 1] * w[i + 1], y[i] = y[i + 1] * y[i + 1];
     dw[1] = w[1], dy[1] = y[1], dw[2] = w[2], dy[2] = y[2];
@@ -213,7 +213,7 @@ struct NTT18446744069414584321 {
   void intt(vector<mint>& a) {
     if ((int)a.size() <= 1) return;
     ifft(a, __builtin_ctz(a.size()));
-    mint iv = mint(a.size()).inverse();
+    mint iv = mint(a.size()).inv();
     for (auto& x : a) x *= iv;
   }
 
@@ -241,7 +241,7 @@ struct NTT18446744069414584321 {
     }
     ifft(s, k);
     s.resize(l);
-    mint invm = mint(M).inverse();
+    mint invm = mint(M).inv();
     for (int i = 0; i < l; ++i) s[i] *= invm;
     return s;
   }

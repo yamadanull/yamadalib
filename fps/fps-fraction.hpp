@@ -43,7 +43,7 @@ struct fps_fraction {
   frac& operator-=(const frac& r) { return *this = (*this) - r; }
   frac& operator*=(const frac& r) { return *this = (*this) * r; }
   frac operator-() const { return frac{-p, q}; }
-  frac inverse() const { return frac{q, p}; };
+  frac inv() const { return frac{q, p}; };
 
   void shrink() { p.shrink(), q.shrink(); }
   friend bool operator==(const frac& l, const frac& r) {

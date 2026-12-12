@@ -160,7 +160,7 @@ struct ArbitraryLengthNTT {
   void intt(vector<mint> &a) {
     reverse(begin(a) + 1, end(a));
     ntt(a);
-    mint invn = mint(a.size()).inverse();
+    mint invn = mint(a.size()).inv();
     for (auto &x : a) x *= invn;
   }
 

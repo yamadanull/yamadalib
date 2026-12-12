@@ -130,7 +130,7 @@ struct ofpsInv : public ofpsBase {
       : a(_a), b([this](int j) { return a.get(j + 1); }), s(b, *this) {
     func = [this](int j) -> mint {
       assert(a.get(0) != 0);
-      if (j == 0) return oi = a.get(0).inverse();
+      if (j == 0) return oi = a.get(0).inv();
       get(0);
       return j ? s.get(j - 1) * -oi : oi;
     };

@@ -126,7 +126,7 @@ struct MultivariateFormalPowerSeries {
 
   mfps inv() const {
     assert(f[0] != 0);
-    if (base.empty()) return mfps{fps{f[0].inverse()}, base};
+    if (base.empty()) return mfps{fps{f[0].inv()}, base};
     int n = f.size(), s = base.size(), W = 1;
     while (W < 2 * n) W *= 2;
 
@@ -148,7 +148,7 @@ struct MultivariateFormalPowerSeries {
       }
     };
     fps g(W);
-    g[0] = f[0].inverse();
+    g[0] = f[0].inv();
     for (int d = 1; d < n; d *= 2) {
       vector<fps> F(s, fps(2 * d)), G(s, fps(2 * d)), H(s, fps(2 * d));
       for (int j = 0; j < min((int)f.size(), 2 * d); j++) F[chi[j]][j] = f[j];
@@ -186,7 +186,7 @@ struct MultivariateFormalPowerSeries {
   mfps pow(long long e) const {
     assert(!f.empty());
     if (f[0] != 0) {
-      mint f0inv = f[0].inverse(), coe = f[0].pow(e);
+      mint f0inv = f[0].inv(), coe = f[0].pow(e);
       return (((*this) * f0inv).log() * e).exp() * coe;
     }
     int n = f.size();

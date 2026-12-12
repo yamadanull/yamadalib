@@ -7,7 +7,6 @@ void yamada::solve()
 	auto A=S|MAP(c)->ll{return c-'0';}|rtov;
 	CumulativeSum cum(A);
 	out=Iota(0,N-K+1)|MIN(l){
-		ll r=l+K;
-		return K-cum(l,r);
+		return K-cum(l,l+K);
 	};
 }

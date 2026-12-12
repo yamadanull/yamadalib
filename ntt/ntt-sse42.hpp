@@ -60,7 +60,7 @@ struct NTT {
   constexpr void setwy(int k) {
     mint w[level], y[level];
     w[k - 1] = mint(pr).pow((mod - 1) / (1 << k));
-    y[k - 1] = w[k - 1].inverse();
+    y[k - 1] = w[k - 1].inv();
     for (int i = k - 2; i > 0; --i)
       w[i] = w[i + 1] * w[i + 1], y[i] = y[i + 1] * y[i + 1];
     dw[1] = w[1], dy[1] = y[1], dw[2] = w[2], dy[2] = y[2];
@@ -315,7 +315,7 @@ struct NTT {
       buf1[i].a = mint::reduce(uint64_t(buf1[i].a) * buf2[i].a);
     intt(buf1, M, false);
     vector<mint> s(l);
-    mint invm = mint(M).inverse();
+    mint invm = mint(M).inv();
     for (int i = 0; i < l; ++i) s[i] = buf1[i] * invm;
     return s;
   }

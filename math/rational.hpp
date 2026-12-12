@@ -60,7 +60,7 @@ struct RationalBase {
 	R& operator*=(const R& r) { return (*this) = (*this) * r; }
 	R& operator/=(const R& r) { return (*this) = (*this) / r; }
 	R operator-() const { return raw(-x, y); }
-	R inverse() const {
+	R inv() const {
 		assert(x != 0);
 		R r = raw(y, x);
 		if (r.y < 0) r.x = -r.x, r.y = -r.y;

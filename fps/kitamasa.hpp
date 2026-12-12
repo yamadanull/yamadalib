@@ -49,11 +49,11 @@ mint LinearRecurrence(long long k, FormalPowerSeries<mint> Q,
       btr[i] = (btr[i >> 1] >> 1) + ((i & 1) << (logn - 1));
     }
     mint dw = mint(FormalPowerSeries<mint>::ntt_pr())
-                  .inverse()
+                  .inv()
                   .pow((mint::get_mod() - 1) / (2 * N));
 
     while (k) {
-      mint inv2 = mint(2).inverse();
+      mint inv2 = mint(2).inv();
 
       // even degree of Q(x)Q(-x)
       T.resize(N);

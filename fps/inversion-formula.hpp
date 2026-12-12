@@ -6,7 +6,7 @@ template <typename mint>
 FormalPowerSeries<mint> n2_inv(const FormalPowerSeries<mint>& f) {
   assert(f.empty() == false && f[0] != mint(0));
   int n = f.size();
-  mint if0 = f[0].inverse();
+  mint if0 = f[0].inv();
   FormalPowerSeries<mint> g(n);
   g[0] = if0;
   for (int k = 1; k < n; k++) {
@@ -60,7 +60,7 @@ template <typename mint>
 FormalPowerSeries<mint> n2_sqrt(const FormalPowerSeries<mint>& f) {
   assert(f.empty() == false && f[0] == 1);
   int n = f.size();
-  static mint inv2 = mint(2).inverse();
+  static mint inv2 = mint(2).inv();
   FormalPowerSeries<mint> g(n);
   g[0] = 1;
   for (int k = 1; k < n; k++) {

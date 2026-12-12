@@ -56,7 +56,7 @@ struct FormalPowerSeries_rational : vector<R> {
     int n = this->size() - r.size() + 1;
     fps f(*this), g(r);
     g.shrink();
-    R coeff = g.back().inverse();
+    R coeff = g.back().inv();
     for (auto &x : g) x *= coeff;
     int deg = (int)f.size() - (int)g.size() + 1;
     int gs = g.size();

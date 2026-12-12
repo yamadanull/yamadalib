@@ -14,7 +14,7 @@ struct NTT_64bit {
   void setwy(int k) {
     mint w[64], y[64];
     w[k - 1] = mint(pr).pow((mod - 1) / (1LL << k));
-    y[k - 1] = w[k - 1].inverse();
+    y[k - 1] = w[k - 1].inv();
     for (int i = k - 2; i > 0; --i)
       w[i] = w[i + 1] * w[i + 1], y[i] = y[i + 1] * y[i + 1];
     dw[1] = w[1], dy[1] = y[1], dw[2] = w[2], dy[2] = y[2];
@@ -155,7 +155,7 @@ struct NTT_64bit {
   void intt(vector<mint> &a) {
     if ((int)a.size() <= 1) return;
     ifft4(a, __builtin_ctz(a.size()));
-    mint iv = mint(a.size()).inverse();
+    mint iv = mint(a.size()).inv();
     for (auto &x : a) x *= iv;
   }
 
@@ -183,7 +183,7 @@ struct NTT_64bit {
     }
     ifft4(s, k);
     s.resize(l);
-    mint invm = mint(M).inverse();
+    mint invm = mint(M).inv();
     for (int i = 0; i < l; ++i) s[i] *= invm;
     return s;
   }

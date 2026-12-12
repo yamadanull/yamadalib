@@ -12,7 +12,7 @@ struct Adjunction {
   friend A operator*(const A& l, const A& r) {
     return {l.a * r.a + l.b * r.b * B, l.a * r.b + l.b * r.a};
   }
-  friend A operator/(const A& l, const A& r) { return l * r.inverse(); }
+  friend A operator/(const A& l, const A& r) { return l * r.inv(); }
 
   A& operator+=(const A& r) { return (*this) = (*this) + r; }
   A& operator-=(const A& r) { return (*this) = (*this) - r; }
@@ -21,8 +21,8 @@ struct Adjunction {
   A operator-() const { return {-a, -b}; }
   A operator+() const { return *this; }
 
-  A inverse() const {
-    mint c = (a * a - b * b * B).inverse();
+  A inv() const {
+    mint c = (a * a - b * b * B).inv();
     return {a * c, -b * c};
   }
   A pow(__int128_t e) const {

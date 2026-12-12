@@ -20,7 +20,7 @@ fps ChirpZ(fps f, typename fps::value_type W, int N = -1,
 		return F;
 	}
 	fps wc(N + M), iwc(max(N, M));
-	mint ws = mint(1), iW = W.inverse(), iws = mint(1);
+	mint ws = mint(1), iW = W.inv(), iws = mint(1);
 	wc[0] = mint(1), iwc[0] = mint(1);
 	for (int i = 1; i < N + M; i++) wc[i] = ws * wc[i - 1], ws *= W;
 	for (int i = 1; i < max(N, M); i++) iwc[i] = iws * iwc[i - 1], iws *= iW;

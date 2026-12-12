@@ -9,7 +9,7 @@ mint factorial(int n) {
   using fps = FormalPowerSeries<mint>;
   long long v = 1;
   while(v * v < n) v *= 2;
-  mint iv = mint(v).inverse();
+  mint iv = mint(v).inv();
   fps G{1, v + 1};
   for (long long d = 1; d != v; d <<= 1) {
     fps G1 = SamplePointShift(G, mint(d) * iv);

@@ -64,7 +64,7 @@ struct NTT {
   constexpr void setwy(int k) {
     mint w[level], y[level];
     w[k - 1] = mint(pr).pow((mod - 1) / (1 << k));
-    y[k - 1] = w[k - 1].inverse();
+    y[k - 1] = w[k - 1].inv();
     for (int i = k - 2; i > 0; --i)
       w[i] = w[i + 1] * w[i + 1], y[i] = y[i + 1] * y[i + 1];
     dw[0] = dy[0] = w[1] * w[1];
@@ -275,8 +275,8 @@ struct NTT {
       a[1] = a[0] - a[1];
       a[0] = a[0] + a1;
       if (normalize) {
-        a[0] *= mint(2).inverse();
-        a[1] *= mint(2).inverse();
+        a[0] *= mint(2).inv();
+        a[1] *= mint(2).inv();
       }
       return;
     }
@@ -466,7 +466,7 @@ struct NTT {
       }
     }
     if (normalize) {
-      mint invn = mint(n).inverse();
+      mint invn = mint(n).inv();
       for (int i = 0; i < n; i++) a[i] *= invn;
     }
   }
@@ -503,7 +503,7 @@ struct NTT {
       _mm256_storeu_si256((__m256i *)(ntt_inner::_buf1 + i), c);
     }
     intt(buf1, M, false);
-    const __m256i INVM = _mm256_set1_epi32((mint(M).inverse()).a);
+    const __m256i INVM = _mm256_set1_epi32((mint(M).inv()).a);
     for (int i = 0; i < l; i += 8) {
       __m256i a = _mm256_loadu_si256((__m256i *)(ntt_inner::_buf1 + i));
       __m256i b = montgomery_mul_256(a, INVM, r, m1);
@@ -550,7 +550,7 @@ struct NTT {
       buf1[i].a = mint::reduce(uint64_t(buf1[i].a) * buf2[i].a);
     intt(buf1, M, false);
     vector<mint> s(l);
-    mint invm = mint(M).inverse();
+    mint invm = mint(M).inv();
     for (int i = 0; i < l; ++i) s[i] = buf1[i] * invm;
     return s;
   }
