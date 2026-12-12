@@ -1,10 +1,10 @@
 /**
- * date    : 2026-12-12 01:45:09
+ * date    : 2026-12-12 22:33:17
  * author  : yamadanull
  * library : https://github.com/yamadanull/yamadalib/
  */
 
-// ===== BEGIN INCLUDE: ../../template/multitest-template.hpp =====
+// ===== BEGIN INCLUDE: ../../template/template.hpp =====
 
 #include <bits/stdc++.h>
 #include <cassert>
@@ -1101,104 +1101,163 @@ constexpr auto Zip = views::zip;
 namespace yamada {
 void solve();
 }
-int main() { int T; cin >> T; while (T--) yamada::solve(); }
-// ===== END INCLUDE: ../../template/multitest-template.hpp =====
-// ===== BEGIN INCLUDE: ../../multiplicative-function/divisor-multiple-transform.hpp =====
+int main() { yamada::solve(); }
+// ===== END INCLUDE: ../../template/template.hpp =====
+// ===== BEGIN INCLUDE: ../../graph/graph-template.hpp =====
 
-#include <map>
 #include <vector>
-using namespace std;
+#include <iostream>
 
-// ===== BEGIN INCLUDE: ../prime/prime-enumerate.hpp =====
+template <typename T>
+struct edge {
+	int src, to;
+	T cost;
 
-// Prime Sieve {2, 3, 5, 7, 11, 13, 17, ...}
-vector<int> prime_enumerate(int N) {
-  vector<bool> sieve(N / 3 + 1, 1);
-  for (int p = 5, d = 4, i = 1, sqn = sqrt(N); p <= sqn; p += d = 6 - d, i++) {
-    if (!sieve[i]) continue;
-    for (int q = p * p / 3, r = d * p / 3 + (d * p % 3 == 2), s = 2 * p,
-             qe = sieve.size();
-         q < qe; q += r = s - r)
-      sieve[q] = 0;
-  }
-  vector<int> ret{2, 3};
-  for (int p = 5, d = 4, i = 1; p <= N; p += d = 6 - d, i++)
-    if (sieve[i]) ret.push_back(p);
-  while (!ret.empty() && ret.back() > N) ret.pop_back();
-  return ret;
+	edge(int _to, T _cost) : src(-1), to(_to), cost(_cost) {}
+	edge(int _src, int _to, T _cost) : src(_src), to(_to), cost(_cost) {}
+
+	edge &operator=(const int &x) {
+		to = x;
+		return *this;
+	}
+
+	operator int() const { return to; }
+};
+template <typename T>
+using Edges = std::vector<edge<T>>;
+template <typename T>
+using WeightedGraph = std::vector<Edges<T>>;
+using UnweightedGraph = std::vector<std::vector<int>>;
+
+// Input of (Unweighted) Graph
+UnweightedGraph graph(int N, int M = -1, bool is_directed = false, bool is_1origin = true) {
+	UnweightedGraph g(N);
+	if (M == -1) M = N - 1;
+	for (int _ = 0; _ < M; _++) {
+		int x, y;
+		std::cin >> x >> y;
+		if (is_1origin) x--, y--;
+		g[x].push_back(y);
+		if (!is_directed) g[y].push_back(x);
+	}
+	return g;
 }
-// ===== END INCLUDE: ../prime/prime-enumerate.hpp =====
 
-struct divisor_transform {
-  template <typename T>
-  static void zeta_transform(vector<T> &a) {
-    int N = a.size() - 1;
-    auto sieve = prime_enumerate(N);
-    for (auto &p : sieve)
-      for (int k = 1; k * p <= N; ++k) a[k * p] += a[k];
-  }
-  template <typename T>
-  static void mobius_transform(vector<T> &a) {
-    int N = a.size() - 1;
-    auto sieve = prime_enumerate(N);
-    for (auto &p : sieve)
-      for (int k = N / p; k > 0; --k) a[k * p] -= a[k];
-  }
+// Input of Weighted Graph
+template <typename T>
+WeightedGraph<T> wgraph(int N, int M = -1, bool is_directed = false, bool is_1origin = true) {
+	WeightedGraph<T> g(N);
+	if (M == -1) M = N - 1;
+	for (int _ = 0; _ < M; _++) {
+		int x, y; std::cin >> x >> y;
+		T c; std::cin >> c;
+		if (is_1origin) x--, y--;
+		g[x].emplace_back(x, y, c);
+		if (!is_directed) g[y].emplace_back(y, x, c);
+	}
+	return g;
+}
+// ===== END INCLUDE: ../../graph/graph-template.hpp =====
+// ===== BEGIN INCLUDE: ../../modulo/binomial.hpp =====
 
-  template <typename I, typename T>
-  static void zeta_transform(map<I, T> &a) {
-    for (auto p = rbegin(a); p != rend(a); p++)
-      for (auto &x : a) {
-        if (p->first == x.first) break;
-        if (p->first % x.first == 0) p->second += x.second;
-      }
-  }
-  template <typename I, typename T>
-  static void mobius_transform(map<I, T> &a) {
-    for (auto &x : a) {
-      for (auto p = rbegin(a); p != rend(a); p++) {
-        if (x.first == p->first) break;
-        if (p->first % x.first == 0) p->second -= x.second;
-      }
-    }
-  }
+#include <cassert>
+#include <type_traits>
+#include <vector>
+
+// コンストラクタの MAX に 「C(n, r) や fac(n) でクエリを投げる最大の n 」
+// を入れると倍速くらいになる
+// mod を超えて前計算して 0 割りを踏むバグは対策済み
+template <typename T>
+struct Binomial {
+	std::vector<T> f, g, h;
+	Binomial(int MAX = 0) {
+		assert(T::get_mod() != 0 && "Binomial<mint>()");
+		f.resize(1, T{1});
+		g.resize(1, T{1});
+		h.resize(1, T{1});
+		if (MAX > 0) extend(MAX + 1);
+	}
+
+	void extend(int m = -1) {
+		int n = f.size();
+		if (m == -1) m = n * 2;
+		m = min<int>(m, T::get_mod());
+		if (n >= m) return;
+		f.resize(m);
+		g.resize(m);
+		h.resize(m);
+		for (int i = n; i < m; i++) f[i] = f[i - 1] * T(i);
+		g[m - 1] = f[m - 1].inverse();
+		h[m - 1] = g[m - 1] * f[m - 2];
+		for (int i = m - 2; i >= n; i--) {
+			g[i] = g[i + 1] * T(i + 1);
+			h[i] = g[i] * f[i - 1];
+		}
+	}
+
+	T fac(int i) {
+		if (i < 0) return T(0);
+		while (i >= (int)f.size()) extend();
+		return f[i];
+	}
+
+	T finv(int i) {
+		if (i < 0) return T(0);
+		while (i >= (int)g.size()) extend();
+		return g[i];
+	}
+
+	T inv(int i) {
+		if (i < 0) return -inv(-i);
+		while (i >= (int)h.size()) extend();
+		return h[i];
+	}
+
+	T C(int n, int r) {
+		if (n < 0 || n < r || r < 0) return T(0);
+		return fac(n) * finv(n - r) * finv(r);
+	}
+
+	inline T operator()(int n, int r) { return C(n, r); }
+
+	template <typename I>
+	T multinomial(const std::vector<I>& r) {
+		static_assert(std::is_integral<I>::value == true);
+		int n = 0;
+		for (auto& x : r) {
+			if (x < 0) return T(0);
+			n += x;
+		}
+		T res = fac(n);
+		for (auto& x : r) res *= finv(x);
+		return res;
+	}
+
+	template <typename I>
+	T operator()(const std::vector<I>& r) {
+		return multinomial(r);
+	}
+
+	T C_naive(int n, int r) {
+		if (n < 0 || n < r || r < 0) return T(0);
+		T ret = T(1);
+		r = std::min(r, n - r);
+		for (int i = 1; i <= r; ++i) ret *= inv(i) * (n--);
+		return ret;
+	}
+
+	T P(int n, int r) {
+		if (n < 0 || n < r || r < 0) return T(0);
+		return fac(n) * finv(n - r);
+	}
+
+	// [x^r] 1 / (1-x)^n
+	T H(int n, int r) {
+		if (n < 0 || r < 0) return T(0);
+		return r == 0 ? 1 : C(n + r - 1, r);
+	}
 };
-
-struct multiple_transform {
-  template <typename T>
-  static void zeta_transform(vector<T> &a) {
-    int N = a.size() - 1;
-    auto sieve = prime_enumerate(N);
-    for (auto &p : sieve)
-      for (int k = N / p; k > 0; --k) a[k] += a[k * p];
-  }
-  template <typename T>
-  static void mobius_transform(vector<T> &a) {
-    int N = a.size() - 1;
-    auto sieve = prime_enumerate(N);
-    for (auto &p : sieve)
-      for (int k = 1; k * p <= N; ++k) a[k] -= a[k * p];
-  }
-
-  template <typename I, typename T>
-  static void zeta_transform(map<I, T> &a) {
-    for (auto &x : a)
-      for (auto p = rbegin(a); p->first != x.first; p++)
-        if (p->first % x.first == 0) x.second += p->second;
-  }
-  template <typename I, typename T>
-  static void mobius_transform(map<I, T> &a) {
-    for (auto p1 = rbegin(a); p1 != rend(a); p1++)
-      for (auto p2 = rbegin(a); p2 != p1; p2++)
-        if (p2->first % p1->first == 0) p1->second -= p2->second;
-  }
-};
-
-/**
- * @brief 倍数変換・約数変換
- * @docs docs/multiplicative-function/divisor-multiple-transform.md
- */
-// ===== END INCLUDE: ../../multiplicative-function/divisor-multiple-transform.hpp =====
+// ===== END INCLUDE: ../../modulo/binomial.hpp =====
 // ===== BEGIN INCLUDE: ../../modint/montgomery-modint.hpp =====
 
 #include <cstdint>
@@ -1307,31 +1366,77 @@ struct LazyMontgomeryModInt {
 	static constexpr u32 get_mod() { return mod; }
 };
 // ===== END INCLUDE: ../../modint/montgomery-modint.hpp =====
-using namespace yamada;
 
-const int LG=23;
-using mint = LazyMontgomeryModInt<1'000'000'007>;
-mint cal(ll N,bool odd_only=false){
-	if(N==0)return 0;
-	vc<mint> cnt(N+1); // gcdがgである回数
-	if(odd_only){
-		rep(i,1,N+1,2){
-			cnt[i]=mint((N/i+1)/2).pow(3);
-		}
-	}
-	else{
-		rep(i,1,N+1){
-			cnt[i]=mint(N/i).pow(3);
-		}
-	}
-	multiple_transform::mobius_transform(cnt);
-	/* err(cnt); */
-	return cnt|Enumerate|SUM(g,cnt)->mint{return cnt*g;};
-}
+using mint = LazyMontgomeryModInt<998244353>;
+Binomial<mint> binom;
 void yamada::solve()
 {
-	IN(N);
-	auto ans=Iota(0,LG)|MAP(t){return cal(N/(1<<t),true)*(1<<t);}|rtov;
-	/* err(ans); */
-	out=Sum(ans)+cal(N);
+	IN(N); N*=2;
+	UnweightedGraph g=graph(N,N/2);
+	vl fn(N);
+	rep(u,N)each(v,g[u])if(u==v)fn[u]=1;
+	mint ans=0;
+	auto F=[&](ll cnt)->mint{ // 1-2^-cnt
+		return -binom.inv(2).pow(cnt)+1;
+	};
+	auto G=[&](ll u)->mint{return fn[u]?1:F(len(g[u]));};
+	ans+=Iota(0,N)|Sum<<G;
+
+	auto A=Iota(0,N)|Map<<G|rtov;
+	CumulativeSum cum(A);
+
+	ans+=Iota(0,N)|SUM(i)->mint{
+		Sort(g[i]);
+		ll n=len(g[i]);
+		mint bns=cum()-A[i];
+		if(fn[i])return bns;
+		for(ll l=0,r=0;l<n;l=r){
+			while(r<n&&g[i][l]==g[i][r])++r;
+			ll j=g[i][l];
+			bns-=A[j];
+		}
+		bns*=A[i];
+		mint ans=0;
+		for(ll l=0,r=0;l<n;l=r){
+			while(r<n&&g[i][l]==g[i][r])++r;
+			ll cnt=r-l;
+			ll j=g[i][l];
+			if(fn[j]){ans+=A[i];continue;}
+			ans+=F(cnt-1); // 真ん中によって両方選ばれる
+			{// 真ん中でjだけ選ばれる
+				mint cns=binom.inv(2).pow(cnt);
+				cns*=F(len(g[i])-cnt);
+				ans+=cns;
+			}
+			{// 真ん中でiだけ選ばれる
+				mint cns=binom.inv(2).pow(cnt);
+				cns*=F(len(g[j])-cnt);
+				ans+=cns;
+			}
+		}
+		return ans+bns;
+	};
+
+	/* ans+=Product(Iota(0,N),Iota(0,N))|SUM(i,j)->mint{ */
+	/* 	if(i==j)return 0; */
+	/* 	if(fn[i])return G(j); */
+	/* 	if(fn[j])return G(i); */
+	/* 	ll cnt=0; each(k,g[i])cnt+=k==j; */
+	/* 	if(!cnt)return F(len(g[i]))*F(len(g[j])); */
+
+	/* 	mint bns=F(cnt-1); // 真ん中によって両方選ばれる */
+	/* 	{// 真ん中でjだけ選ばれる */
+	/* 		mint cns=binom.inv(2).pow(cnt); */
+	/* 		cns*=F(len(g[i])-cnt); */
+	/* 		bns+=cns; */
+	/* 	} */
+	/* 	{// 真ん中でiだけ選ばれる */
+	/* 		mint cns=binom.inv(2).pow(cnt); */
+	/* 		cns*=F(len(g[j])-cnt); */
+	/* 		bns+=cns; */
+	/* 	} */
+	/* 	return bns; */
+	/* }; */
+	err(tof(ans));
+	out=ans;
 }

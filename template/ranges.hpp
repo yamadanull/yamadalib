@@ -51,7 +51,7 @@ struct _Contains : ranges::range_adaptor_closure<_Contains<T>> {
 };
 
 template <class T>
-struct _Count : ranges::range_adaptor_closure<T> {
+struct _Count : ranges::range_adaptor_closure<_Count<T>> {
 	T x;
 	explicit _Count(T x) : x(x) {}
 	template <ranges::input_range R>

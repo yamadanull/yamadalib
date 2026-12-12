@@ -2,7 +2,7 @@
 
 #include "graph-template.hpp"
 #include "../misc/compress.hpp"
-#include "../data-structure/union-find-fast.hpp"
+#include "../data-structure/union-find.hpp"
 
 template <typename T, typename Graph>
 struct SubGraph {
@@ -23,7 +23,7 @@ struct SubGraph {
 template <typename Graph>
 vector<SubGraph<int, Graph>> ConnectedComponents(Graph& G) {
 	int N = (int)G.size();
-	UnionFindFast uf(N);
+	UnionFind uf(N);
 	for (int i = 0; i < N; ++i) {
 		for (auto e : G[i]) uf.unite(i, e);
 	}

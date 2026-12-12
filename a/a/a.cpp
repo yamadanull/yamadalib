@@ -1,11 +1,8 @@
-#include "../../template/multitest-template.hpp"
+#include "../../template/template.hpp"
 
 void yamada::solve()
 {
-	IN(N,A=LL*N);
-	Sort(A);
-	rep(i,N){
-		if(A[i]%3!=2)DIE(A[i]);
-	}
-	out=-1;
+	vl A{3,1,4,1,5};
+	/* out=A|Count(1); */
+	out=A|COUNT(a){return a%2==1;};
 }
