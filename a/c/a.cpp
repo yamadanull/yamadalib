@@ -2,20 +2,29 @@
 
 void yamada::solve()
 {
-	IN(N,A=LL*N);
-	CumulativeSum cum(A);
-	map<ll,ll>cnt;
-	ll ans=0;
-	cnt[A[0]]++;
-	rep(j,2,N){
-		ll f0=-cum(0,j);
-		ll suf=cum(j,N)+1;
-		if(suf==0){
-			ans+=(j-1)*(f0==0);
+	IN(N,X,A=LL*N);
+	VV(bool,dp,N+1,3,0);
+	VV(ll,ep,N+1,3,-1);
+	dp[0][0]=1;
+	auto F=[&](ll a,ll j)->ll{
+		if(j==0)return a+X;
+		if(j==1)return a*X;
+		return a;
+	};
+	rep(i,N)rep(j,3)if(dp[i][j]){
+		ll b=i==0?-1:F(A[i-1],j);
+		rep(k,3){
+			ll c=F(A[i],k);
+			if(b<=c)dp[i+1][k]=1,ep[i+1][k]=j;
 		}
-		else if(f0%suf==0 && cnt.count(-f0/suf))ans+=cnt[-f0/suf];
-		err(ans);
-		cnt[cum(0,j)]++;
 	}
-	out(ans);
+	if(!(dp[N]|Any))DIE(-1);
+	str ans;
+	str T="+*-";
+	ll u=dp[N]|IndexIf;
+	repr(i,1,N+1){
+		ans+=T[u];
+		u=ep[i][u];
+	}
+	out=ans|Reversed|rtos;
 }

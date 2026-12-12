@@ -1,29 +1,15 @@
 #include "../../template/multitest-template.hpp"
 
-const int LG=7;
 void yamada::solve()
 {
-	IN(N,A=LL*N);
-	ll sumor=0;
-	vl cnt(1<<LG);
-	each(a,A)cnt[a]++;
-	each(a,A)sumor|=a;
-
+	IN(N,S=STR);
+	auto fn=S|MAP(c)->bool{return c=='L'||c=='R';}|rtov;
 	ll ans=0;
-	repr(t,LG){
-		if(!(sumor>>t&1))continue;
-		ll msk=sumor&~MSK(t+1);
-		each(a,A)if(a>>t&1)msk&=~a;
-		vl dp(1<<LG,infLL); // tが0であるものを最低限採用してmskを全部立たせる
-		dp[0]=0;
-		rep(nsk,1<<LG)if((msk&nsk)==nsk){
-			rep(ksk,1<<LG)if(cnt[ksk]){
-				amin(dp[(nsk|ksk)&msk],dp[nsk]+1);
-			}
+	for(ll l=0,r=0;l<N;l=r){
+		while(r<N&&fn[l]==fn[r])++r;
+		rep(i,l+1,r){
+			if(S[i]!=S[i-1])ans+=i-l;
 		}
-		ll bns=-dp[msk];
-		rep(a,1<<LG)if(!(a>>t&1))bns+=cnt[a];
-		if(bns<N)amax(ans,bns);
 	}
-	out(ans);
+	out=ans;
 }

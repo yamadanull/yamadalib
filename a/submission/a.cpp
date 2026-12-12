@@ -1,12 +1,13 @@
 /**
- * date    : 2026-12-08 23:33:56
+ * date    : 2026-12-12 01:45:09
  * author  : yamadanull
  * library : https://github.com/yamadanull/yamadalib/
  */
 
-// ===== BEGIN INCLUDE: ../../template/template.hpp =====
+// ===== BEGIN INCLUDE: ../../template/multitest-template.hpp =====
 
 #include <bits/stdc++.h>
+#include <cassert>
 using namespace std;
 
 // ===== BEGIN INCLUDE: util.hpp =====
@@ -826,6 +827,7 @@ inline constexpr yamadaAdaptorImpl::_Min Min{};
 inline constexpr yamadaAdaptorImpl::_MinIndex MinIndex{};
 inline constexpr yamadaAdaptorImpl::_rIndexIf rIndexIf{};
 inline constexpr yamadaAdaptorImpl::_Sum Sum{};
+constexpr auto Ofs(const int K = 1) { return views::transform(bind(plus(), placeholders::_1, K)); }
 
 constexpr auto Fill = ranges::fill;
 constexpr auto Rotate = ranges::rotate;
@@ -969,13 +971,13 @@ constexpr auto Zip = views::zip;
 #define DROP6(x, y, z, u, v, w) DropWhile << [&](auto x, auto y, auto z, auto u, auto v, auto w)
 #define DROP(...) OVERLOAD6(__VA_ARGS__, DROP6, DROP5, DROP4, DROP3, DROP2, DROP1)(__VA_ARGS__)
 
-#define EH1(x) Each << [&](auto x)
-#define EH2(x, y) Each << [&](auto x, auto y)
-#define EH3(x, y, z) Each << [&](auto x, auto y, auto z)
-#define EH4(x, y, z, u) Each << [&](auto x, auto y, auto z, auto u)
-#define EH5(x, y, z, u, v) Each << [&](auto x, auto y, auto z, auto u, auto v)
-#define EH6(x, y, z, u, v, w) Each << [&](auto x, auto y, auto z, auto u, auto v, auto w)
-#define EH(...) OVERLOAD6(__VA_ARGS__, EH6, EH5, EH4, EH3, EH2, EH1)(__VA_ARGS__)
+#define EACH1(x) Each << [&](auto x)
+#define EACH2(x, y) Each << [&](auto x, auto y)
+#define EACH3(x, y, z) Each << [&](auto x, auto y, auto z)
+#define EACH4(x, y, z, u) Each << [&](auto x, auto y, auto z, auto u)
+#define EACH5(x, y, z, u, v) Each << [&](auto x, auto y, auto z, auto u, auto v)
+#define EACH6(x, y, z, u, v, w) Each << [&](auto x, auto y, auto z, auto u, auto v, auto w)
+#define EACH(...) OVERLOAD6(__VA_ARGS__, EACH6, EACH5, EACH4, EACH3, EACH2, EACH1)(__VA_ARGS__)
 
 #define FILTER1(x) Filter << [&](auto x)
 #define FILTER2(x, y) Filter << [&](auto x, auto y)
@@ -1099,30 +1101,237 @@ constexpr auto Zip = views::zip;
 namespace yamada {
 void solve();
 }
-int main() { yamada::solve(); }
-// ===== END INCLUDE: ../../template/template.hpp =====
+int main() { int T; cin >> T; while (T--) yamada::solve(); }
+// ===== END INCLUDE: ../../template/multitest-template.hpp =====
+// ===== BEGIN INCLUDE: ../../multiplicative-function/divisor-multiple-transform.hpp =====
 
-const int M=5;
+#include <map>
+#include <vector>
+using namespace std;
+
+// ===== BEGIN INCLUDE: ../prime/prime-enumerate.hpp =====
+
+// Prime Sieve {2, 3, 5, 7, 11, 13, 17, ...}
+vector<int> prime_enumerate(int N) {
+  vector<bool> sieve(N / 3 + 1, 1);
+  for (int p = 5, d = 4, i = 1, sqn = sqrt(N); p <= sqn; p += d = 6 - d, i++) {
+    if (!sieve[i]) continue;
+    for (int q = p * p / 3, r = d * p / 3 + (d * p % 3 == 2), s = 2 * p,
+             qe = sieve.size();
+         q < qe; q += r = s - r)
+      sieve[q] = 0;
+  }
+  vector<int> ret{2, 3};
+  for (int p = 5, d = 4, i = 1; p <= N; p += d = 6 - d, i++)
+    if (sieve[i]) ret.push_back(p);
+  while (!ret.empty() && ret.back() > N) ret.pop_back();
+  return ret;
+}
+// ===== END INCLUDE: ../prime/prime-enumerate.hpp =====
+
+struct divisor_transform {
+  template <typename T>
+  static void zeta_transform(vector<T> &a) {
+    int N = a.size() - 1;
+    auto sieve = prime_enumerate(N);
+    for (auto &p : sieve)
+      for (int k = 1; k * p <= N; ++k) a[k * p] += a[k];
+  }
+  template <typename T>
+  static void mobius_transform(vector<T> &a) {
+    int N = a.size() - 1;
+    auto sieve = prime_enumerate(N);
+    for (auto &p : sieve)
+      for (int k = N / p; k > 0; --k) a[k * p] -= a[k];
+  }
+
+  template <typename I, typename T>
+  static void zeta_transform(map<I, T> &a) {
+    for (auto p = rbegin(a); p != rend(a); p++)
+      for (auto &x : a) {
+        if (p->first == x.first) break;
+        if (p->first % x.first == 0) p->second += x.second;
+      }
+  }
+  template <typename I, typename T>
+  static void mobius_transform(map<I, T> &a) {
+    for (auto &x : a) {
+      for (auto p = rbegin(a); p != rend(a); p++) {
+        if (x.first == p->first) break;
+        if (p->first % x.first == 0) p->second -= x.second;
+      }
+    }
+  }
+};
+
+struct multiple_transform {
+  template <typename T>
+  static void zeta_transform(vector<T> &a) {
+    int N = a.size() - 1;
+    auto sieve = prime_enumerate(N);
+    for (auto &p : sieve)
+      for (int k = N / p; k > 0; --k) a[k] += a[k * p];
+  }
+  template <typename T>
+  static void mobius_transform(vector<T> &a) {
+    int N = a.size() - 1;
+    auto sieve = prime_enumerate(N);
+    for (auto &p : sieve)
+      for (int k = 1; k * p <= N; ++k) a[k] -= a[k * p];
+  }
+
+  template <typename I, typename T>
+  static void zeta_transform(map<I, T> &a) {
+    for (auto &x : a)
+      for (auto p = rbegin(a); p->first != x.first; p++)
+        if (p->first % x.first == 0) x.second += p->second;
+  }
+  template <typename I, typename T>
+  static void mobius_transform(map<I, T> &a) {
+    for (auto p1 = rbegin(a); p1 != rend(a); p1++)
+      for (auto p2 = rbegin(a); p2 != p1; p2++)
+        if (p2->first % p1->first == 0) p1->second -= p2->second;
+  }
+};
+
+/**
+ * @brief 倍数変換・約数変換
+ * @docs docs/multiplicative-function/divisor-multiple-transform.md
+ */
+// ===== END INCLUDE: ../../multiplicative-function/divisor-multiple-transform.hpp =====
+// ===== BEGIN INCLUDE: ../../modint/montgomery-modint.hpp =====
+
+#include <cstdint>
+#include <iostream>
+#include <ostream>
+
+template <std::uint32_t mod>
+struct LazyMontgomeryModInt {
+	using mint = LazyMontgomeryModInt;
+	using i32 = std::int32_t;
+	using u32 = std::uint32_t;
+	using u64 = std::uint64_t;
+
+	static constexpr u32 get_r() {
+		u32 ret = mod;
+		for (i32 i = 0; i < 4; ++i) ret *= 2 - mod * ret;
+		return ret;
+	}
+
+	static constexpr u32 r = get_r();
+	static constexpr u32 n2 = -u64(mod) % mod;
+	static_assert(mod < (1 << 30), "invalid, mod >= 2 ^ 30");
+	static_assert((mod & 1) == 1, "invalid, mod % 2 == 0");
+	static_assert(r * mod == 1, "this code has bugs.");
+
+	u32 a;
+
+	constexpr LazyMontgomeryModInt() : a(0) {}
+	constexpr LazyMontgomeryModInt(const int64_t &b)
+			: a(reduce(u64(b % mod + mod) * n2)){};
+
+	static constexpr u32 reduce(const u64 &b) {
+		return (b + u64(u32(b) * u32(-r)) * mod) >> 32;
+	}
+
+	constexpr mint &operator+=(const mint &b) {
+		if (i32(a += b.a - 2 * mod) < 0) a += 2 * mod;
+		return *this;
+	}
+
+	constexpr mint &operator-=(const mint &b) {
+		if (i32(a -= b.a) < 0) a += 2 * mod;
+		return *this;
+	}
+
+	constexpr mint &operator*=(const mint &b) {
+		a = reduce(u64(a) * b.a);
+		return *this;
+	}
+
+	constexpr mint &operator/=(const mint &b) {
+		*this *= b.inverse();
+		return *this;
+	}
+
+	constexpr mint operator+(const mint &b) const { return mint(*this) += b; }
+	constexpr mint operator-(const mint &b) const { return mint(*this) -= b; }
+	constexpr mint operator*(const mint &b) const { return mint(*this) *= b; }
+	constexpr mint operator/(const mint &b) const { return mint(*this) /= b; }
+	constexpr bool operator==(const mint &b) const {
+		return (a >= mod ? a - mod : a) == (b.a >= mod ? b.a - mod : b.a);
+	}
+	constexpr bool operator!=(const mint &b) const {
+		return (a >= mod ? a - mod : a) != (b.a >= mod ? b.a - mod : b.a);
+	}
+	constexpr mint operator-() const { return mint() - mint(*this); }
+	constexpr mint operator+() const { return mint(*this); }
+
+	constexpr mint pow(u64 n) const {
+		mint ret(1), mul(*this);
+		while (n > 0) {
+			if (n & 1) ret *= mul;
+			mul *= mul;
+			n >>= 1;
+		}
+		return ret;
+	}
+
+	constexpr mint inverse() const {
+		int x = get(), y = mod, u = 1, v = 0, t = 0, tmp = 0;
+		while (y > 0) {
+			t = x / y;
+			x -= t * y, u -= t * v;
+			tmp = x, x = y, y = tmp;
+			tmp = u, u = v, v = tmp;
+		}
+		return mint{u};
+	}
+
+	friend std::ostream &operator<<(std::ostream &os, const mint &b) {
+		return os << b.get();
+	}
+
+	friend std::istream &operator>>(std::istream &is, mint &b) {
+		int64_t t;
+		is >> t;
+		b = LazyMontgomeryModInt<mod>(t);
+		return (is);
+	}
+
+	constexpr u32 get() const {
+		u32 ret = reduce(a);
+		return ret >= mod ? ret - mod : ret;
+	}
+
+	static constexpr u32 get_mod() { return mod; }
+};
+// ===== END INCLUDE: ../../modint/montgomery-modint.hpp =====
+using namespace yamada;
+
+const int LG=23;
+using mint = LazyMontgomeryModInt<1'000'000'007>;
+mint cal(ll N,bool odd_only=false){
+	if(N==0)return 0;
+	vc<mint> cnt(N+1); // gcdがgである回数
+	if(odd_only){
+		rep(i,1,N+1,2){
+			cnt[i]=mint((N/i+1)/2).pow(3);
+		}
+	}
+	else{
+		rep(i,1,N+1){
+			cnt[i]=mint(N/i).pow(3);
+		}
+	}
+	multiple_transform::mobius_transform(cnt);
+	/* err(cnt); */
+	return cnt|Enumerate|SUM(g,cnt)->mint{return cnt*g;};
+}
 void yamada::solve()
 {
-	IN(N,A=LL*N,C=--LL*N);
-	using ARY=array<ll,2>;
-	out=Iota(0,1<<M)|MAX(msk){
-		VV(ARY,dp,N+1,1<<M,{-infLL,-infLL});
-		dp[0][0][0]=0;
-		rep(i,N)rep(nsk,1<<M)rep(p,2)if(dp[i][nsk][p]>=0){
-			amax(dp[i+1][nsk][0],dp[i][nsk][p]);
-			if(p==0){
-				if(A[i]==0){
-					amax(dp[i+1][nsk|1<<C[i]][1],dp[i][nsk][p]);
-				}
-				else{
-					ll add=0;
-					if(msk>>C[i]&1)add+=A[i];
-					amax(dp[i+1][nsk][1],dp[i][nsk][p]+add);
-				}
-			}
-		}
-		return dp[N]|Enumerate|MAX(nsk,d){return (nsk&msk)==msk?Max(d):-infLL;};
-	};
+	IN(N);
+	auto ans=Iota(0,LG)|MAP(t){return cal(N/(1<<t),true)*(1<<t);}|rtov;
+	/* err(ans); */
+	out=Sum(ans)+cal(N);
 }

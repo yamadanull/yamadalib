@@ -2,8 +2,9 @@
 
 void yamada::solve()
 {
-	IN(X,K);
-	ll mn=K%2==0?K/2*3:K/2*3+1;
-	ll mx=K%2==0?K/2*5:K/2*5+3;
-	YESNO=mn<=X&&X<=mx;
+	IN(N,A=--INT*N);
+	auto B=mkinv(A);
+	B.eb(0);
+	Reverse(B);
+	out=B|Adjacent<2>|SUM(a,b)->ll{return abs(a-b);};
 }

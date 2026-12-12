@@ -1,44 +1,43 @@
 #include "../../template/multitest-template.hpp"
-#include "../../hashmap/hashmap.hpp"
 
-const int LG=60;
 void yamada::solve()
 {
-	auto get_nxt=[&](ll i,ll j)->vp{
-		vp ans;
-		ans.eb(i+1,j/2);
-		if(j>0)ans.eb(i,j-1);
-		ans.eb(i,j+1);
-		if(i>0){
-			ans.eb(i-1,j*2);
-			ans.eb(i-1,j*2+1);
-		}
-		return ans;
-	};
-
-	inl(sj,si,tj,ti);
-	if(si<LG)rep(si)sj/=2;
-	else sj=0;
-	if(ti<LG)rep(ti)tj/=2;
-	else tj=0;
-	/* out("si,sj,ti,sj:",si,sj,ti,tj); */
-
-	queue<pl> q;
-	HashMap<pl,ll> dist;
-	dist[mkp(si,sj)]=0;
-	q.emplace(si,sj);
-
-	while(1){
-		auto[i,j]=q.front(); q.pop();
-		ll d=dist[mkp(i,j)];
-		/* fout(i,j,":",d); */
-		if(i==ti && j==tj)die(d);
-
-		each2(I,J,get_nxt(i,j)){
-			if(!dist.count(mkp(I,J))){
-				dist[mkp(I,J)]=d+1;
-				q.emplace(I,J);
+	IN(N,M,S=--LL,A=LL*N,UV=PR(--LL,--LL)[M]);
+	vvp g(N);
+	err("A");
+	rep(ei,M){
+		auto[u,v]=UV[ei];
+		err(u,v);
+		g[u].eb(ei,v);
+		g[v].eb(ei,u);
+	}
+	err("A");
+	vl dp(M,infLL);
+	minpq<pl>q;
+	each(ei,v,g[S]){
+		q.emplace(1,ei);
+		dp[ei]=1;
+	}
+	while(q.size()){
+		auto[d,ei]=q.top(); q.pop();
+		if(dp[ei]!=d)continue;
+		auto[u,v]=UV[ei];
+		rep(2){
+			swap(u,v);
+			each(ej,k,g[v]){
+				ll add=A[k]-A[u]>A[u]-A[v];
+				if(amin(dp[ej],d+add)){
+					q.emplace(d+add,ej);
+				}
 			}
 		}
 	}
+	vl ans(N,infLL);
+	each(uv,d,Zip(UV,dp)){
+		auto[u,v]=uv;
+		amin(ans[u],d);
+		amin(ans[v],d);
+	}
+	ans[S]=0;
+	out=ans|MAP(d)->ll{return d<infLL?d:-1;}|rtov;
 }
