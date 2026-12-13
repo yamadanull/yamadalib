@@ -4,6 +4,8 @@
 #define OVERLOAD6(a, b, c, d, e, f, g, ...) g
 #define OVERLOAD7(a, b, c, d, e, f, g, h, ...) h
 
+#define FN(x) Fn << [&](auto x)
+
 #define ALL1(x) All << [&](auto x)
 #define ALL2(x, y) All << [&](auto x, auto y)
 #define ALL3(x, y, z) All << [&](auto x, auto y, auto z)
@@ -19,6 +21,14 @@
 #define ANY5(x, y, z, u, v) Any << [&](auto x, auto y, auto z, auto u, auto v)
 #define ANY6(x, y, z, u, v, w) Any << [&](auto x, auto y, auto z, auto u, auto v, auto w)
 #define ANY(...) OVERLOAD6(__VA_ARGS__, ANY6, ANY5, ANY4, ANY3, ANY2, ANY1)(__VA_ARGS__)
+
+#define BSC1(x) BSearch << [&](auto x)
+#define BSC2(x, y) BSearch << [&](auto x, auto y)
+#define BSC3(x, y, z) BSearch << [&](auto x, auto y, auto z)
+#define BSC4(x, y, z, u) BSearch << [&](auto x, auto y, auto z, auto u)
+#define BSC5(x, y, z, u, v) BSearch << [&](auto x, auto y, auto z, auto u, auto v)
+#define BSC6(x, y, z, u, v, w) BSearch << [&](auto x, auto y, auto z, auto u, auto v, auto w)
+#define BSC(...) OVERLOAD6(__VA_ARGS__, BSC6, BSC5, BSC4, BSC3, BSC2, BSC1)(__VA_ARGS__)
 
 #define COUNT1(x) CountIf << [&](auto x)
 #define COUNT2(x, y) CountIf << [&](auto x, auto y)
@@ -52,13 +62,13 @@
 #define FILTER6(x, y, z, u, v, w) Filter << [&](auto x, auto y, auto z, auto u, auto v, auto w)
 #define FILTER(...) OVERLOAD6(__VA_ARGS__, FILTER6, FILTER5, FILTER4, FILTER3, FILTER2, FILTER1)(__VA_ARGS__)
 
-#define INDEX1(x) IndexIf << [&](auto x)
-#define INDEX2(x, y) IndexIf << [&](auto x, auto y)
-#define INDEX3(x, y, z) IndexIf << [&](auto x, auto y, auto z)
-#define INDEX4(x, y, z, u) IndexIf << [&](auto x, auto y, auto z, auto u)
-#define INDEX5(x, y, z, u, v) IndexIf << [&](auto x, auto y, auto z, auto u, auto v)
-#define INDEX6(x, y, z, u, v, w) IndexIf << [&](auto x, auto y, auto z, auto u, auto v, auto w)
-#define INDEX(...) OVERLOAD6(__VA_ARGS__, INDEX6, INDEX5, INDEX4, INDEX3, INDEX2, INDEX1)(__VA_ARGS__)
+#define FIND1(x) FindIf << [&](auto x)
+#define FIND2(x, y) FindIf << [&](auto x, auto y)
+#define FIND3(x, y, z) FindIf << [&](auto x, auto y, auto z)
+#define FIND4(x, y, z, u) FindIf << [&](auto x, auto y, auto z, auto u)
+#define FIND5(x, y, z, u, v) FindIf << [&](auto x, auto y, auto z, auto u, auto v)
+#define FIND6(x, y, z, u, v, w) FindIf << [&](auto x, auto y, auto z, auto u, auto v, auto w)
+#define FIND(...) OVERLOAD6(__VA_ARGS__, FIND6, FIND5, FIND4, FIND3, FIND2, FIND1)(__VA_ARGS__)
 
 #define MAP1(x) Map << [&](auto x)
 #define MAP2(x, y) Map << [&](auto x, auto y)
@@ -76,14 +86,6 @@
 #define MAX6(x, y, z, u, v, w) Max << [&](auto x, auto y, auto z, auto u, auto v, auto w)
 #define MAX(...) OVERLOAD6(__VA_ARGS__, MAX6, MAX5, MAX4, MAX3, MAX2, MAX1)(__VA_ARGS__)
 
-#define MAXID1(x) MaxIndex << [&](auto x)
-#define MAXID2(x, y) MaxIndex << [&](auto x, auto y)
-#define MAXID3(x, y, z) MaxIndex << [&](auto x, auto y, auto z)
-#define MAXID4(x, y, z, u) MaxIndex << [&](auto x, auto y, auto z, auto u)
-#define MAXID5(x, y, z, u, v) MaxIndex << [&](auto x, auto y, auto z, auto u, auto v)
-#define MAXID6(x, y, z, u, v, w) MaxIndex << [&](auto x, auto y, auto z, auto u, auto v, auto w)
-#define MAXID(...) OVERLOAD6(__VA_ARGS__, MAXID6, MAXID5, MAXID4, MAXID3, MAXID2, MAXID1)(__VA_ARGS__)
-
 #define MIN1(x) Min << [&](auto x)
 #define MIN2(x, y) Min << [&](auto x, auto y)
 #define MIN3(x, y, z) Min << [&](auto x, auto y, auto z)
@@ -92,23 +94,13 @@
 #define MIN6(x, y, z, u, v, w) Min << [&](auto x, auto y, auto z, auto u, auto v, auto w)
 #define MIN(...) OVERLOAD6(__VA_ARGS__, MIN6, MIN5, MIN4, MIN3, MIN2, MIN1)(__VA_ARGS__)
 
-#define MINID1(x) MinIndex << [&](auto x)
-#define MINID2(x, y) MinIndex << [&](auto x, auto y)
-#define MINID3(x, y, z) MinIndex << [&](auto x, auto y, auto z)
-#define MINID4(x, y, z, u) MinIndex << [&](auto x, auto y, auto z, auto u)
-#define MINID5(x, y, z, u, v) MinIndex << [&](auto x, auto y, auto z, auto u, auto v)
-#define MINID6(x, y, z, u, v, w) MinIndex << [&](auto x, auto y, auto z, auto u, auto v, auto w)
-#define MINID(...) OVERLOAD6(__VA_ARGS__, MINID6, MINID5, MINID4, MINID3, MINID2, MINID1)(__VA_ARGS__)
-
-#define RINDEX1(x) rIndexIf << [&](auto x)
-#define RINDEX2(x, y) rIndexIf << [&](auto x, auto y)
-#define RINDEX3(x, y, z) rIndexIf << [&](auto x, auto y, auto z)
-#define RINDEX4(x, y, z, u) rIndexIf << [&](auto x, auto y, auto z, auto u)
-#define RINDEX5(x, y, z, u, v) rIndexIf << [&](auto x, auto y, auto z, auto u, auto v)
-#define RINDEX6(x, y, z, u, v, w) rIndexIf << [&](auto x, auto y, auto z, auto u, auto v, auto w)
-#define RINDEX(...) OVERLOAD6(__VA_ARGS__, RINDEX6, RINDEX5, RINDEX4, RINDEX3, RINDEX2, RINDEX1)(__VA_ARGS__)
-
-#define SORTED(a, b) Sorted << [&](auto a, auto b)
+#define RFIND1(x) rFindIf << [&](auto x)
+#define RFIND2(x, y) rFindIf << [&](auto x, auto y)
+#define RFIND3(x, y, z) rFindIf << [&](auto x, auto y, auto z)
+#define RFIND4(x, y, z, u) rFindIf << [&](auto x, auto y, auto z, auto u)
+#define RFIND5(x, y, z, u, v) rFindIf << [&](auto x, auto y, auto z, auto u, auto v)
+#define RFIND6(x, y, z, u, v, w) rFindIf << [&](auto x, auto y, auto z, auto u, auto v, auto w)
+#define RFIND(...) OVERLOAD6(__VA_ARGS__, RFIND6, RFIND5, RFIND4, RFIND3, RFIND2, RFIND1)(__VA_ARGS__)
 
 #define SUM1(x) Sum << [&](auto x)
 #define SUM2(x, y) Sum << [&](auto x, auto y)
@@ -125,6 +117,10 @@
 #define TAKE5(x, y, z, u, v) TakeWhile << [&](auto x, auto y, auto z, auto u, auto v)
 #define TAKE6(x, y, z, u, v, w) TakeWhile << [&](auto x, auto y, auto z, auto u, auto v, auto w)
 #define TAKE(...) OVERLOAD6(__VA_ARGS__, TAKE6, TAKE5, TAKE4, TAKE3, TAKE2, TAKE1)(__VA_ARGS__)
+
+#define MAXIT(a, b) MaxElement << [&](auto a, auto b)
+#define MINIT(a, b) MinElement << [&](auto a, auto b)
+#define SORTED(a, b) Sorted << [&](auto a, auto b)
 
 #define FORE1(x, v) for (auto&& x : v)
 #define FORE2(x, y, v) for (auto&& [x, y] : v)

@@ -12,7 +12,5 @@ using namespace std;
 #include "views.hpp"
 #include "macro.hpp"
 
-namespace yamada {
-void solve();
-}
+namespace yamada { void solve(); }
 int main() { int T; cin >> T; while (T--) yamada::solve(); }

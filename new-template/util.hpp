@@ -225,8 +225,21 @@ string tof(const mint &a) {
 	}
 	return "!NF"; // Not Found
 }
-
 template <typename mint>
 constexpr auto Tof = views::transform(tof<mint, 1000>);
+
+namespace yamadaAdaptorImpl{
+template <class F = identity>
+struct _Fn_ {
+	F f;
+	template <typename T>
+	friend constexpr auto operator|(T x, const _Fn_& c) { return c.f(x); }
+};
+struct _Fn {
+	template <class F>
+	constexpr auto operator<<(F f) const { return _Fn_<F>{std::move(f)}; }
+};
+} // namespace yamadaAdaptorImpl
+inline constexpr yamadaAdaptorImpl::_Fn Fn{};
 
 } // namespace yamada

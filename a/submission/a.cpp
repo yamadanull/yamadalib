@@ -1,5 +1,5 @@
 /**
- * date    : 2026-12-12 22:33:17
+ * date    : 2026-12-13 21:09:24
  * author  : yamadanull
  * library : https://github.com/yamadanull/yamadalib/
  */
@@ -223,7 +223,7 @@ pair<T, T> divmod(T a, T b) { assert(b > 0); T q = a / b, r = a % b; if (r < 0) 
 template <typename mint, int K = 1000>
 string tof(const mint &a) {
 	for (int deno = 1; deno <= K; deno++) {
-		mint inv = ((mint)deno).inverse();
+		mint inv = ((mint)deno).inv();
 		for (int nume = 0; nume <= K; nume++) {
 			mint val = inv * nume;
 			if (val == a) {
@@ -238,9 +238,22 @@ string tof(const mint &a) {
 	}
 	return "!NF"; // Not Found
 }
-
 template <typename mint>
 constexpr auto Tof = views::transform(tof<mint, 1000>);
+
+namespace yamadaAdaptorImpl{
+template <class F = identity>
+struct _Fn_ {
+	F f;
+	template <typename T>
+	friend constexpr auto operator|(T x, const _Fn_& c) { return c.f(x); }
+};
+struct _Fn {
+	template <class F>
+	constexpr auto operator<<(F f) const { return _Fn_<F>{std::move(f)}; }
+};
+} // namespace yamadaAdaptorImpl
+inline constexpr yamadaAdaptorImpl::_Fn Fn{};
 
 } // namespace yamada
 // ===== END INCLUDE: util.hpp =====
@@ -559,7 +572,6 @@ using ioImpl::TP;
 // ===== END INCLUDE: io-extension.hpp =====
 // ===== BEGIN INCLUDE: ranges.hpp =====
 namespace yamada {
-
 namespace yamadaAdaptorImpl {
 
 template <class F = identity>
@@ -611,7 +623,7 @@ struct _Contains : ranges::range_adaptor_closure<_Contains<T>> {
 };
 
 template <class T>
-struct _Count : ranges::range_adaptor_closure<T> {
+struct _Count : ranges::range_adaptor_closure<_Count<T>> {
 	T x;
 	explicit _Count(T x) : x(x) {}
 	template <ranges::input_range R>
@@ -651,32 +663,27 @@ struct _Each : ranges::range_adaptor_closure<_Each<F>> {
 };
 
 template <class T>
-struct _Index : ranges::range_adaptor_closure<_Index<T>> {
+struct _Find : ranges::range_adaptor_closure<_Find<T>> {
 	T x;
-	explicit _Index(T x) : x(x) {}
+	explicit _Find(T x) : x(x) {}
 	template <ranges::forward_range R>
-	auto operator()(R&& r) const {
-		auto beg = ranges::begin(r);
-		return ranges::distance(beg, ranges::find(beg, ranges::end(r), x));
-	}
+	auto operator()(R&& r) const { return ranges::find(forward<R>(r), x); }
 };
 
 template <class F = identity>
-struct _IndexIf : ranges::range_adaptor_closure<_IndexIf<F>> {
+struct _FindIf : ranges::range_adaptor_closure<_FindIf<F>> {
 	F f;
-	constexpr _IndexIf() requires default_initializable<F> = default;
-	constexpr explicit _IndexIf(F f) : f(move(f)) {}
+	constexpr _FindIf() requires default_initializable<F> = default;
+	constexpr explicit _FindIf(F f) : f(move(f)) {}
 	template <ranges::forward_range R>
 	auto operator()(R&& r) const {
-		auto beg = ranges::begin(r);
-		auto itr = ranges::find_if(beg, ranges::end(r), [f = f](auto&& t) mutable -> decltype(auto) {
+		return ranges::find_if(forward<R>(r), [f = f](auto&& t) mutable -> decltype(auto) {
 			if constexpr (invocable<decltype(f)&, decltype(t)>) return invoke(f, forward<decltype(t)>(t));
 			else return apply(f, forward<decltype(t)>(t));
 		});
-		return ranges::distance(beg, itr);
 	}
 	template <class G>
-	auto operator<<(G&& g) const { return _IndexIf<decay_t<G>>(forward<G>(g)); }
+	auto operator<<(G&& g) const { return _FindIf<decay_t<G>>(forward<G>(g)); }
 };
 
 struct _IsSorted : ranges::range_adaptor_closure<_IsSorted> {
@@ -710,21 +717,15 @@ struct _Max : ranges::range_adaptor_closure<_Max<F>> {
 	auto operator<<(G&& g) const { return _Max<decay_t<G>>(forward<G>(g)); }
 };
 
-template <class F = identity>
-struct _MaxIndex : ranges::range_adaptor_closure<_MaxIndex<F>> {
+template <class F = ranges::less>
+struct _MaxElement : ranges::range_adaptor_closure<_MaxElement<F>> {
 	F f;
-	constexpr _MaxIndex() requires default_initializable<F> = default;
-	constexpr explicit _MaxIndex(F f) : f(move(f)) {}
+	constexpr _MaxElement() requires default_initializable<F> = default;
+	constexpr explicit _MaxElement(F f) : f(move(f)) {}
 	template <ranges::input_range R>
-	auto operator()(R&& r) const {
-		auto v = views::transform(forward<R>(r), [f = f](auto&& t) mutable {
-			if constexpr (invocable<F&, decltype(t)>) return invoke(f, forward<decltype(t)>(t));
-			else return apply(f, forward<decltype(t)>(t));
-		});
-		return ranges::max_element(v) - v.begin();
-	}
+	auto operator()(R&& r) const { return ranges::max_element(forward<R>(r), f); }
 	template <class G>
-	auto operator<<(G&& g) const { return _MaxIndex<decay_t<G>>(forward<G>(g)); }
+	auto operator<<(G&& g) const { return _MaxElement<decay_t<G>>(forward<G>(g)); }
 };
 
 template <class F = identity>
@@ -743,50 +744,39 @@ struct _Min : ranges::range_adaptor_closure<_Min<F>> {
 	auto operator<<(G&& g) const { return _Min<decay_t<G>>(forward<G>(g)); }
 };
 
-template <class F = identity>
-struct _MinIndex : ranges::range_adaptor_closure<_MinIndex<F>> {
+template <class F = ranges::less>
+struct _MinElement : ranges::range_adaptor_closure<_MinElement<F>> {
 	F f;
-	constexpr _MinIndex() requires default_initializable<F> = default;
-	constexpr explicit _MinIndex(F f) : f(move(f)) {}
+	constexpr _MinElement() requires default_initializable<F> = default;
+	constexpr explicit _MinElement(F f) : f(move(f)) {}
 	template <ranges::input_range R>
-	auto operator()(R&& r) const {
-		auto v = views::transform(forward<R>(r), [f = f](auto&& t) mutable {
-			if constexpr (invocable<F&, decltype(t)>) return invoke(f, forward<decltype(t)>(t));
-			else return apply(f, forward<decltype(t)>(t));
-		});
-		return ranges::min_element(v) - v.begin();
-	}
+	auto operator()(R&& r) const { return ranges::min_element(forward<R>(r), f); }
 	template <class G>
-	auto operator<<(G&& g) const { return _MinIndex<decay_t<G>>(forward<G>(g)); }
+	auto operator<<(G&& g) const { return _MinElement<decay_t<G>>(forward<G>(g)); }
 };
 
 template <class T>
-struct _rIndex : ranges::range_adaptor_closure<_rIndex<T>> {
+struct _rFind : ranges::range_adaptor_closure<_rFind<T>> {
 	T x;
-	explicit _rIndex(T x) : x(x) {}
+	explicit _rFind(T x) : x(x) {}
 	template <ranges::forward_range R>
-	auto operator()(R&& r) const {
-		auto beg = ranges::begin(r);
-		return ranges::distance(beg, ranges::find_last(beg, ranges::end(r), x).begin());
-	}
+	auto operator()(R&& r) const { return ranges::find_last(forward<R>(r), x); }
 };
 
 template <class F = identity>
-struct _rIndexIf : ranges::range_adaptor_closure<_rIndexIf<F>> {
+struct _rFindIf : ranges::range_adaptor_closure<_rFindIf<F>> {
 	F f;
-	constexpr _rIndexIf() requires default_initializable<F> = default;
-	constexpr explicit _rIndexIf(F f) : f(move(f)) {}
+	constexpr _rFindIf() requires default_initializable<F> = default;
+	constexpr explicit _rFindIf(F f) : f(move(f)) {}
 	template <ranges::forward_range R>
 	auto operator()(R&& r) const {
-		auto beg = ranges::begin(r);
-		auto itr = ranges::find_last_if(beg, ranges::end(r), [f = f](auto&& t) mutable -> decltype(auto) {
+		return ranges::find_last_if(forward<R>(r), [f = f](auto&& t) mutable -> decltype(auto) {
 			if constexpr (invocable<decltype(f)&, decltype(t)>) return invoke(f, forward<decltype(t)>(t));
 			else return apply(f, forward<decltype(t)>(t));
-		}).begin();
-		return ranges::distance(beg, itr);
+		});
 	}
 	template <class G>
-	auto operator<<(G&& g) const { return _rIndexIf<decay_t<G>>(forward<G>(g)); }
+	auto operator<<(G&& g) const { return _rFindIf<decay_t<G>>(forward<G>(g)); }
 };
 
 template <class F = identity>
@@ -811,21 +801,21 @@ struct _Sum : ranges::range_adaptor_closure<_Sum<F>> {
 template <class T> auto BinarySearch(T x) { return yamadaAdaptorImpl::_BinarySearch(x); }
 template <class T> auto Contains(T x) { return yamadaAdaptorImpl::_Contains(x); }
 template <class T> auto Count(T x) { return yamadaAdaptorImpl::_Count(x); }
-template <class T> auto Index(T x) { return yamadaAdaptorImpl::_Index(x); }
-template <class T> auto rIndex(T x) { return yamadaAdaptorImpl::_rIndex(x); }
+template <class T> auto Find(T x) { return yamadaAdaptorImpl::_Find(x); }
+template <class T> auto rFind(T x) { return yamadaAdaptorImpl::_rFind(x); }
 inline constexpr yamadaAdaptorImpl::_All All{};
 inline constexpr yamadaAdaptorImpl::_Any Any{};
 inline constexpr yamadaAdaptorImpl::_CountIf CountIf{};
 inline constexpr yamadaAdaptorImpl::_Each Each{};
-inline constexpr yamadaAdaptorImpl::_IndexIf IndexIf{};
+inline constexpr yamadaAdaptorImpl::_FindIf FindIf{};
 inline constexpr yamadaAdaptorImpl::_IsSorted IsSorted{};
 inline constexpr yamadaAdaptorImpl::_IsSortedUntil IsSortedUntil{};
 inline constexpr yamadaAdaptorImpl::_Len Len{};
 inline constexpr yamadaAdaptorImpl::_Max Max{};
-inline constexpr yamadaAdaptorImpl::_MaxIndex MaxIndex{};
+inline constexpr yamadaAdaptorImpl::_MaxElement MaxElement{};
 inline constexpr yamadaAdaptorImpl::_Min Min{};
-inline constexpr yamadaAdaptorImpl::_MinIndex MinIndex{};
-inline constexpr yamadaAdaptorImpl::_rIndexIf rIndexIf{};
+inline constexpr yamadaAdaptorImpl::_MinElement MinElement{};
+inline constexpr yamadaAdaptorImpl::_rFindIf rFindIf{};
 inline constexpr yamadaAdaptorImpl::_Sum Sum{};
 constexpr auto Ofs(const int K = 1) { return views::transform(bind(plus(), placeholders::_1, K)); }
 
@@ -844,7 +834,6 @@ constexpr auto rFold = ranges::fold_right;
 // ===== END INCLUDE: ranges.hpp =====
 // ===== BEGIN INCLUDE: views.hpp =====
 namespace yamada {
-
 namespace yamadaAdaptorImpl {
 
 struct _DropWhile{
@@ -856,6 +845,7 @@ struct _DropWhile{
 		});
 	}
 };
+
 struct _Filter{
 	template<class F>
 	auto operator<<(F&& f) const {
@@ -865,6 +855,7 @@ struct _Filter{
 		});
 	}
 };
+
 struct _Map {
 	template<class F>
 	auto operator<<(F&& f) const {
@@ -874,6 +865,14 @@ struct _Map {
 		});
 	}
 };
+
+struct _Slice : ranges::range_adaptor_closure<_Slice> {
+	long long a, b;
+	explicit _Slice(long long a, long long b) : a(a), b(b) {}
+	template <ranges::input_range R>
+	auto operator()(R&& r) const { return forward<R>(r) | views::take(b) | views::drop(a); }
+};
+
 template <class F = ranges::less>
 struct _Sorted : ranges::range_adaptor_closure<_Sorted<F>> {
 	F f;
@@ -888,6 +887,7 @@ struct _Sorted : ranges::range_adaptor_closure<_Sorted<F>> {
 	template <class G>
 	auto operator<<(G&& g) const { return _Sorted<decay_t<G>>(forward<G>(g)); }
 };
+
 struct _TakeWhile{
 	template<class F>
 	auto operator<<(F&& f) const {
@@ -897,6 +897,7 @@ struct _TakeWhile{
 		});
 	}
 };
+
 struct _Uniqued : ranges::range_adaptor_closure<_Uniqued> {
 	template <ranges::input_range R>
 	auto operator()(R&& r) const {
@@ -908,6 +909,7 @@ struct _Uniqued : ranges::range_adaptor_closure<_Uniqued> {
 };
 
 } // namespace adaptorImpl
+auto Slice(long long x, long long y) { return yamadaAdaptorImpl::_Slice(x, y); }
 
 inline constexpr yamadaAdaptorImpl::_DropWhile DropWhile{};
 inline constexpr yamadaAdaptorImpl::_Filter Filter{};
@@ -938,6 +940,8 @@ constexpr auto Zip = views::zip;
 #define OVERLOAD5(a, b, c, d, e, f, ...) f
 #define OVERLOAD6(a, b, c, d, e, f, g, ...) g
 #define OVERLOAD7(a, b, c, d, e, f, g, h, ...) h
+
+#define FN(x) Fn << [&](auto x)
 
 #define ALL1(x) All << [&](auto x)
 #define ALL2(x, y) All << [&](auto x, auto y)
@@ -987,13 +991,13 @@ constexpr auto Zip = views::zip;
 #define FILTER6(x, y, z, u, v, w) Filter << [&](auto x, auto y, auto z, auto u, auto v, auto w)
 #define FILTER(...) OVERLOAD6(__VA_ARGS__, FILTER6, FILTER5, FILTER4, FILTER3, FILTER2, FILTER1)(__VA_ARGS__)
 
-#define INDEX1(x) IndexIf << [&](auto x)
-#define INDEX2(x, y) IndexIf << [&](auto x, auto y)
-#define INDEX3(x, y, z) IndexIf << [&](auto x, auto y, auto z)
-#define INDEX4(x, y, z, u) IndexIf << [&](auto x, auto y, auto z, auto u)
-#define INDEX5(x, y, z, u, v) IndexIf << [&](auto x, auto y, auto z, auto u, auto v)
-#define INDEX6(x, y, z, u, v, w) IndexIf << [&](auto x, auto y, auto z, auto u, auto v, auto w)
-#define INDEX(...) OVERLOAD6(__VA_ARGS__, INDEX6, INDEX5, INDEX4, INDEX3, INDEX2, INDEX1)(__VA_ARGS__)
+#define FIND1(x) FindIf << [&](auto x)
+#define FIND2(x, y) FindIf << [&](auto x, auto y)
+#define FIND3(x, y, z) FindIf << [&](auto x, auto y, auto z)
+#define FIND4(x, y, z, u) FindIf << [&](auto x, auto y, auto z, auto u)
+#define FIND5(x, y, z, u, v) FindIf << [&](auto x, auto y, auto z, auto u, auto v)
+#define FIND6(x, y, z, u, v, w) FindIf << [&](auto x, auto y, auto z, auto u, auto v, auto w)
+#define FIND(...) OVERLOAD6(__VA_ARGS__, FIND6, FIND5, FIND4, FIND3, FIND2, FIND1)(__VA_ARGS__)
 
 #define MAP1(x) Map << [&](auto x)
 #define MAP2(x, y) Map << [&](auto x, auto y)
@@ -1011,14 +1015,6 @@ constexpr auto Zip = views::zip;
 #define MAX6(x, y, z, u, v, w) Max << [&](auto x, auto y, auto z, auto u, auto v, auto w)
 #define MAX(...) OVERLOAD6(__VA_ARGS__, MAX6, MAX5, MAX4, MAX3, MAX2, MAX1)(__VA_ARGS__)
 
-#define MAXID1(x) MaxIndex << [&](auto x)
-#define MAXID2(x, y) MaxIndex << [&](auto x, auto y)
-#define MAXID3(x, y, z) MaxIndex << [&](auto x, auto y, auto z)
-#define MAXID4(x, y, z, u) MaxIndex << [&](auto x, auto y, auto z, auto u)
-#define MAXID5(x, y, z, u, v) MaxIndex << [&](auto x, auto y, auto z, auto u, auto v)
-#define MAXID6(x, y, z, u, v, w) MaxIndex << [&](auto x, auto y, auto z, auto u, auto v, auto w)
-#define MAXID(...) OVERLOAD6(__VA_ARGS__, MAXID6, MAXID5, MAXID4, MAXID3, MAXID2, MAXID1)(__VA_ARGS__)
-
 #define MIN1(x) Min << [&](auto x)
 #define MIN2(x, y) Min << [&](auto x, auto y)
 #define MIN3(x, y, z) Min << [&](auto x, auto y, auto z)
@@ -1027,23 +1023,13 @@ constexpr auto Zip = views::zip;
 #define MIN6(x, y, z, u, v, w) Min << [&](auto x, auto y, auto z, auto u, auto v, auto w)
 #define MIN(...) OVERLOAD6(__VA_ARGS__, MIN6, MIN5, MIN4, MIN3, MIN2, MIN1)(__VA_ARGS__)
 
-#define MINID1(x) MinIndex << [&](auto x)
-#define MINID2(x, y) MinIndex << [&](auto x, auto y)
-#define MINID3(x, y, z) MinIndex << [&](auto x, auto y, auto z)
-#define MINID4(x, y, z, u) MinIndex << [&](auto x, auto y, auto z, auto u)
-#define MINID5(x, y, z, u, v) MinIndex << [&](auto x, auto y, auto z, auto u, auto v)
-#define MINID6(x, y, z, u, v, w) MinIndex << [&](auto x, auto y, auto z, auto u, auto v, auto w)
-#define MINID(...) OVERLOAD6(__VA_ARGS__, MINID6, MINID5, MINID4, MINID3, MINID2, MINID1)(__VA_ARGS__)
-
-#define RINDEX1(x) rIndexIf << [&](auto x)
-#define RINDEX2(x, y) rIndexIf << [&](auto x, auto y)
-#define RINDEX3(x, y, z) rIndexIf << [&](auto x, auto y, auto z)
-#define RINDEX4(x, y, z, u) rIndexIf << [&](auto x, auto y, auto z, auto u)
-#define RINDEX5(x, y, z, u, v) rIndexIf << [&](auto x, auto y, auto z, auto u, auto v)
-#define RINDEX6(x, y, z, u, v, w) rIndexIf << [&](auto x, auto y, auto z, auto u, auto v, auto w)
-#define RINDEX(...) OVERLOAD6(__VA_ARGS__, RINDEX6, RINDEX5, RINDEX4, RINDEX3, RINDEX2, RINDEX1)(__VA_ARGS__)
-
-#define SORTED(a, b) Sorted << [&](auto a, auto b)
+#define RFIND1(x) rFindIf << [&](auto x)
+#define RFIND2(x, y) rFindIf << [&](auto x, auto y)
+#define RFIND3(x, y, z) rFindIf << [&](auto x, auto y, auto z)
+#define RFIND4(x, y, z, u) rFindIf << [&](auto x, auto y, auto z, auto u)
+#define RFIND5(x, y, z, u, v) rFindIf << [&](auto x, auto y, auto z, auto u, auto v)
+#define RFIND6(x, y, z, u, v, w) rFindIf << [&](auto x, auto y, auto z, auto u, auto v, auto w)
+#define RFIND(...) OVERLOAD6(__VA_ARGS__, RFIND6, RFIND5, RFIND4, RFIND3, RFIND2, RFIND1)(__VA_ARGS__)
 
 #define SUM1(x) Sum << [&](auto x)
 #define SUM2(x, y) Sum << [&](auto x, auto y)
@@ -1060,6 +1046,10 @@ constexpr auto Zip = views::zip;
 #define TAKE5(x, y, z, u, v) TakeWhile << [&](auto x, auto y, auto z, auto u, auto v)
 #define TAKE6(x, y, z, u, v, w) TakeWhile << [&](auto x, auto y, auto z, auto u, auto v, auto w)
 #define TAKE(...) OVERLOAD6(__VA_ARGS__, TAKE6, TAKE5, TAKE4, TAKE3, TAKE2, TAKE1)(__VA_ARGS__)
+
+#define MAXIT(a, b) MaxElement << [&](auto a, auto b)
+#define MINIT(a, b) MinElement << [&](auto a, auto b)
+#define SORTED(a, b) Sorted << [&](auto a, auto b)
 
 #define FORE1(x, v) for (auto&& x : v)
 #define FORE2(x, y, v) for (auto&& [x, y] : v)
@@ -1098,274 +1088,12 @@ constexpr auto Zip = views::zip;
 #define DIE(...) do { yamada::out(__VA_ARGS__); return; } while (0)
 // ===== END INCLUDE: macro.hpp =====
 
-namespace yamada {
-void solve();
-}
+namespace yamada { void solve(); }
 int main() { yamada::solve(); }
 // ===== END INCLUDE: ../../template/template.hpp =====
-// ===== BEGIN INCLUDE: ../../graph/graph-template.hpp =====
-
-#include <vector>
-#include <iostream>
-
-template <typename T>
-struct edge {
-	int src, to;
-	T cost;
-
-	edge(int _to, T _cost) : src(-1), to(_to), cost(_cost) {}
-	edge(int _src, int _to, T _cost) : src(_src), to(_to), cost(_cost) {}
-
-	edge &operator=(const int &x) {
-		to = x;
-		return *this;
-	}
-
-	operator int() const { return to; }
-};
-template <typename T>
-using Edges = std::vector<edge<T>>;
-template <typename T>
-using WeightedGraph = std::vector<Edges<T>>;
-using UnweightedGraph = std::vector<std::vector<int>>;
-
-// Input of (Unweighted) Graph
-UnweightedGraph graph(int N, int M = -1, bool is_directed = false, bool is_1origin = true) {
-	UnweightedGraph g(N);
-	if (M == -1) M = N - 1;
-	for (int _ = 0; _ < M; _++) {
-		int x, y;
-		std::cin >> x >> y;
-		if (is_1origin) x--, y--;
-		g[x].push_back(y);
-		if (!is_directed) g[y].push_back(x);
-	}
-	return g;
-}
-
-// Input of Weighted Graph
-template <typename T>
-WeightedGraph<T> wgraph(int N, int M = -1, bool is_directed = false, bool is_1origin = true) {
-	WeightedGraph<T> g(N);
-	if (M == -1) M = N - 1;
-	for (int _ = 0; _ < M; _++) {
-		int x, y; std::cin >> x >> y;
-		T c; std::cin >> c;
-		if (is_1origin) x--, y--;
-		g[x].emplace_back(x, y, c);
-		if (!is_directed) g[y].emplace_back(y, x, c);
-	}
-	return g;
-}
-// ===== END INCLUDE: ../../graph/graph-template.hpp =====
-// ===== BEGIN INCLUDE: ../../modulo/binomial.hpp =====
-
-#include <cassert>
-#include <type_traits>
-#include <vector>
-
-// コンストラクタの MAX に 「C(n, r) や fac(n) でクエリを投げる最大の n 」
-// を入れると倍速くらいになる
-// mod を超えて前計算して 0 割りを踏むバグは対策済み
-template <typename T>
-struct Binomial {
-	std::vector<T> f, g, h;
-	Binomial(int MAX = 0) {
-		assert(T::get_mod() != 0 && "Binomial<mint>()");
-		f.resize(1, T{1});
-		g.resize(1, T{1});
-		h.resize(1, T{1});
-		if (MAX > 0) extend(MAX + 1);
-	}
-
-	void extend(int m = -1) {
-		int n = f.size();
-		if (m == -1) m = n * 2;
-		m = min<int>(m, T::get_mod());
-		if (n >= m) return;
-		f.resize(m);
-		g.resize(m);
-		h.resize(m);
-		for (int i = n; i < m; i++) f[i] = f[i - 1] * T(i);
-		g[m - 1] = f[m - 1].inverse();
-		h[m - 1] = g[m - 1] * f[m - 2];
-		for (int i = m - 2; i >= n; i--) {
-			g[i] = g[i + 1] * T(i + 1);
-			h[i] = g[i] * f[i - 1];
-		}
-	}
-
-	T fac(int i) {
-		if (i < 0) return T(0);
-		while (i >= (int)f.size()) extend();
-		return f[i];
-	}
-
-	T finv(int i) {
-		if (i < 0) return T(0);
-		while (i >= (int)g.size()) extend();
-		return g[i];
-	}
-
-	T inv(int i) {
-		if (i < 0) return -inv(-i);
-		while (i >= (int)h.size()) extend();
-		return h[i];
-	}
-
-	T C(int n, int r) {
-		if (n < 0 || n < r || r < 0) return T(0);
-		return fac(n) * finv(n - r) * finv(r);
-	}
-
-	inline T operator()(int n, int r) { return C(n, r); }
-
-	template <typename I>
-	T multinomial(const std::vector<I>& r) {
-		static_assert(std::is_integral<I>::value == true);
-		int n = 0;
-		for (auto& x : r) {
-			if (x < 0) return T(0);
-			n += x;
-		}
-		T res = fac(n);
-		for (auto& x : r) res *= finv(x);
-		return res;
-	}
-
-	template <typename I>
-	T operator()(const std::vector<I>& r) {
-		return multinomial(r);
-	}
-
-	T C_naive(int n, int r) {
-		if (n < 0 || n < r || r < 0) return T(0);
-		T ret = T(1);
-		r = std::min(r, n - r);
-		for (int i = 1; i <= r; ++i) ret *= inv(i) * (n--);
-		return ret;
-	}
-
-	T P(int n, int r) {
-		if (n < 0 || n < r || r < 0) return T(0);
-		return fac(n) * finv(n - r);
-	}
-
-	// [x^r] 1 / (1-x)^n
-	T H(int n, int r) {
-		if (n < 0 || r < 0) return T(0);
-		return r == 0 ? 1 : C(n + r - 1, r);
-	}
-};
-// ===== END INCLUDE: ../../modulo/binomial.hpp =====
-// ===== BEGIN INCLUDE: ../../modint/montgomery-modint.hpp =====
-
-#include <cstdint>
-#include <iostream>
-#include <ostream>
-
-template <std::uint32_t mod>
-struct LazyMontgomeryModInt {
-	using mint = LazyMontgomeryModInt;
-	using i32 = std::int32_t;
-	using u32 = std::uint32_t;
-	using u64 = std::uint64_t;
-
-	static constexpr u32 get_r() {
-		u32 ret = mod;
-		for (i32 i = 0; i < 4; ++i) ret *= 2 - mod * ret;
-		return ret;
-	}
-
-	static constexpr u32 r = get_r();
-	static constexpr u32 n2 = -u64(mod) % mod;
-	static_assert(mod < (1 << 30), "invalid, mod >= 2 ^ 30");
-	static_assert((mod & 1) == 1, "invalid, mod % 2 == 0");
-	static_assert(r * mod == 1, "this code has bugs.");
-
-	u32 a;
-
-	constexpr LazyMontgomeryModInt() : a(0) {}
-	constexpr LazyMontgomeryModInt(const int64_t &b)
-			: a(reduce(u64(b % mod + mod) * n2)){};
-
-	static constexpr u32 reduce(const u64 &b) {
-		return (b + u64(u32(b) * u32(-r)) * mod) >> 32;
-	}
-
-	constexpr mint &operator+=(const mint &b) {
-		if (i32(a += b.a - 2 * mod) < 0) a += 2 * mod;
-		return *this;
-	}
-
-	constexpr mint &operator-=(const mint &b) {
-		if (i32(a -= b.a) < 0) a += 2 * mod;
-		return *this;
-	}
-
-	constexpr mint &operator*=(const mint &b) {
-		a = reduce(u64(a) * b.a);
-		return *this;
-	}
-
-	constexpr mint &operator/=(const mint &b) {
-		*this *= b.inverse();
-		return *this;
-	}
-
-	constexpr mint operator+(const mint &b) const { return mint(*this) += b; }
-	constexpr mint operator-(const mint &b) const { return mint(*this) -= b; }
-	constexpr mint operator*(const mint &b) const { return mint(*this) *= b; }
-	constexpr mint operator/(const mint &b) const { return mint(*this) /= b; }
-	constexpr bool operator==(const mint &b) const {
-		return (a >= mod ? a - mod : a) == (b.a >= mod ? b.a - mod : b.a);
-	}
-	constexpr bool operator!=(const mint &b) const {
-		return (a >= mod ? a - mod : a) != (b.a >= mod ? b.a - mod : b.a);
-	}
-	constexpr mint operator-() const { return mint() - mint(*this); }
-	constexpr mint operator+() const { return mint(*this); }
-
-	constexpr mint pow(u64 n) const {
-		mint ret(1), mul(*this);
-		while (n > 0) {
-			if (n & 1) ret *= mul;
-			mul *= mul;
-			n >>= 1;
-		}
-		return ret;
-	}
-
-	constexpr mint inverse() const {
-		int x = get(), y = mod, u = 1, v = 0, t = 0, tmp = 0;
-		while (y > 0) {
-			t = x / y;
-			x -= t * y, u -= t * v;
-			tmp = x, x = y, y = tmp;
-			tmp = u, u = v, v = tmp;
-		}
-		return mint{u};
-	}
-
-	friend std::ostream &operator<<(std::ostream &os, const mint &b) {
-		return os << b.get();
-	}
-
-	friend std::istream &operator>>(std::istream &is, mint &b) {
-		int64_t t;
-		is >> t;
-		b = LazyMontgomeryModInt<mod>(t);
-		return (is);
-	}
-
-	constexpr u32 get() const {
-		u32 ret = reduce(a);
-		return ret >= mod ? ret - mod : ret;
-	}
-
-	static constexpr u32 get_mod() { return mod; }
-};
-// ===== END INCLUDE: ../../modint/montgomery-modint.hpp =====
+/* #include "../../graph/graph-template.hpp" */
+/* #include "../../modulo/binomial.hpp" */
+/* #include "../../modint/montgomery-modint.hpp" */
 
 using mint = LazyMontgomeryModInt<998244353>;
 Binomial<mint> binom;
@@ -1373,19 +1101,15 @@ void yamada::solve()
 {
 	IN(N); N*=2;
 	UnweightedGraph g=graph(N,N/2);
-	vl fn(N);
-	rep(u,N)each(v,g[u])if(u==v)fn[u]=1;
-	mint ans=0;
+	auto fn=Iota(0,N)|MAP(u)->ll{return g[u]|Contains(u);};
 	auto F=[&](ll cnt)->mint{ // 1-2^-cnt
 		return -binom.inv(2).pow(cnt)+1;
 	};
-	auto G=[&](ll u)->mint{return fn[u]?1:F(len(g[u]));};
-	ans+=Iota(0,N)|Sum<<G;
 
-	auto A=Iota(0,N)|Map<<G|rtov;
+	auto A=Iota(0,N)|MAP(u){return fn[u]?mint(1):F(len(g[u]));}|rtov;
 	CumulativeSum cum(A);
 
-	ans+=Iota(0,N)|SUM(i)->mint{
+	out=Iota(0,N)|SUM(i){
 		Sort(g[i]);
 		ll n=len(g[i]);
 		mint bns=cum()-A[i];
@@ -1415,28 +1139,5 @@ void yamada::solve()
 			}
 		}
 		return ans+bns;
-	};
-
-	/* ans+=Product(Iota(0,N),Iota(0,N))|SUM(i,j)->mint{ */
-	/* 	if(i==j)return 0; */
-	/* 	if(fn[i])return G(j); */
-	/* 	if(fn[j])return G(i); */
-	/* 	ll cnt=0; each(k,g[i])cnt+=k==j; */
-	/* 	if(!cnt)return F(len(g[i]))*F(len(g[j])); */
-
-	/* 	mint bns=F(cnt-1); // 真ん中によって両方選ばれる */
-	/* 	{// 真ん中でjだけ選ばれる */
-	/* 		mint cns=binom.inv(2).pow(cnt); */
-	/* 		cns*=F(len(g[i])-cnt); */
-	/* 		bns+=cns; */
-	/* 	} */
-	/* 	{// 真ん中でiだけ選ばれる */
-	/* 		mint cns=binom.inv(2).pow(cnt); */
-	/* 		cns*=F(len(g[j])-cnt); */
-	/* 		bns+=cns; */
-	/* 	} */
-	/* 	return bns; */
-	/* }; */
-	err(tof(ans));
-	out=ans;
+	}|FN(a){return a+cum();};
 }

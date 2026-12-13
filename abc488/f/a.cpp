@@ -1,7 +1,7 @@
 #include "../../template/template.hpp"
-#include "../../graph/graph-template.hpp"
-#include "../../modulo/binomial.hpp"
-#include "../../modint/montgomery-modint.hpp"
+/* #include "../../graph/graph-template.hpp" */
+/* #include "../../modulo/binomial.hpp" */
+/* #include "../../modint/montgomery-modint.hpp" */
 
 using mint = LazyMontgomeryModInt<998244353>;
 Binomial<mint> binom;
@@ -9,19 +9,15 @@ void yamada::solve()
 {
 	IN(N); N*=2;
 	UnweightedGraph g=graph(N,N/2);
-	vl fn(N);
-	rep(u,N)each(v,g[u])if(u==v)fn[u]=1;
-	mint ans=0;
+	auto fn=Iota(0,N)|MAP(u)->ll{return g[u]|Contains(u);};
 	auto F=[&](ll cnt)->mint{ // 1-2^-cnt
 		return -binom.inv(2).pow(cnt)+1;
 	};
-	auto G=[&](ll u)->mint{return fn[u]?1:F(len(g[u]));};
-	ans+=Iota(0,N)|Sum<<G;
 
-	auto A=Iota(0,N)|Map<<G|rtov;
+	auto A=Iota(0,N)|MAP(u){return fn[u]?mint(1):F(len(g[u]));}|rtov;
 	CumulativeSum cum(A);
 
-	ans+=Iota(0,N)|SUM(i)->mint{
+	out=Iota(0,N)|SUM(i){
 		Sort(g[i]);
 		ll n=len(g[i]);
 		mint bns=cum()-A[i];
@@ -51,28 +47,5 @@ void yamada::solve()
 			}
 		}
 		return ans+bns;
-	};
-
-	/* ans+=Product(Iota(0,N),Iota(0,N))|SUM(i,j)->mint{ */
-	/* 	if(i==j)return 0; */
-	/* 	if(fn[i])return G(j); */
-	/* 	if(fn[j])return G(i); */
-	/* 	ll cnt=0; each(k,g[i])cnt+=k==j; */
-	/* 	if(!cnt)return F(len(g[i]))*F(len(g[j])); */
-
-	/* 	mint bns=F(cnt-1); // 真ん中によって両方選ばれる */
-	/* 	{// 真ん中でjだけ選ばれる */
-	/* 		mint cns=binom.inv(2).pow(cnt); */
-	/* 		cns*=F(len(g[i])-cnt); */
-	/* 		bns+=cns; */
-	/* 	} */
-	/* 	{// 真ん中でiだけ選ばれる */
-	/* 		mint cns=binom.inv(2).pow(cnt); */
-	/* 		cns*=F(len(g[j])-cnt); */
-	/* 		bns+=cns; */
-	/* 	} */
-	/* 	return bns; */
-	/* }; */
-	err(tof(ans));
-	out=ans;
+	}|FN(a){return a+cum();};
 }

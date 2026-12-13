@@ -210,7 +210,7 @@ pair<T, T> divmod(T a, T b) { assert(b > 0); T q = a / b, r = a % b; if (r < 0) 
 template <typename mint, int K = 1000>
 string tof(const mint &a) {
 	for (int deno = 1; deno <= K; deno++) {
-		mint inv = mint(deno).inv();
+		mint inv = ((mint)deno).inv();
 		for (int nume = 0; nume <= K; nume++) {
 			mint val = inv * nume;
 			if (val == a) {
@@ -225,8 +225,21 @@ string tof(const mint &a) {
 	}
 	return "!NF"; // Not Found
 }
-
 template <typename mint>
 constexpr auto Tof = views::transform(tof<mint, 1000>);
+
+namespace yamadaAdaptorImpl{
+template <class F = identity>
+struct _Fn_ {
+	F f;
+	template <typename T>
+	friend constexpr auto operator|(T x, const _Fn_& c) { return c.f(x); }
+};
+struct _Fn {
+	template <class F>
+	constexpr auto operator<<(F f) const { return _Fn_<F>{std::move(f)}; }
+};
+} // namespace yamadaAdaptorImpl
+inline constexpr yamadaAdaptorImpl::_Fn Fn{};
 
 } // namespace yamada

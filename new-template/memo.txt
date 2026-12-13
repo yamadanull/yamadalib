@@ -1,8 +1,7 @@
-2026/12/08~ 一旦rangesアダプタのみを採用した版を使用開始
-int -> int とかのアダプタはまだ全体設計・命名を練る必要がある気がする
 CFのコード長制限頭おかしいからしばらくこれ以上増やさないかも
+まじで不可解な挙動多すぎるので勉強しなきゃならない
 
-現状の不満
+テンプレなし C++ への不満
 ・C++ では変数 x に処理 f, g, h を施すとき、h(g(f(x))) と書かなくてはならないことが多い。これは読むときも書くときも脳みそに優しくない。x.f().g().h()や x|f|g|h などと書きたい
 ・views によってその問題は1割ぐらい解決することができるが、タンピング数が終わってる。特にラムダを渡すとき
 ・要素がtupleのとき、ラムダ系のranges関数に渡すと一つの引数にtupleを渡さなければならないゴミ仕様をどうにかしたい
@@ -11,7 +10,7 @@ CFのコード長制限頭おかしいからしばらくこれ以上増やさな
 
 設計
 ・rangesの補強が追加機能の9割
-・out(...) で python の print(...) と同じ処理がされる。それを out = ... でもできるようにする（結合順序的にこれが便利）（括弧の複雑化解消）
+・out(...) で python の print(...) と同じ処理がされる。引数一個ならそれを out = ... でもできるようにする（結合順序的にこれが便利）（括弧の複雑化解消）
 ・views のアダプタ関数は自作できるらしいので、それを作りまくる。
 ・views ではない ranges 関数も使いたいものはパイプで渡せるようにする
 ・テンプレートにないライブラリもパイプで渡せるようにしたいけど（転倒数とか）どうしよう
@@ -26,14 +25,15 @@ CFのコード長制限頭おかしいからしばらくこれ以上増やさな
 	ranges::any_of -> Any
 	ranges::size -> Len
 
-・(2026 12 08 版で)未実装
-	BSearch (ranges::partial_point をほぼそのまま使うが、false true 逆だろって思うので逆にする)
+・(2026 12 13 版で)未実装 ここに書いたものは 2027 01 10 の rated 復帰戦までに作りたい
 	Permutation
 	Concat (C++26で追加される)
 	Scan (partial_sum)
-	Range（python の range(...) と同じ）（Iota、Rev、Stride で代替可能）
+	RLE (views::chunk みたく ranges の ranges を返す仕様にする？)
+	Fold, rFold の | バージョン
+	Range（python の range(...) と同じ）（Iota、Reversed、Stride で代替可能(※代替可能じゃなかった！？) Strideしても間のIota全部作っちゃうからどうにかする必要がある）
 
-・ラムダ式を渡す関数は << で渡す（多重カッコによる複雑化の解消）（結合順序的に << がベストだと思った）
+・ラムダ式を渡す関数は << で渡す（多重カッコによる複雑化の解消）
 	ex) auto B = A | Map << [&](auto a){ return a * 2; } | rtov
 ・渡すものが tuple だったとき、複数の引数で取れる
 	ex) auto B = A | Enumerate | Map << [&](auto i, auto a){ return i + a; } | rtov
@@ -42,8 +42,11 @@ CFのコード長制限頭おかしいからしばらくこれ以上増やさな
 
 考える必要のあること
 ・Projってあったら便利だけどそんな苦労せずに代替可能だしテンプレが複雑になるのも良くないから要らないと思う
-・MaxElement いる？ MaxIndex だけでいいだろ
-・Find もいらないと思う Index (= FindIndex) だけでいい
+・Index類は削除した イテレータが返ってきたほうが柔軟 (余計な auto it が嫌なら Fn 使える) ……かなあ
+・C++ への理解度上げて出直してこいと C++ に言われてる気がする
+・Permutation, RLE, Range など遅延評価したいけど遅延評価作れるのか知らない
+
+Fn
 
 All
 Any
@@ -52,17 +55,17 @@ Contains
 Count
 CountIf
 Each
-Index
-IndexIf
-rIndex
-rIndexIf
+Find
+rFind
 IsSorted
 IsSortedUntil
 Len
 Max
-MaxIndex
+MaxElement
 Min
-MinIndex
+MinElement
+rFind
+rFindIf
 Sum
 Ofs
 

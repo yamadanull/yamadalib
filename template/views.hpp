@@ -1,5 +1,4 @@
 namespace yamada {
-
 namespace yamadaAdaptorImpl {
 
 struct _DropWhile{
@@ -11,6 +10,7 @@ struct _DropWhile{
 		});
 	}
 };
+
 struct _Filter{
 	template<class F>
 	auto operator<<(F&& f) const {
@@ -20,6 +20,7 @@ struct _Filter{
 		});
 	}
 };
+
 struct _Map {
 	template<class F>
 	auto operator<<(F&& f) const {
@@ -29,6 +30,14 @@ struct _Map {
 		});
 	}
 };
+
+struct _Slice : ranges::range_adaptor_closure<_Slice> {
+	long long a, b;
+	explicit _Slice(long long a, long long b) : a(a), b(b) {}
+	template <ranges::input_range R>
+	auto operator()(R&& r) const { return forward<R>(r) | views::take(b) | views::drop(a); }
+};
+
 template <class F = ranges::less>
 struct _Sorted : ranges::range_adaptor_closure<_Sorted<F>> {
 	F f;
@@ -43,6 +52,7 @@ struct _Sorted : ranges::range_adaptor_closure<_Sorted<F>> {
 	template <class G>
 	auto operator<<(G&& g) const { return _Sorted<decay_t<G>>(forward<G>(g)); }
 };
+
 struct _TakeWhile{
 	template<class F>
 	auto operator<<(F&& f) const {
@@ -52,6 +62,7 @@ struct _TakeWhile{
 		});
 	}
 };
+
 struct _Uniqued : ranges::range_adaptor_closure<_Uniqued> {
 	template <ranges::input_range R>
 	auto operator()(R&& r) const {
@@ -63,6 +74,7 @@ struct _Uniqued : ranges::range_adaptor_closure<_Uniqued> {
 };
 
 } // namespace adaptorImpl
+auto Slice(long long x, long long y) { return yamadaAdaptorImpl::_Slice(x, y); }
 
 inline constexpr yamadaAdaptorImpl::_DropWhile DropWhile{};
 inline constexpr yamadaAdaptorImpl::_Filter Filter{};
