@@ -1,12 +1,12 @@
 namespace yamada {
 namespace yamadaAdaptorImpl {
 
-struct _ChunkBy {
+struct t_ChunkBy {
 	template <class F>
 	auto operator<<(F&& f) const { return views::chunk_by(f); }
 };
 
-struct _DropWhile {
+struct t_DropWhile {
 	template<class F>
 	auto operator<<(F&& f) const {
 		return views::drop_while([f = forward<F>(f)](auto&& t) mutable -> decltype(auto) {
@@ -16,7 +16,7 @@ struct _DropWhile {
 	}
 };
 
-struct _Filter {
+struct t_Filter {
 	template<class F>
 	auto operator<<(F&& f) const {
 		return views::filter([f = f](auto&& t) mutable -> decltype(auto) {
@@ -26,7 +26,7 @@ struct _Filter {
 	}
 };
 
-struct _Map {
+struct t_Map {
 	template<class F>
 	auto operator<<(F&& f) const {
 		return views::transform([f = forward<F>(f)](auto&& t) mutable -> decltype(auto) {
@@ -36,18 +36,18 @@ struct _Map {
 	}
 };
 
-struct _Slice : ranges::range_adaptor_closure<_Slice> {
+struct t_Slice : ranges::range_adaptor_closure<t_Slice> {
 	long long a, b;
-	explicit _Slice(long long a, long long b) : a(a), b(b) {}
+	explicit t_Slice(long long a, long long b) : a(a), b(b) {}
 	template <ranges::input_range R>
 	auto operator()(R&& r) const { return forward<R>(r) | views::take(b) | views::drop(a); }
 };
 
 template <class F = ranges::less>
-struct _Sorted : ranges::range_adaptor_closure<_Sorted<F>> {
+struct t_Sorted : ranges::range_adaptor_closure<t_Sorted<F>> {
 	F f;
-	constexpr _Sorted() requires default_initializable<F> = default;
-	constexpr explicit _Sorted(F f) : f(move(f)) {}
+	constexpr t_Sorted() requires default_initializable<F> = default;
+	constexpr explicit t_Sorted(F f) : f(move(f)) {}
 	template <ranges::input_range R>
 	auto operator()(R&& r) const {
 		auto ans = views::all(r) | ranges::to<vector>();
@@ -55,10 +55,10 @@ struct _Sorted : ranges::range_adaptor_closure<_Sorted<F>> {
 		return ans;
 	}
 	template <class G>
-	auto operator<<(G&& g) const { return _Sorted<decay_t<G>>(forward<G>(g)); }
+	auto operator<<(G&& g) const { return t_Sorted<decay_t<G>>(forward<G>(g)); }
 };
 
-struct _TakeWhile{
+struct t_TakeWhile{
 	template<class F>
 	auto operator<<(F&& f) const {
 		return views::take_while([f = forward<F>(f)](auto&& t) mutable -> decltype(auto) {
@@ -68,7 +68,7 @@ struct _TakeWhile{
 	}
 };
 
-struct _Uniqued : ranges::range_adaptor_closure<_Uniqued> {
+struct t_Uniqued : ranges::range_adaptor_closure<t_Uniqued> {
 	template <ranges::input_range R>
 	auto operator()(R&& r) const {
 		auto ans = views::all(r) | ranges::to<vector>();
@@ -79,15 +79,15 @@ struct _Uniqued : ranges::range_adaptor_closure<_Uniqued> {
 };
 
 } // namespace adaptorImpl
-auto Slice(long long x, long long y) { return yamadaAdaptorImpl::_Slice(x, y); }
+auto Slice(long long x, long long y) { return yamadaAdaptorImpl::t_Slice(x, y); }
 
-inline constexpr yamadaAdaptorImpl::_ChunkBy ChunkBy{};
-inline constexpr yamadaAdaptorImpl::_DropWhile DropWhile{};
-inline constexpr yamadaAdaptorImpl::_Filter Filter{};
-inline constexpr yamadaAdaptorImpl::_Map Map{};
-inline constexpr yamadaAdaptorImpl::_Sorted Sorted{};
-inline constexpr yamadaAdaptorImpl::_TakeWhile TakeWhile{};
-inline constexpr yamadaAdaptorImpl::_Uniqued Uniqued{};
+inline constexpr yamadaAdaptorImpl::t_ChunkBy ChunkBy{};
+inline constexpr yamadaAdaptorImpl::t_DropWhile DropWhile{};
+inline constexpr yamadaAdaptorImpl::t_Filter Filter{};
+inline constexpr yamadaAdaptorImpl::t_Map Map{};
+inline constexpr yamadaAdaptorImpl::t_Sorted Sorted{};
+inline constexpr yamadaAdaptorImpl::t_TakeWhile TakeWhile{};
+inline constexpr yamadaAdaptorImpl::t_Uniqued Uniqued{};
 
 template <int K>
 constexpr auto Adjacent = views::adjacent<K>;
