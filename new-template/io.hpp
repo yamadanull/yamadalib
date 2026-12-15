@@ -60,8 +60,19 @@ ostream& operator<<(ostream& os, const R& a) {
 template <class... T>
 void in(T&&... x) { (cin >> ... >> x); }
 
+struct IoSetupYamada {
+	IoSetupYamada() {
+		cin.tie(nullptr);
+		ios::sync_with_stdio(false);
+		cout << fixed << setprecision(15);
+		cerr << fixed << setprecision(7);
+	}
+} iosetupyamada;
+
+
+namespace IoImpl{
 template <bool FLUSH = false>
-struct _out {
+struct t_out {
 	template <class T>
 	void operator=(const T& x) const {
 		cout << x << "\n";
@@ -75,32 +86,26 @@ struct _out {
 		if constexpr (FLUSH) cout.flush();
 	}
 };
-struct _YESNO {
+struct t_YESNO {
 	bool operator= (const bool& b) const { cout << (b ? "YES\n" : "NO\n"); return b; }
 	bool operator()(const bool& b) const { cout << (b ? "YES\n" : "NO\n"); return b; }
 };
-struct _YesNo {
+struct t_YesNo {
 	bool operator= (const bool& b) const { cout << (b ? "Yes\n" : "No\n"); return b; }
 	bool operator()(const bool& b) const { cout << (b ? "Yes\n" : "No\n"); return b; }
 };
-struct _yesno {
+struct t_yesno {
 	bool operator= (const bool& b) const { cout << (b ? "yes\n" : "no\n"); return b; }
 	bool operator()(const bool& b) const { cout << (b ? "yes\n" : "no\n"); return b; }
 };
-inline constexpr _out<false> out{};
-inline constexpr _out<true> fout{};
-inline constexpr _YESNO YESNO{};
-inline constexpr _YesNo YesNo{};
-inline constexpr _yesno yesno{};
+} // namespace IoImpl
 
-struct IoSetupYamada {
-	IoSetupYamada() {
-		cin.tie(nullptr);
-		ios::sync_with_stdio(false);
-		cout << fixed << setprecision(15);
-		cerr << fixed << setprecision(7);
-	}
-} iosetupyamada;
+inline constexpr IoImpl::t_out<false> out{};
+inline constexpr IoImpl::t_out<true> fout{};
+inline constexpr IoImpl::t_YESNO YESNO{};
+inline constexpr IoImpl::t_YesNo YesNo{};
+inline constexpr IoImpl::t_yesno yesno{};
+
 
 namespace DebugImpl {
 

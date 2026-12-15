@@ -226,16 +226,14 @@ constexpr auto Tof = views::transform(tof<mint, 1000>);
 
 namespace yamadaAdaptorImpl{
 template <class F = identity>
-struct _Fn_ {
+struct t_Fn {
 	F f;
 	template <typename T>
-	friend constexpr auto operator|(T x, const _Fn_& c) { return c.f(x); }
-};
-struct _Fn {
-	template <class F>
-	constexpr auto operator<<(F f) const { return _Fn_<F>{std::move(f)}; }
+	friend constexpr auto operator|(T x, const t_Fn& c) { return c.f(x); }
+	template <typename G>
+	constexpr auto operator<<(G g) const { return t_Fn<G>{std::move(g)}; }
 };
 } // namespace yamadaAdaptorImpl
-inline constexpr yamadaAdaptorImpl::_Fn Fn{};
+inline constexpr yamadaAdaptorImpl::t_Fn Fn{};
 
 } // namespace yamada
