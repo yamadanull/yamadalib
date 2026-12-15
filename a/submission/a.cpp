@@ -1,10 +1,10 @@
 /**
- * date    : 2026-12-13 21:09:24
+ * date    : 2026-12-15 04:59:05
  * author  : yamadanull
  * library : https://github.com/yamadanull/yamadalib/
  */
 
-// ===== BEGIN INCLUDE: ../../template/template.hpp =====
+// ===== BEGIN INCLUDE: ../../template/multitest-template.hpp =====
 
 #include <bits/stdc++.h>
 #include <cassert>
@@ -614,6 +614,22 @@ struct _BinarySearch : ranges::range_adaptor_closure<_BinarySearch<T>> {
 	auto operator()(R&& r) const { return ranges::binary_search(forward<R>(r), x); }
 };
 
+template <class F = identity>
+struct _BSearch : ranges::range_adaptor_closure<_BSearch<F>> {
+	F f;
+	constexpr _BSearch() requires default_initializable<F> = default;
+	constexpr explicit _BSearch(F f) : f(move(f)) {}
+	template <ranges::input_range R>
+	auto operator()(R&& r) const {
+		return ranges::partition_point(forward<R>(r), [f = f](auto&& t) mutable -> decltype(auto) {
+			if constexpr (invocable<decltype(f)&, decltype(t)>) return !invoke(f, forward<decltype(t)>(t));
+			else return !apply(f, forward<decltype(t)>(t));
+		});
+	}
+	template <class G>
+	auto operator<<(G&& g) const { return _BSearch<decay_t<G>>(forward<G>(g)); }
+};
+
 template <class T>
 struct _Contains : ranges::range_adaptor_closure<_Contains<T>> {
 	T x;
@@ -805,6 +821,7 @@ template <class T> auto Find(T x) { return yamadaAdaptorImpl::_Find(x); }
 template <class T> auto rFind(T x) { return yamadaAdaptorImpl::_rFind(x); }
 inline constexpr yamadaAdaptorImpl::_All All{};
 inline constexpr yamadaAdaptorImpl::_Any Any{};
+inline constexpr yamadaAdaptorImpl::_BSearch BSearch{};
 inline constexpr yamadaAdaptorImpl::_CountIf CountIf{};
 inline constexpr yamadaAdaptorImpl::_Each Each{};
 inline constexpr yamadaAdaptorImpl::_FindIf FindIf{};
@@ -959,6 +976,14 @@ constexpr auto Zip = views::zip;
 #define ANY6(x, y, z, u, v, w) Any << [&](auto x, auto y, auto z, auto u, auto v, auto w)
 #define ANY(...) OVERLOAD6(__VA_ARGS__, ANY6, ANY5, ANY4, ANY3, ANY2, ANY1)(__VA_ARGS__)
 
+#define BSC1(x) BSearch << [&](auto x)
+#define BSC2(x, y) BSearch << [&](auto x, auto y)
+#define BSC3(x, y, z) BSearch << [&](auto x, auto y, auto z)
+#define BSC4(x, y, z, u) BSearch << [&](auto x, auto y, auto z, auto u)
+#define BSC5(x, y, z, u, v) BSearch << [&](auto x, auto y, auto z, auto u, auto v)
+#define BSC6(x, y, z, u, v, w) BSearch << [&](auto x, auto y, auto z, auto u, auto v, auto w)
+#define BSC(...) OVERLOAD6(__VA_ARGS__, BSC6, BSC5, BSC4, BSC3, BSC2, BSC1)(__VA_ARGS__)
+
 #define COUNT1(x) CountIf << [&](auto x)
 #define COUNT2(x, y) CountIf << [&](auto x, auto y)
 #define COUNT3(x, y, z) CountIf << [&](auto x, auto y, auto z)
@@ -1089,55 +1114,15 @@ constexpr auto Zip = views::zip;
 // ===== END INCLUDE: macro.hpp =====
 
 namespace yamada { void solve(); }
-int main() { yamada::solve(); }
-// ===== END INCLUDE: ../../template/template.hpp =====
-/* #include "../../graph/graph-template.hpp" */
-/* #include "../../modulo/binomial.hpp" */
-/* #include "../../modint/montgomery-modint.hpp" */
+int main() { int T; cin >> T; while (T--) yamada::solve(); }
+// ===== END INCLUDE: ../../template/multitest-template.hpp =====
 
-using mint = LazyMontgomeryModInt<998244353>;
-Binomial<mint> binom;
 void yamada::solve()
 {
-	IN(N); N*=2;
-	UnweightedGraph g=graph(N,N/2);
-	auto fn=Iota(0,N)|MAP(u)->ll{return g[u]|Contains(u);};
-	auto F=[&](ll cnt)->mint{ // 1-2^-cnt
-		return -binom.inv(2).pow(cnt)+1;
-	};
-
-	auto A=Iota(0,N)|MAP(u){return fn[u]?mint(1):F(len(g[u]));}|rtov;
-	CumulativeSum cum(A);
-
-	out=Iota(0,N)|SUM(i){
-		Sort(g[i]);
-		ll n=len(g[i]);
-		mint bns=cum()-A[i];
-		if(fn[i])return bns;
-		for(ll l=0,r=0;l<n;l=r){
-			while(r<n&&g[i][l]==g[i][r])++r;
-			ll j=g[i][l];
-			bns-=A[j];
-		}
-		bns*=A[i];
-		mint ans=0;
-		for(ll l=0,r=0;l<n;l=r){
-			while(r<n&&g[i][l]==g[i][r])++r;
-			ll cnt=r-l;
-			ll j=g[i][l];
-			if(fn[j]){ans+=A[i];continue;}
-			ans+=F(cnt-1); // 真ん中によって両方選ばれる
-			{// 真ん中でjだけ選ばれる
-				mint cns=binom.inv(2).pow(cnt);
-				cns*=F(len(g[i])-cnt);
-				ans+=cns;
-			}
-			{// 真ん中でiだけ選ばれる
-				mint cns=binom.inv(2).pow(cnt);
-				cns*=F(len(g[j])-cnt);
-				ans+=cns;
-			}
-		}
-		return ans+bns;
-	}|FN(a){return a+cum();};
+	set<str>st;
+	IN(N,S=STR); ++N;
+	rep(i,N)if(S[i]==S[i+1]){
+		st.insert(S.substr(0,i)+S.substr(i+1,N));
+	}
+	out=len(st);
 }

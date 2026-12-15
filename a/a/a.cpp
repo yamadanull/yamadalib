@@ -1,9 +1,7 @@
-#include "../../template/template.hpp"
+#include "../../template/multitest-template.hpp"
 
 void yamada::solve()
 {
-	vl A{3,1,4,1,5,9,2,6,5,3,5};
-	/* Sort(A); */
-	auto it=A|Sorted|BSearch<<[&](auto a){return a>=8;};
-	out=*it;
+	IN(N,S=STR);
+	out=S|RLE|COUNT(s){return len(s)>=2;};
 }

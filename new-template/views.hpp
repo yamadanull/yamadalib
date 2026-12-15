@@ -1,7 +1,12 @@
 namespace yamada {
 namespace yamadaAdaptorImpl {
 
-struct _DropWhile{
+struct _ChunkBy {
+	template <class F>
+	auto operator<<(F&& f) const { return views::chunk_by(f); }
+};
+
+struct _DropWhile {
 	template<class F>
 	auto operator<<(F&& f) const {
 		return views::drop_while([f = forward<F>(f)](auto&& t) mutable -> decltype(auto) {
@@ -11,7 +16,7 @@ struct _DropWhile{
 	}
 };
 
-struct _Filter{
+struct _Filter {
 	template<class F>
 	auto operator<<(F&& f) const {
 		return views::filter([f = f](auto&& t) mutable -> decltype(auto) {
@@ -76,6 +81,7 @@ struct _Uniqued : ranges::range_adaptor_closure<_Uniqued> {
 } // namespace adaptorImpl
 auto Slice(long long x, long long y) { return yamadaAdaptorImpl::_Slice(x, y); }
 
+inline constexpr yamadaAdaptorImpl::_ChunkBy ChunkBy{};
 inline constexpr yamadaAdaptorImpl::_DropWhile DropWhile{};
 inline constexpr yamadaAdaptorImpl::_Filter Filter{};
 inline constexpr yamadaAdaptorImpl::_Map Map{};
@@ -92,6 +98,7 @@ constexpr auto Iota = views::iota;
 constexpr auto Join = views::join;
 constexpr auto Product = views::cartesian_product;
 constexpr auto Reversed = views::reverse;
+constexpr auto RLE = views::chunk_by(ranges::equal_to{});
 constexpr auto Slide = views::slide;
 constexpr auto Stride = views::stride;
 constexpr auto Take = views::take;

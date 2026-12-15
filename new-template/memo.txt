@@ -1,5 +1,6 @@
 CFのコード長制限頭おかしいからしばらくこれ以上増やさないかも
 まじで不可解な挙動多すぎるので勉強しなきゃならない
+だいたい rtov 噛ませるとエラーなくなる
 
 テンプレなし C++ への不満
 ・C++ では変数 x に処理 f, g, h を施すとき、h(g(f(x))) と書かなくてはならないことが多い。これは読むときも書くときも脳みそに優しくない。x.f().g().h()や x|f|g|h などと書きたい
@@ -29,7 +30,6 @@ CFのコード長制限頭おかしいからしばらくこれ以上増やさな
 	Permutation
 	Concat (C++26で追加される)
 	Scan (partial_sum)
-	RLE (views::chunk みたく ranges の ranges を返す仕様にする？)
 	Fold, rFold の | バージョン
 	Range（python の range(...) と同じ）（Iota、Reversed、Stride で代替可能(※代替可能じゃなかった！？) Strideしても間のIota全部作っちゃうからどうにかする必要がある）
 
@@ -78,6 +78,7 @@ rtos
 Fold
 rFold
 
+ChunkBy
 DropWhile
 Filter
 Map
@@ -93,6 +94,7 @@ Iota
 Join
 Product
 Reversed
+RLE
 Slide
 Stride
 Take

@@ -1,15 +1,20 @@
 #include "../../template/multitest-template.hpp"
+#include "../../modulo/binomial.hpp"
+#include "../../modint/montgomery-modint.hpp"
 
+using mint = LazyMontgomeryModInt<998244353>;
+Binomial<mint> binom;
 void yamada::solve()
 {
-	IN(N,S=STR);
-	auto fn=S|MAP(c)->bool{return c=='L'||c=='R';}|rtov;
-	ll ans=0;
+	IN(N,A=LL*N);
+	Sort(A);
+	mint ans=binom.fac(N)*N;
 	for(ll l=0,r=0;l<N;l=r){
-		while(r<N&&fn[l]==fn[r])++r;
-		rep(i,l+1,r){
-			if(S[i]!=S[i-1])ans+=i-l;
-		}
+		while(r<N&&A[l]==A[r])++r;
+		mint bns=binom.fac(N-1);
+		ll n=r-l;
+		bns*=n*(n-1);
+		ans-=bns;
 	}
 	out=ans;
 }

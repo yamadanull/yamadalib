@@ -1,30 +1,31 @@
 #include "../../template/multitest-template.hpp"
+#include "../../segment-tree/lazy-segment-tree-utility.hpp"
+#include "../../data-structure-2d/wavelet-matrix.hpp"
 
 void yamada::solve()
 {
-	IN(N,X,A=LL*N);
-	VV(bool,dp,N+1,3,0);
-	VV(ll,ep,N+1,3,-1);
-	dp[0][0]=1;
-	auto F=[&](ll a,ll j)->ll{
-		if(j==0)return a+X;
-		if(j==1)return a*X;
-		return a;
-	};
-	rep(i,N)rep(j,3)if(dp[i][j]){
-		ll b=i==0?-1:F(A[i-1],j);
-		rep(k,3){
-			ll c=F(A[i],k);
-			if(b<=c)dp[i+1][k]=1,ep[i+1][k]=j;
+	IN(N,A=LL*N);
+	{
+		auto B=mkuni(A);
+		each(a,A)a=lb(B,a);
+	}
+	vl Rs(N); // 初めて重複が現れる添字
+	{
+		ll r=0;
+		max_segtree<ll> cnt(vl(N,0));
+		rep(l,N){
+			while(r<N && cnt()<=1){
+				cnt.set(A[r],cnt[A[r]]+1);
+				r++;
+			}
+			Rs[l]=cnt()>=2?r-1:r;
+			cnt.set(A[l],cnt[A[l]]-1);
 		}
 	}
-	if(!(dp[N]|Any))DIE(-1);
-	str ans;
-	str T="+*-";
-	ll u=dp[N]|IndexIf;
-	repr(i,1,N+1){
-		ans+=T[u];
-		u=ep[i][u];
-	}
-	out=ans|Reversed|rtos;
+	err(Rs);
+	WaveletMatrix<ll> wm(A);
+	out=Iota(0LL,N-1)|SUM(l)->ll{
+		ll r=Rs[l+1];
+		return wm.range_freq(l+1,min(r+1,N),A[l],A[l]+1);
+	};
 }

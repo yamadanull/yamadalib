@@ -1,6 +1,4 @@
-puts T=1000
-T.times{
-	puts n=rand(8..20)
-	puts k=rand(1..n)
-	puts a=n.times.map{rand(1..10)}*' '
+puts [N=5000,M=1000]*' '
+N.times{
+  puts M.times.map{rand(0..1)}*''
 }

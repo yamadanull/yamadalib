@@ -121,6 +121,7 @@
 #define MAXIT(a, b) MaxElement << [&](auto a, auto b)
 #define MINIT(a, b) MinElement << [&](auto a, auto b)
 #define SORTED(a, b) Sorted << [&](auto a, auto b)
+#define CHUNK(a, b) ChunkBy << [&](auto a, auto b)
 
 #define FORE1(x, v) for (auto&& x : v)
 #define FORE2(x, y, v) for (auto&& [x, y] : v)
