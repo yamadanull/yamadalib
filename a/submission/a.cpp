@@ -1,10 +1,10 @@
 /**
- * date    : 2026-12-15 04:59:05
+ * date    : 2026-12-15 20:49:21
  * author  : yamadanull
  * library : https://github.com/yamadanull/yamadalib/
  */
 
-// ===== BEGIN INCLUDE: ../../template/multitest-template.hpp =====
+// ===== BEGIN INCLUDE: ../../template/template.hpp =====
 
 #include <bits/stdc++.h>
 #include <cassert>
@@ -19,21 +19,17 @@ using i64 = long long;
 using u64 = unsigned long long;
 using i128 = __int128_t;
 using u128 = __uint128_t;
-using lld = long double;
+using ld = long double;
 template <typename T> using vc = vector<T>;
 template <typename T> using vvc = vector<vector<T>>;
 template <typename T> using vvvc = vector<vector<vector<T>>>;
 template <typename T> using vvvvc = vector<vector<vector<vector<T>>>>;
-using vint = vector<int>;
 using vl = vector<long long>;
-using vd = vector<double>;
-using vs = vector<string>;
 using vvl = vector<vector<long long>>;
 using vvvl = vector<vector<vector<long long>>>;
 using vvvvl = vector<vector<vector<vector<long long>>>>;
 template <typename T> using minpq = priority_queue<T, vector<T>, greater<T>>;
 template <typename T> using maxpq = priority_queue<T, vector<T>, less<T>>;
-using pint = pair<int, int>;
 using pl = pair<ll, ll>;
 using vp = vector<pl>;
 using vvp = vector<vector<pl>>;
@@ -243,17 +239,15 @@ constexpr auto Tof = views::transform(tof<mint, 1000>);
 
 namespace yamadaAdaptorImpl{
 template <class F = identity>
-struct _Fn_ {
+struct t_Fn {
 	F f;
 	template <typename T>
-	friend constexpr auto operator|(T x, const _Fn_& c) { return c.f(x); }
-};
-struct _Fn {
-	template <class F>
-	constexpr auto operator<<(F f) const { return _Fn_<F>{std::move(f)}; }
+	friend constexpr auto operator|(T x, const t_Fn& c) { return c.f(x); }
+	template <typename G>
+	constexpr auto operator<<(G g) const { return t_Fn<G>{std::move(g)}; }
 };
 } // namespace yamadaAdaptorImpl
-inline constexpr yamadaAdaptorImpl::_Fn Fn{};
+inline constexpr yamadaAdaptorImpl::t_Fn Fn{};
 
 } // namespace yamada
 // ===== END INCLUDE: util.hpp =====
@@ -341,8 +335,19 @@ ostream& operator<<(ostream& os, const R& a) {
 template <class... T>
 void in(T&&... x) { (cin >> ... >> x); }
 
+struct IoSetupYamada {
+	IoSetupYamada() {
+		cin.tie(nullptr);
+		ios::sync_with_stdio(false);
+		cout << fixed << setprecision(15);
+		cerr << fixed << setprecision(7);
+	}
+} iosetupyamada;
+
+
+namespace IoImpl{
 template <bool FLUSH = false>
-struct _out {
+struct t_out {
 	template <class T>
 	void operator=(const T& x) const {
 		cout << x << "\n";
@@ -356,32 +361,26 @@ struct _out {
 		if constexpr (FLUSH) cout.flush();
 	}
 };
-struct _YESNO {
+struct t_YESNO {
 	bool operator= (const bool& b) const { cout << (b ? "YES\n" : "NO\n"); return b; }
 	bool operator()(const bool& b) const { cout << (b ? "YES\n" : "NO\n"); return b; }
 };
-struct _YesNo {
+struct t_YesNo {
 	bool operator= (const bool& b) const { cout << (b ? "Yes\n" : "No\n"); return b; }
 	bool operator()(const bool& b) const { cout << (b ? "Yes\n" : "No\n"); return b; }
 };
-struct _yesno {
+struct t_yesno {
 	bool operator= (const bool& b) const { cout << (b ? "yes\n" : "no\n"); return b; }
 	bool operator()(const bool& b) const { cout << (b ? "yes\n" : "no\n"); return b; }
 };
-inline constexpr _out<false> out{};
-inline constexpr _out<true> fout{};
-inline constexpr _YESNO YESNO{};
-inline constexpr _YesNo YesNo{};
-inline constexpr _yesno yesno{};
+} // namespace IoImpl
 
-struct IoSetupYamada {
-	IoSetupYamada() {
-		cin.tie(nullptr);
-		ios::sync_with_stdio(false);
-		cout << fixed << setprecision(15);
-		cerr << fixed << setprecision(7);
-	}
-} iosetupyamada;
+inline constexpr IoImpl::t_out<false> out{};
+inline constexpr IoImpl::t_out<true> fout{};
+inline constexpr IoImpl::t_YESNO YESNO{};
+inline constexpr IoImpl::t_YesNo YesNo{};
+inline constexpr IoImpl::t_yesno yesno{};
+
 
 namespace DebugImpl {
 
@@ -575,10 +574,10 @@ namespace yamada {
 namespace yamadaAdaptorImpl {
 
 template <class F = identity>
-struct _All : ranges::range_adaptor_closure<_All<F>> {
+struct t_All : ranges::range_adaptor_closure<t_All<F>> {
 	F f;
-	constexpr _All() requires default_initializable<F> = default;
-	constexpr explicit _All(F f) : f(move(f)) {}
+	constexpr t_All() requires default_initializable<F> = default;
+	constexpr explicit t_All(F f) : f(move(f)) {}
 	template <ranges::input_range R>
 	auto operator()(R&& r) const {
 		return ranges::all_of(forward<R>(r), [f = f](auto&& t) mutable -> decltype(auto) {
@@ -587,14 +586,14 @@ struct _All : ranges::range_adaptor_closure<_All<F>> {
 		});
 	}
 	template <class G>
-	auto operator<<(G&& g) const { return _All<decay_t<G>>(forward<G>(g)); }
+	auto operator<<(G&& g) const { return t_All<decay_t<G>>(forward<G>(g)); }
 };
 
 template <class F = identity>
-struct _Any : ranges::range_adaptor_closure<_Any<F>> {
+struct t_Any : ranges::range_adaptor_closure<t_Any<F>> {
 	F f;
-	constexpr _Any() requires default_initializable<F> = default;
-	constexpr explicit _Any(F f) : f(move(f)) {}
+	constexpr t_Any() requires default_initializable<F> = default;
+	constexpr explicit t_Any(F f) : f(move(f)) {}
 	template <ranges::input_range R>
 	auto operator()(R&& r) const {
 		return ranges::any_of(forward<R>(r), [f = f](auto&& t) mutable -> decltype(auto) {
@@ -603,22 +602,22 @@ struct _Any : ranges::range_adaptor_closure<_Any<F>> {
 		});
 	}
 	template <class G>
-	auto operator<<(G&& g) const { return _Any<decay_t<G>>(forward<G>(g)); }
+	auto operator<<(G&& g) const { return t_Any<decay_t<G>>(forward<G>(g)); }
 };
 
 template <class T>
-struct _BinarySearch : ranges::range_adaptor_closure<_BinarySearch<T>> {
+struct t_BinarySearch : ranges::range_adaptor_closure<t_BinarySearch<T>> {
 	T x;
-	explicit _BinarySearch(T x) : x(x) {}
+	explicit t_BinarySearch(T x) : x(x) {}
 	template <ranges::input_range R>
 	auto operator()(R&& r) const { return ranges::binary_search(forward<R>(r), x); }
 };
 
 template <class F = identity>
-struct _BSearch : ranges::range_adaptor_closure<_BSearch<F>> {
+struct t_BSearch : ranges::range_adaptor_closure<t_BSearch<F>> {
 	F f;
-	constexpr _BSearch() requires default_initializable<F> = default;
-	constexpr explicit _BSearch(F f) : f(move(f)) {}
+	constexpr t_BSearch() requires default_initializable<F> = default;
+	constexpr explicit t_BSearch(F f) : f(move(f)) {}
 	template <ranges::input_range R>
 	auto operator()(R&& r) const {
 		return ranges::partition_point(forward<R>(r), [f = f](auto&& t) mutable -> decltype(auto) {
@@ -627,30 +626,30 @@ struct _BSearch : ranges::range_adaptor_closure<_BSearch<F>> {
 		});
 	}
 	template <class G>
-	auto operator<<(G&& g) const { return _BSearch<decay_t<G>>(forward<G>(g)); }
+	auto operator<<(G&& g) const { return t_BSearch<decay_t<G>>(forward<G>(g)); }
 };
 
 template <class T>
-struct _Contains : ranges::range_adaptor_closure<_Contains<T>> {
+struct t_Contains : ranges::range_adaptor_closure<t_Contains<T>> {
 	T x;
-	explicit _Contains(T x) : x(x) {}
+	explicit t_Contains(T x) : x(x) {}
 	template <ranges::input_range R>
 	auto operator()(R&& r) const { return ranges::contains(forward<R>(r), x); }
 };
 
 template <class T>
-struct _Count : ranges::range_adaptor_closure<_Count<T>> {
+struct t_Count : ranges::range_adaptor_closure<t_Count<T>> {
 	T x;
-	explicit _Count(T x) : x(x) {}
+	explicit t_Count(T x) : x(x) {}
 	template <ranges::input_range R>
 	auto operator()(R&& r) const { return ranges::count(forward<R>(r), x); }
 };
 
 template <class F = identity>
-struct _CountIf : ranges::range_adaptor_closure<_CountIf<F>> {
+struct t_CountIf : ranges::range_adaptor_closure<t_CountIf<F>> {
 	F f;
-	constexpr _CountIf() requires default_initializable<F> = default;
-	constexpr explicit _CountIf(F f) : f(move(f)) {}
+	constexpr t_CountIf() requires default_initializable<F> = default;
+	constexpr explicit t_CountIf(F f) : f(move(f)) {}
 	template <ranges::input_range R>
 	auto operator()(R&& r) const {
 		return ranges::count_if(forward<R>(r), [f = f](auto&& t) mutable -> decltype(auto) {
@@ -659,14 +658,14 @@ struct _CountIf : ranges::range_adaptor_closure<_CountIf<F>> {
 		});
 	}
 	template <class G>
-	auto operator<<(G&& g) const { return _CountIf<decay_t<G>>(forward<G>(g)); }
+	auto operator<<(G&& g) const { return t_CountIf<decay_t<G>>(forward<G>(g)); }
 };
 
 template <class F = identity>
-struct _Each : ranges::range_adaptor_closure<_Each<F>> {
+struct t_Each : ranges::range_adaptor_closure<t_Each<F>> {
 	F f;
-	constexpr _Each() requires default_initializable<F> = default;
-	constexpr explicit _Each(F f) : f(move(f)) {}
+	constexpr t_Each() requires default_initializable<F> = default;
+	constexpr explicit t_Each(F f) : f(move(f)) {}
 	template <ranges::input_range R>
 	auto operator()(R&& r) const {
 		return ranges::for_each(forward<R>(r), [f = f](auto&& t) mutable -> decltype(auto) {
@@ -675,22 +674,22 @@ struct _Each : ranges::range_adaptor_closure<_Each<F>> {
 		});
 	}
 	template <class G>
-	auto operator<<(G&& g) const { return _Each<decay_t<G>>(forward<G>(g)); }
+	auto operator<<(G&& g) const { return t_Each<decay_t<G>>(forward<G>(g)); }
 };
 
 template <class T>
-struct _Find : ranges::range_adaptor_closure<_Find<T>> {
+struct t_Find : ranges::range_adaptor_closure<t_Find<T>> {
 	T x;
-	explicit _Find(T x) : x(x) {}
+	explicit t_Find(T x) : x(x) {}
 	template <ranges::forward_range R>
 	auto operator()(R&& r) const { return ranges::find(forward<R>(r), x); }
 };
 
 template <class F = identity>
-struct _FindIf : ranges::range_adaptor_closure<_FindIf<F>> {
+struct t_FindIf : ranges::range_adaptor_closure<t_FindIf<F>> {
 	F f;
-	constexpr _FindIf() requires default_initializable<F> = default;
-	constexpr explicit _FindIf(F f) : f(move(f)) {}
+	constexpr t_FindIf() requires default_initializable<F> = default;
+	constexpr explicit t_FindIf(F f) : f(move(f)) {}
 	template <ranges::forward_range R>
 	auto operator()(R&& r) const {
 		return ranges::find_if(forward<R>(r), [f = f](auto&& t) mutable -> decltype(auto) {
@@ -699,29 +698,29 @@ struct _FindIf : ranges::range_adaptor_closure<_FindIf<F>> {
 		});
 	}
 	template <class G>
-	auto operator<<(G&& g) const { return _FindIf<decay_t<G>>(forward<G>(g)); }
+	auto operator<<(G&& g) const { return t_FindIf<decay_t<G>>(forward<G>(g)); }
 };
 
-struct _IsSorted : ranges::range_adaptor_closure<_IsSorted> {
+struct t_IsSorted : ranges::range_adaptor_closure<t_IsSorted> {
 	template <ranges::input_range R>
 	auto operator()(R&& r) const { return ranges::is_sorted(forward<R>(r)); }
 };
 
-struct _IsSortedUntil : ranges::range_adaptor_closure<_IsSortedUntil> {
+struct t_IsSortedUntil : ranges::range_adaptor_closure<t_IsSortedUntil> {
 	template <ranges::input_range R>
 	auto operator()(R&& r) const { return ranges::is_sorted_until(forward<R>(r)); }
 };
 
-struct _Len : ranges::range_adaptor_closure<_Len> {
+struct t_Len : ranges::range_adaptor_closure<t_Len> {
 	template <ranges::input_range R>
 	auto operator()(R&& r) const { return ranges::size(forward<R>(r)); }
 };
 
 template <class F = identity>
-struct _Max : ranges::range_adaptor_closure<_Max<F>> {
+struct t_Max : ranges::range_adaptor_closure<t_Max<F>> {
 	F f;
-	constexpr _Max() requires default_initializable<F> = default;
-	constexpr explicit _Max(F f) : f(move(f)) {}
+	constexpr t_Max() requires default_initializable<F> = default;
+	constexpr explicit t_Max(F f) : f(move(f)) {}
 	template <ranges::input_range R>
 	auto operator()(R&& r) const {
 		return ranges::max(views::transform(forward<R>(r), [f = f](auto&& t) mutable {
@@ -730,25 +729,25 @@ struct _Max : ranges::range_adaptor_closure<_Max<F>> {
 		}));
 	}
 	template <class G>
-	auto operator<<(G&& g) const { return _Max<decay_t<G>>(forward<G>(g)); }
+	auto operator<<(G&& g) const { return t_Max<decay_t<G>>(forward<G>(g)); }
 };
 
 template <class F = ranges::less>
-struct _MaxElement : ranges::range_adaptor_closure<_MaxElement<F>> {
+struct t_MaxElement : ranges::range_adaptor_closure<t_MaxElement<F>> {
 	F f;
-	constexpr _MaxElement() requires default_initializable<F> = default;
-	constexpr explicit _MaxElement(F f) : f(move(f)) {}
+	constexpr t_MaxElement() requires default_initializable<F> = default;
+	constexpr explicit t_MaxElement(F f) : f(move(f)) {}
 	template <ranges::input_range R>
 	auto operator()(R&& r) const { return ranges::max_element(forward<R>(r), f); }
 	template <class G>
-	auto operator<<(G&& g) const { return _MaxElement<decay_t<G>>(forward<G>(g)); }
+	auto operator<<(G&& g) const { return t_MaxElement<decay_t<G>>(forward<G>(g)); }
 };
 
 template <class F = identity>
-struct _Min : ranges::range_adaptor_closure<_Min<F>> {
+struct t_Min : ranges::range_adaptor_closure<t_Min<F>> {
 	F f;
-	constexpr _Min() requires default_initializable<F> = default;
-	constexpr explicit _Min(F f) : f(move(f)) {}
+	constexpr t_Min() requires default_initializable<F> = default;
+	constexpr explicit t_Min(F f) : f(move(f)) {}
 	template <ranges::input_range R>
 	auto operator()(R&& r) const {
 		return ranges::min(views::transform(forward<R>(r), [f = f](auto&& t) mutable {
@@ -757,33 +756,33 @@ struct _Min : ranges::range_adaptor_closure<_Min<F>> {
 		}));
 	}
 	template <class G>
-	auto operator<<(G&& g) const { return _Min<decay_t<G>>(forward<G>(g)); }
+	auto operator<<(G&& g) const { return t_Min<decay_t<G>>(forward<G>(g)); }
 };
 
 template <class F = ranges::less>
-struct _MinElement : ranges::range_adaptor_closure<_MinElement<F>> {
+struct t_MinElement : ranges::range_adaptor_closure<t_MinElement<F>> {
 	F f;
-	constexpr _MinElement() requires default_initializable<F> = default;
-	constexpr explicit _MinElement(F f) : f(move(f)) {}
+	constexpr t_MinElement() requires default_initializable<F> = default;
+	constexpr explicit t_MinElement(F f) : f(move(f)) {}
 	template <ranges::input_range R>
 	auto operator()(R&& r) const { return ranges::min_element(forward<R>(r), f); }
 	template <class G>
-	auto operator<<(G&& g) const { return _MinElement<decay_t<G>>(forward<G>(g)); }
+	auto operator<<(G&& g) const { return t_MinElement<decay_t<G>>(forward<G>(g)); }
 };
 
 template <class T>
-struct _rFind : ranges::range_adaptor_closure<_rFind<T>> {
+struct t_rFind : ranges::range_adaptor_closure<t_rFind<T>> {
 	T x;
-	explicit _rFind(T x) : x(x) {}
+	explicit t_rFind(T x) : x(x) {}
 	template <ranges::forward_range R>
 	auto operator()(R&& r) const { return ranges::find_last(forward<R>(r), x); }
 };
 
 template <class F = identity>
-struct _rFindIf : ranges::range_adaptor_closure<_rFindIf<F>> {
+struct t_rFindIf : ranges::range_adaptor_closure<t_rFindIf<F>> {
 	F f;
-	constexpr _rFindIf() requires default_initializable<F> = default;
-	constexpr explicit _rFindIf(F f) : f(move(f)) {}
+	constexpr t_rFindIf() requires default_initializable<F> = default;
+	constexpr explicit t_rFindIf(F f) : f(move(f)) {}
 	template <ranges::forward_range R>
 	auto operator()(R&& r) const {
 		return ranges::find_last_if(forward<R>(r), [f = f](auto&& t) mutable -> decltype(auto) {
@@ -792,14 +791,14 @@ struct _rFindIf : ranges::range_adaptor_closure<_rFindIf<F>> {
 		});
 	}
 	template <class G>
-	auto operator<<(G&& g) const { return _rFindIf<decay_t<G>>(forward<G>(g)); }
+	auto operator<<(G&& g) const { return t_rFindIf<decay_t<G>>(forward<G>(g)); }
 };
 
 template <class F = identity>
-struct _Sum : ranges::range_adaptor_closure<_Sum<F>> {
+struct t_Sum : ranges::range_adaptor_closure<t_Sum<F>> {
 	F f;
-	constexpr _Sum() requires default_initializable<F> = default;
-	constexpr explicit _Sum(F f) : f(move(f)) {}
+	constexpr t_Sum() requires default_initializable<F> = default;
+	constexpr explicit t_Sum(F f) : f(move(f)) {}
 	template <ranges::input_range R>
 	auto operator()(R&& r) const {
 		auto v = views::transform(forward<R>(r), [f = f](auto&& t) mutable {
@@ -809,31 +808,31 @@ struct _Sum : ranges::range_adaptor_closure<_Sum<F>> {
 		return ranges::fold_left(v, ranges::range_value_t<decltype(v)>{}, plus<>{});
 	}
 	template <class G>
-	auto operator<<(G&& g) const { return _Sum<decay_t<G>>(forward<G>(g)); }
+	auto operator<<(G&& g) const { return t_Sum<decay_t<G>>(forward<G>(g)); }
 };
 
 } // namespace yamadaAdaptorImpl
 
-template <class T> auto BinarySearch(T x) { return yamadaAdaptorImpl::_BinarySearch(x); }
-template <class T> auto Contains(T x) { return yamadaAdaptorImpl::_Contains(x); }
-template <class T> auto Count(T x) { return yamadaAdaptorImpl::_Count(x); }
-template <class T> auto Find(T x) { return yamadaAdaptorImpl::_Find(x); }
-template <class T> auto rFind(T x) { return yamadaAdaptorImpl::_rFind(x); }
-inline constexpr yamadaAdaptorImpl::_All All{};
-inline constexpr yamadaAdaptorImpl::_Any Any{};
-inline constexpr yamadaAdaptorImpl::_BSearch BSearch{};
-inline constexpr yamadaAdaptorImpl::_CountIf CountIf{};
-inline constexpr yamadaAdaptorImpl::_Each Each{};
-inline constexpr yamadaAdaptorImpl::_FindIf FindIf{};
-inline constexpr yamadaAdaptorImpl::_IsSorted IsSorted{};
-inline constexpr yamadaAdaptorImpl::_IsSortedUntil IsSortedUntil{};
-inline constexpr yamadaAdaptorImpl::_Len Len{};
-inline constexpr yamadaAdaptorImpl::_Max Max{};
-inline constexpr yamadaAdaptorImpl::_MaxElement MaxElement{};
-inline constexpr yamadaAdaptorImpl::_Min Min{};
-inline constexpr yamadaAdaptorImpl::_MinElement MinElement{};
-inline constexpr yamadaAdaptorImpl::_rFindIf rFindIf{};
-inline constexpr yamadaAdaptorImpl::_Sum Sum{};
+template <class T> auto BinarySearch(T x) { return yamadaAdaptorImpl::t_BinarySearch(x); }
+template <class T> auto Contains(T x) { return yamadaAdaptorImpl::t_Contains(x); }
+template <class T> auto Count(T x) { return yamadaAdaptorImpl::t_Count(x); }
+template <class T> auto Find(T x) { return yamadaAdaptorImpl::t_Find(x); }
+template <class T> auto rFind(T x) { return yamadaAdaptorImpl::t_rFind(x); }
+inline constexpr yamadaAdaptorImpl::t_All All{};
+inline constexpr yamadaAdaptorImpl::t_Any Any{};
+inline constexpr yamadaAdaptorImpl::t_BSearch BSearch{};
+inline constexpr yamadaAdaptorImpl::t_CountIf CountIf{};
+inline constexpr yamadaAdaptorImpl::t_Each Each{};
+inline constexpr yamadaAdaptorImpl::t_FindIf FindIf{};
+inline constexpr yamadaAdaptorImpl::t_IsSorted IsSorted{};
+inline constexpr yamadaAdaptorImpl::t_IsSortedUntil IsSortedUntil{};
+inline constexpr yamadaAdaptorImpl::t_Len Len{};
+inline constexpr yamadaAdaptorImpl::t_Max Max{};
+inline constexpr yamadaAdaptorImpl::t_MaxElement MaxElement{};
+inline constexpr yamadaAdaptorImpl::t_Min Min{};
+inline constexpr yamadaAdaptorImpl::t_MinElement MinElement{};
+inline constexpr yamadaAdaptorImpl::t_rFindIf rFindIf{};
+inline constexpr yamadaAdaptorImpl::t_Sum Sum{};
 constexpr auto Ofs(const int K = 1) { return views::transform(bind(plus(), placeholders::_1, K)); }
 
 constexpr auto Fill = ranges::fill;
@@ -853,7 +852,12 @@ constexpr auto rFold = ranges::fold_right;
 namespace yamada {
 namespace yamadaAdaptorImpl {
 
-struct _DropWhile{
+struct t_ChunkBy {
+	template <class F>
+	auto operator<<(F&& f) const { return views::chunk_by(f); }
+};
+
+struct t_DropWhile {
 	template<class F>
 	auto operator<<(F&& f) const {
 		return views::drop_while([f = forward<F>(f)](auto&& t) mutable -> decltype(auto) {
@@ -863,7 +867,7 @@ struct _DropWhile{
 	}
 };
 
-struct _Filter{
+struct t_Filter {
 	template<class F>
 	auto operator<<(F&& f) const {
 		return views::filter([f = f](auto&& t) mutable -> decltype(auto) {
@@ -873,7 +877,7 @@ struct _Filter{
 	}
 };
 
-struct _Map {
+struct t_Map {
 	template<class F>
 	auto operator<<(F&& f) const {
 		return views::transform([f = forward<F>(f)](auto&& t) mutable -> decltype(auto) {
@@ -883,18 +887,18 @@ struct _Map {
 	}
 };
 
-struct _Slice : ranges::range_adaptor_closure<_Slice> {
+struct t_Slice : ranges::range_adaptor_closure<t_Slice> {
 	long long a, b;
-	explicit _Slice(long long a, long long b) : a(a), b(b) {}
+	explicit t_Slice(long long a, long long b) : a(a), b(b) {}
 	template <ranges::input_range R>
 	auto operator()(R&& r) const { return forward<R>(r) | views::take(b) | views::drop(a); }
 };
 
 template <class F = ranges::less>
-struct _Sorted : ranges::range_adaptor_closure<_Sorted<F>> {
+struct t_Sorted : ranges::range_adaptor_closure<t_Sorted<F>> {
 	F f;
-	constexpr _Sorted() requires default_initializable<F> = default;
-	constexpr explicit _Sorted(F f) : f(move(f)) {}
+	constexpr t_Sorted() requires default_initializable<F> = default;
+	constexpr explicit t_Sorted(F f) : f(move(f)) {}
 	template <ranges::input_range R>
 	auto operator()(R&& r) const {
 		auto ans = views::all(r) | ranges::to<vector>();
@@ -902,10 +906,10 @@ struct _Sorted : ranges::range_adaptor_closure<_Sorted<F>> {
 		return ans;
 	}
 	template <class G>
-	auto operator<<(G&& g) const { return _Sorted<decay_t<G>>(forward<G>(g)); }
+	auto operator<<(G&& g) const { return t_Sorted<decay_t<G>>(forward<G>(g)); }
 };
 
-struct _TakeWhile{
+struct t_TakeWhile{
 	template<class F>
 	auto operator<<(F&& f) const {
 		return views::take_while([f = forward<F>(f)](auto&& t) mutable -> decltype(auto) {
@@ -915,7 +919,7 @@ struct _TakeWhile{
 	}
 };
 
-struct _Uniqued : ranges::range_adaptor_closure<_Uniqued> {
+struct t_Uniqued : ranges::range_adaptor_closure<t_Uniqued> {
 	template <ranges::input_range R>
 	auto operator()(R&& r) const {
 		auto ans = views::all(r) | ranges::to<vector>();
@@ -926,14 +930,15 @@ struct _Uniqued : ranges::range_adaptor_closure<_Uniqued> {
 };
 
 } // namespace adaptorImpl
-auto Slice(long long x, long long y) { return yamadaAdaptorImpl::_Slice(x, y); }
+auto Slice(long long x, long long y) { return yamadaAdaptorImpl::t_Slice(x, y); }
 
-inline constexpr yamadaAdaptorImpl::_DropWhile DropWhile{};
-inline constexpr yamadaAdaptorImpl::_Filter Filter{};
-inline constexpr yamadaAdaptorImpl::_Map Map{};
-inline constexpr yamadaAdaptorImpl::_Sorted Sorted{};
-inline constexpr yamadaAdaptorImpl::_TakeWhile TakeWhile{};
-inline constexpr yamadaAdaptorImpl::_Uniqued Uniqued{};
+inline constexpr yamadaAdaptorImpl::t_ChunkBy ChunkBy{};
+inline constexpr yamadaAdaptorImpl::t_DropWhile DropWhile{};
+inline constexpr yamadaAdaptorImpl::t_Filter Filter{};
+inline constexpr yamadaAdaptorImpl::t_Map Map{};
+inline constexpr yamadaAdaptorImpl::t_Sorted Sorted{};
+inline constexpr yamadaAdaptorImpl::t_TakeWhile TakeWhile{};
+inline constexpr yamadaAdaptorImpl::t_Uniqued Uniqued{};
 
 template <int K>
 constexpr auto Adjacent = views::adjacent<K>;
@@ -944,6 +949,7 @@ constexpr auto Iota = views::iota;
 constexpr auto Join = views::join;
 constexpr auto Product = views::cartesian_product;
 constexpr auto Reversed = views::reverse;
+constexpr auto RLE = views::chunk_by(ranges::equal_to{});
 constexpr auto Slide = views::slide;
 constexpr auto Stride = views::stride;
 constexpr auto Take = views::take;
@@ -958,123 +964,124 @@ constexpr auto Zip = views::zip;
 #define OVERLOAD6(a, b, c, d, e, f, g, ...) g
 #define OVERLOAD7(a, b, c, d, e, f, g, h, ...) h
 
-#define FN(x) Fn << [&](auto x)
+#define FN(x) Fn << [&](auto&& x)
 
-#define ALL1(x) All << [&](auto x)
-#define ALL2(x, y) All << [&](auto x, auto y)
-#define ALL3(x, y, z) All << [&](auto x, auto y, auto z)
-#define ALL4(x, y, z, u) All << [&](auto x, auto y, auto z, auto u)
-#define ALL5(x, y, z, u, v) All << [&](auto x, auto y, auto z, auto u, auto v)
-#define ALL6(x, y, z, u, v, w) All << [&](auto x, auto y, auto z, auto u, auto v, auto w)
+#define ALL1(x) All << [&](auto&& x)
+#define ALL2(x, y) All << [&](auto&& x, auto&& y)
+#define ALL3(x, y, z) All << [&](auto&& x, auto&& y, auto&& z)
+#define ALL4(x, y, z, u) All << [&](auto&& x, auto&& y, auto&& z, auto&& u)
+#define ALL5(x, y, z, u, v) All << [&](auto&& x, auto&& y, auto&& z, auto&& u, auto&& v)
+#define ALL6(x, y, z, u, v, w) All << [&](auto&& x, auto&& y, auto&& z, auto&& u, auto&& v, auto&& w)
 #define ALL(...) OVERLOAD6(__VA_ARGS__, ALL6, ALL5, ALL4, ALL3, ALL2, ALL1)(__VA_ARGS__)
 
-#define ANY1(x) Any << [&](auto x)
-#define ANY2(x, y) Any << [&](auto x, auto y)
-#define ANY3(x, y, z) Any << [&](auto x, auto y, auto z)
-#define ANY4(x, y, z, u) Any << [&](auto x, auto y, auto z, auto u)
-#define ANY5(x, y, z, u, v) Any << [&](auto x, auto y, auto z, auto u, auto v)
-#define ANY6(x, y, z, u, v, w) Any << [&](auto x, auto y, auto z, auto u, auto v, auto w)
+#define ANY1(x) Any << [&](auto&& x)
+#define ANY2(x, y) Any << [&](auto&& x, auto&& y)
+#define ANY3(x, y, z) Any << [&](auto&& x, auto&& y, auto&& z)
+#define ANY4(x, y, z, u) Any << [&](auto&& x, auto&& y, auto&& z, auto&& u)
+#define ANY5(x, y, z, u, v) Any << [&](auto&& x, auto&& y, auto&& z, auto&& u, auto&& v)
+#define ANY6(x, y, z, u, v, w) Any << [&](auto&& x, auto&& y, auto&& z, auto&& u, auto&& v, auto&& w)
 #define ANY(...) OVERLOAD6(__VA_ARGS__, ANY6, ANY5, ANY4, ANY3, ANY2, ANY1)(__VA_ARGS__)
 
-#define BSC1(x) BSearch << [&](auto x)
-#define BSC2(x, y) BSearch << [&](auto x, auto y)
-#define BSC3(x, y, z) BSearch << [&](auto x, auto y, auto z)
-#define BSC4(x, y, z, u) BSearch << [&](auto x, auto y, auto z, auto u)
-#define BSC5(x, y, z, u, v) BSearch << [&](auto x, auto y, auto z, auto u, auto v)
-#define BSC6(x, y, z, u, v, w) BSearch << [&](auto x, auto y, auto z, auto u, auto v, auto w)
+#define BSC1(x) BSearch << [&](auto&& x)
+#define BSC2(x, y) BSearch << [&](auto&& x, auto&& y)
+#define BSC3(x, y, z) BSearch << [&](auto&& x, auto&& y, auto&& z)
+#define BSC4(x, y, z, u) BSearch << [&](auto&& x, auto&& y, auto&& z, auto&& u)
+#define BSC5(x, y, z, u, v) BSearch << [&](auto&& x, auto&& y, auto&& z, auto&& u, auto&& v)
+#define BSC6(x, y, z, u, v, w) BSearch << [&](auto&& x, auto&& y, auto&& z, auto&& u, auto&& v, auto&& w)
 #define BSC(...) OVERLOAD6(__VA_ARGS__, BSC6, BSC5, BSC4, BSC3, BSC2, BSC1)(__VA_ARGS__)
 
-#define COUNT1(x) CountIf << [&](auto x)
-#define COUNT2(x, y) CountIf << [&](auto x, auto y)
-#define COUNT3(x, y, z) CountIf << [&](auto x, auto y, auto z)
-#define COUNT4(x, y, z, u) CountIf << [&](auto x, auto y, auto z, auto u)
-#define COUNT5(x, y, z, u, v) CountIf << [&](auto x, auto y, auto z, auto u, auto v)
-#define COUNT6(x, y, z, u, v, w) CountIf << [&](auto x, auto y, auto z, auto u, auto v, auto w)
+#define COUNT1(x) CountIf << [&](auto&& x)
+#define COUNT2(x, y) CountIf << [&](auto&& x, auto&& y)
+#define COUNT3(x, y, z) CountIf << [&](auto&& x, auto&& y, auto&& z)
+#define COUNT4(x, y, z, u) CountIf << [&](auto&& x, auto&& y, auto&& z, auto&& u)
+#define COUNT5(x, y, z, u, v) CountIf << [&](auto&& x, auto&& y, auto&& z, auto&& u, auto&& v)
+#define COUNT6(x, y, z, u, v, w) CountIf << [&](auto&& x, auto&& y, auto&& z, auto&& u, auto&& v, auto&& w)
 #define COUNT(...) OVERLOAD6(__VA_ARGS__, COUNT6, COUNT5, COUNT4, COUNT3, COUNT2, COUNT1)(__VA_ARGS__)
 
-#define DROP1(x) DropWhile << [&](auto x)
-#define DROP2(x, y) DropWhile << [&](auto x, auto y)
-#define DROP3(x, y, z) DropWhile << [&](auto x, auto y, auto z)
-#define DROP4(x, y, z, u) DropWhile << [&](auto x, auto y, auto z, auto u)
-#define DROP5(x, y, z, u, v) DropWhile << [&](auto x, auto y, auto z, auto u, auto v)
-#define DROP6(x, y, z, u, v, w) DropWhile << [&](auto x, auto y, auto z, auto u, auto v, auto w)
+#define DROP1(x) DropWhile << [&](auto&& x)
+#define DROP2(x, y) DropWhile << [&](auto&& x, auto&& y)
+#define DROP3(x, y, z) DropWhile << [&](auto&& x, auto&& y, auto&& z)
+#define DROP4(x, y, z, u) DropWhile << [&](auto&& x, auto&& y, auto&& z, auto&& u)
+#define DROP5(x, y, z, u, v) DropWhile << [&](auto&& x, auto&& y, auto&& z, auto&& u, auto&& v)
+#define DROP6(x, y, z, u, v, w) DropWhile << [&](auto&& x, auto&& y, auto&& z, auto&& u, auto&& v, auto&& w)
 #define DROP(...) OVERLOAD6(__VA_ARGS__, DROP6, DROP5, DROP4, DROP3, DROP2, DROP1)(__VA_ARGS__)
 
-#define EACH1(x) Each << [&](auto x)
-#define EACH2(x, y) Each << [&](auto x, auto y)
-#define EACH3(x, y, z) Each << [&](auto x, auto y, auto z)
-#define EACH4(x, y, z, u) Each << [&](auto x, auto y, auto z, auto u)
-#define EACH5(x, y, z, u, v) Each << [&](auto x, auto y, auto z, auto u, auto v)
-#define EACH6(x, y, z, u, v, w) Each << [&](auto x, auto y, auto z, auto u, auto v, auto w)
+#define EACH1(x) Each << [&](auto&& x)
+#define EACH2(x, y) Each << [&](auto&& x, auto&& y)
+#define EACH3(x, y, z) Each << [&](auto&& x, auto&& y, auto&& z)
+#define EACH4(x, y, z, u) Each << [&](auto&& x, auto&& y, auto&& z, auto&& u)
+#define EACH5(x, y, z, u, v) Each << [&](auto&& x, auto&& y, auto&& z, auto&& u, auto&& v)
+#define EACH6(x, y, z, u, v, w) Each << [&](auto&& x, auto&& y, auto&& z, auto&& u, auto&& v, auto&& w)
 #define EACH(...) OVERLOAD6(__VA_ARGS__, EACH6, EACH5, EACH4, EACH3, EACH2, EACH1)(__VA_ARGS__)
 
-#define FILTER1(x) Filter << [&](auto x)
-#define FILTER2(x, y) Filter << [&](auto x, auto y)
-#define FILTER3(x, y, z) Filter << [&](auto x, auto y, auto z)
-#define FILTER4(x, y, z, u) Filter << [&](auto x, auto y, auto z, auto u)
-#define FILTER5(x, y, z, u, v) Filter << [&](auto x, auto y, auto z, auto u, auto v)
-#define FILTER6(x, y, z, u, v, w) Filter << [&](auto x, auto y, auto z, auto u, auto v, auto w)
+#define FILTER1(x) Filter << [&](auto&& x)
+#define FILTER2(x, y) Filter << [&](auto&& x, auto&& y)
+#define FILTER3(x, y, z) Filter << [&](auto&& x, auto&& y, auto&& z)
+#define FILTER4(x, y, z, u) Filter << [&](auto&& x, auto&& y, auto&& z, auto&& u)
+#define FILTER5(x, y, z, u, v) Filter << [&](auto&& x, auto&& y, auto&& z, auto&& u, auto&& v)
+#define FILTER6(x, y, z, u, v, w) Filter << [&](auto&& x, auto&& y, auto&& z, auto&& u, auto&& v, auto&& w)
 #define FILTER(...) OVERLOAD6(__VA_ARGS__, FILTER6, FILTER5, FILTER4, FILTER3, FILTER2, FILTER1)(__VA_ARGS__)
 
-#define FIND1(x) FindIf << [&](auto x)
-#define FIND2(x, y) FindIf << [&](auto x, auto y)
-#define FIND3(x, y, z) FindIf << [&](auto x, auto y, auto z)
-#define FIND4(x, y, z, u) FindIf << [&](auto x, auto y, auto z, auto u)
-#define FIND5(x, y, z, u, v) FindIf << [&](auto x, auto y, auto z, auto u, auto v)
-#define FIND6(x, y, z, u, v, w) FindIf << [&](auto x, auto y, auto z, auto u, auto v, auto w)
+#define FIND1(x) FindIf << [&](auto&& x)
+#define FIND2(x, y) FindIf << [&](auto&& x, auto&& y)
+#define FIND3(x, y, z) FindIf << [&](auto&& x, auto&& y, auto&& z)
+#define FIND4(x, y, z, u) FindIf << [&](auto&& x, auto&& y, auto&& z, auto&& u)
+#define FIND5(x, y, z, u, v) FindIf << [&](auto&& x, auto&& y, auto&& z, auto&& u, auto&& v)
+#define FIND6(x, y, z, u, v, w) FindIf << [&](auto&& x, auto&& y, auto&& z, auto&& u, auto&& v, auto&& w)
 #define FIND(...) OVERLOAD6(__VA_ARGS__, FIND6, FIND5, FIND4, FIND3, FIND2, FIND1)(__VA_ARGS__)
 
-#define MAP1(x) Map << [&](auto x)
-#define MAP2(x, y) Map << [&](auto x, auto y)
-#define MAP3(x, y, z) Map << [&](auto x, auto y, auto z)
-#define MAP4(x, y, z, u) Map << [&](auto x, auto y, auto z, auto u)
-#define MAP5(x, y, z, u, v) Map << [&](auto x, auto y, auto z, auto u, auto v)
-#define MAP6(x, y, z, u, v, w) Map << [&](auto x, auto y, auto z, auto u, auto v, auto w)
+#define MAP1(x) Map << [&](auto&& x)
+#define MAP2(x, y) Map << [&](auto&& x, auto&& y)
+#define MAP3(x, y, z) Map << [&](auto&& x, auto&& y, auto&& z)
+#define MAP4(x, y, z, u) Map << [&](auto&& x, auto&& y, auto&& z, auto&& u)
+#define MAP5(x, y, z, u, v) Map << [&](auto&& x, auto&& y, auto&& z, auto&& u, auto&& v)
+#define MAP6(x, y, z, u, v, w) Map << [&](auto&& x, auto&& y, auto&& z, auto&& u, auto&& v, auto&& w)
 #define MAP(...) OVERLOAD6(__VA_ARGS__, MAP6, MAP5, MAP4, MAP3, MAP2, MAP1)(__VA_ARGS__)
 
-#define MAX1(x) Max << [&](auto x)
-#define MAX2(x, y) Max << [&](auto x, auto y)
-#define MAX3(x, y, z) Max << [&](auto x, auto y, auto z)
-#define MAX4(x, y, z, u) Max << [&](auto x, auto y, auto z, auto u)
-#define MAX5(x, y, z, u, v) Max << [&](auto x, auto y, auto z, auto u, auto v)
-#define MAX6(x, y, z, u, v, w) Max << [&](auto x, auto y, auto z, auto u, auto v, auto w)
+#define MAX1(x) Max << [&](auto&& x)
+#define MAX2(x, y) Max << [&](auto&& x, auto&& y)
+#define MAX3(x, y, z) Max << [&](auto&& x, auto&& y, auto&& z)
+#define MAX4(x, y, z, u) Max << [&](auto&& x, auto&& y, auto&& z, auto&& u)
+#define MAX5(x, y, z, u, v) Max << [&](auto&& x, auto&& y, auto&& z, auto&& u, auto&& v)
+#define MAX6(x, y, z, u, v, w) Max << [&](auto&& x, auto&& y, auto&& z, auto&& u, auto&& v, auto&& w)
 #define MAX(...) OVERLOAD6(__VA_ARGS__, MAX6, MAX5, MAX4, MAX3, MAX2, MAX1)(__VA_ARGS__)
 
-#define MIN1(x) Min << [&](auto x)
-#define MIN2(x, y) Min << [&](auto x, auto y)
-#define MIN3(x, y, z) Min << [&](auto x, auto y, auto z)
-#define MIN4(x, y, z, u) Min << [&](auto x, auto y, auto z, auto u)
-#define MIN5(x, y, z, u, v) Min << [&](auto x, auto y, auto z, auto u, auto v)
-#define MIN6(x, y, z, u, v, w) Min << [&](auto x, auto y, auto z, auto u, auto v, auto w)
+#define MIN1(x) Min << [&](auto&& x)
+#define MIN2(x, y) Min << [&](auto&& x, auto&& y)
+#define MIN3(x, y, z) Min << [&](auto&& x, auto&& y, auto&& z)
+#define MIN4(x, y, z, u) Min << [&](auto&& x, auto&& y, auto&& z, auto&& u)
+#define MIN5(x, y, z, u, v) Min << [&](auto&& x, auto&& y, auto&& z, auto&& u, auto&& v)
+#define MIN6(x, y, z, u, v, w) Min << [&](auto&& x, auto&& y, auto&& z, auto&& u, auto&& v, auto&& w)
 #define MIN(...) OVERLOAD6(__VA_ARGS__, MIN6, MIN5, MIN4, MIN3, MIN2, MIN1)(__VA_ARGS__)
 
-#define RFIND1(x) rFindIf << [&](auto x)
-#define RFIND2(x, y) rFindIf << [&](auto x, auto y)
-#define RFIND3(x, y, z) rFindIf << [&](auto x, auto y, auto z)
-#define RFIND4(x, y, z, u) rFindIf << [&](auto x, auto y, auto z, auto u)
-#define RFIND5(x, y, z, u, v) rFindIf << [&](auto x, auto y, auto z, auto u, auto v)
-#define RFIND6(x, y, z, u, v, w) rFindIf << [&](auto x, auto y, auto z, auto u, auto v, auto w)
+#define RFIND1(x) rFindIf << [&](auto&& x)
+#define RFIND2(x, y) rFindIf << [&](auto&& x, auto&& y)
+#define RFIND3(x, y, z) rFindIf << [&](auto&& x, auto&& y, auto&& z)
+#define RFIND4(x, y, z, u) rFindIf << [&](auto&& x, auto&& y, auto&& z, auto&& u)
+#define RFIND5(x, y, z, u, v) rFindIf << [&](auto&& x, auto&& y, auto&& z, auto&& u, auto&& v)
+#define RFIND6(x, y, z, u, v, w) rFindIf << [&](auto&& x, auto&& y, auto&& z, auto&& u, auto&& v, auto&& w)
 #define RFIND(...) OVERLOAD6(__VA_ARGS__, RFIND6, RFIND5, RFIND4, RFIND3, RFIND2, RFIND1)(__VA_ARGS__)
 
-#define SUM1(x) Sum << [&](auto x)
-#define SUM2(x, y) Sum << [&](auto x, auto y)
-#define SUM3(x, y, z) Sum << [&](auto x, auto y, auto z)
-#define SUM4(x, y, z, u) Sum << [&](auto x, auto y, auto z, auto u)
-#define SUM5(x, y, z, u, v) Sum << [&](auto x, auto y, auto z, auto u, auto v)
-#define SUM6(x, y, z, u, v, w) Sum << [&](auto x, auto y, auto z, auto u, auto v, auto w)
+#define SUM1(x) Sum << [&](auto&& x)
+#define SUM2(x, y) Sum << [&](auto&& x, auto&& y)
+#define SUM3(x, y, z) Sum << [&](auto&& x, auto&& y, auto&& z)
+#define SUM4(x, y, z, u) Sum << [&](auto&& x, auto&& y, auto&& z, auto&& u)
+#define SUM5(x, y, z, u, v) Sum << [&](auto&& x, auto&& y, auto&& z, auto&& u, auto&& v)
+#define SUM6(x, y, z, u, v, w) Sum << [&](auto&& x, auto&& y, auto&& z, auto&& u, auto&& v, auto&& w)
 #define SUM(...) OVERLOAD6(__VA_ARGS__, SUM6, SUM5, SUM4, SUM3, SUM2, SUM1)(__VA_ARGS__)
 
-#define TAKE1(x) TakeWhile << [&](auto x)
-#define TAKE2(x, y) TakeWhile << [&](auto x, auto y)
-#define TAKE3(x, y, z) TakeWhile << [&](auto x, auto y, auto z)
-#define TAKE4(x, y, z, u) TakeWhile << [&](auto x, auto y, auto z, auto u)
-#define TAKE5(x, y, z, u, v) TakeWhile << [&](auto x, auto y, auto z, auto u, auto v)
-#define TAKE6(x, y, z, u, v, w) TakeWhile << [&](auto x, auto y, auto z, auto u, auto v, auto w)
+#define TAKE1(x) TakeWhile << [&](auto&& x)
+#define TAKE2(x, y) TakeWhile << [&](auto&& x, auto&& y)
+#define TAKE3(x, y, z) TakeWhile << [&](auto&& x, auto&& y, auto&& z)
+#define TAKE4(x, y, z, u) TakeWhile << [&](auto&& x, auto&& y, auto&& z, auto&& u)
+#define TAKE5(x, y, z, u, v) TakeWhile << [&](auto&& x, auto&& y, auto&& z, auto&& u, auto&& v)
+#define TAKE6(x, y, z, u, v, w) TakeWhile << [&](auto&& x, auto&& y, auto&& z, auto&& u, auto&& v, auto&& w)
 #define TAKE(...) OVERLOAD6(__VA_ARGS__, TAKE6, TAKE5, TAKE4, TAKE3, TAKE2, TAKE1)(__VA_ARGS__)
 
-#define MAXIT(a, b) MaxElement << [&](auto a, auto b)
-#define MINIT(a, b) MinElement << [&](auto a, auto b)
-#define SORTED(a, b) Sorted << [&](auto a, auto b)
+#define MAXIT(a, b) MaxElement << [&](auto&& a, auto&& b)
+#define MINIT(a, b) MinElement << [&](auto&& a, auto&& b)
+#define SORTED(a, b) Sorted << [&](auto&& a, auto&& b)
+#define CHUNK(a, b) ChunkBy << [&](auto&& a, auto&& b)
 
 #define FORE1(x, v) for (auto&& x : v)
 #define FORE2(x, y, v) for (auto&& [x, y] : v)
@@ -1114,15 +1121,12 @@ constexpr auto Zip = views::zip;
 // ===== END INCLUDE: macro.hpp =====
 
 namespace yamada { void solve(); }
-int main() { int T; cin >> T; while (T--) yamada::solve(); }
-// ===== END INCLUDE: ../../template/multitest-template.hpp =====
+int main() { yamada::solve(); }
+// ===== END INCLUDE: ../../template/template.hpp =====
 
 void yamada::solve()
 {
-	set<str>st;
-	IN(N,S=STR); ++N;
-	rep(i,N)if(S[i]==S[i+1]){
-		st.insert(S.substr(0,i)+S.substr(i+1,N));
-	}
-	out=len(st);
+	vl A{3,1,4,1,5};
+	A|Enumerate|Each<<[&](auto&& i,auto&& a){a+=i;};
+	err(A);
 }

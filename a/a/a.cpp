@@ -2,7 +2,7 @@
 
 void yamada::solve()
 {
-	vl A{3,1,4,1,5};
-	A|Enumerate|Each<<[&](auto&& i,auto&& a){a+=i;};
+	vl A{1,1,4,5,1,4};
+	A|RLE|EACH(a){if(len(a)>=2)each(e,a)e+=100;};
 	err(A);
 }
