@@ -1,5 +1,5 @@
 namespace yamada {
-namespace yamadaAdaptorImpl {
+namespace AdaptorImpl {
 
 struct t_ChunkBy {
 	template <class F>
@@ -33,6 +33,42 @@ struct t_Map {
 			if constexpr (invocable<decltype(f)&, decltype(t)>) return invoke(f, forward<decltype(t)>(t));
 			else return apply(f, forward<decltype(t)>(t));
 		});
+	}
+};
+
+template <class T>
+struct v_Permutation : ranges::view_interface<v_Permutation<T>> {
+	vector<T> A;
+	explicit v_Permutation(vector<T> A) : A(move(A)) {}
+	struct iterator {
+		v_Permutation* p;
+		vector<int> I;
+		bool done = false;
+		using iterator_concept = input_iterator_tag;
+		using value_type = vector<T>;
+		using difference_type = ptrdiff_t;
+		iterator() = default;
+		explicit iterator(v_Permutation* p) : p(p), I(p->A.size()) { iota(I.begin(), I.end(), 0); }
+		value_type operator*() const {
+			return I | views::transform([&](int i) { return p->A[i]; }) | ranges::to<value_type>();
+		}
+		iterator& operator++() {
+			if (!next_permutation(I.begin(), I.end())) done = true;
+			return *this;
+		}
+		void operator++(int) { ++*this; }
+		friend bool operator==(const iterator& it, default_sentinel_t) { return it.done; }
+	};
+	iterator begin() { return iterator(this); }
+	default_sentinel_t end() const { return {}; }
+};
+
+struct t_Permutation : ranges::range_adaptor_closure<t_Permutation> {
+	template <ranges::input_range R>
+	requires copy_constructible<ranges::range_value_t<R>>
+	auto operator()(R&& r) const {
+		using T = ranges::range_value_t<R>;
+		return v_Permutation<T>(r | ranges::to<vector<T>>());
 	}
 };
 
@@ -78,16 +114,17 @@ struct t_Uniqued : ranges::range_adaptor_closure<t_Uniqued> {
 	}
 };
 
-} // namespace adaptorImpl
-auto Slice(long long x, long long y) { return yamadaAdaptorImpl::t_Slice(x, y); }
+} // namespace AdaptorImpl
+auto Slice(long long x, long long y) { return AdaptorImpl::t_Slice(x, y); }
 
-inline constexpr yamadaAdaptorImpl::t_ChunkBy ChunkBy{};
-inline constexpr yamadaAdaptorImpl::t_DropWhile DropWhile{};
-inline constexpr yamadaAdaptorImpl::t_Filter Filter{};
-inline constexpr yamadaAdaptorImpl::t_Map Map{};
-inline constexpr yamadaAdaptorImpl::t_Sorted Sorted{};
-inline constexpr yamadaAdaptorImpl::t_TakeWhile TakeWhile{};
-inline constexpr yamadaAdaptorImpl::t_Uniqued Uniqued{};
+inline constexpr AdaptorImpl::t_ChunkBy ChunkBy{};
+inline constexpr AdaptorImpl::t_DropWhile DropWhile{};
+inline constexpr AdaptorImpl::t_Filter Filter{};
+inline constexpr AdaptorImpl::t_Map Map{};
+inline constexpr AdaptorImpl::t_Permutation Permutation{};
+inline constexpr AdaptorImpl::t_Sorted Sorted{};
+inline constexpr AdaptorImpl::t_TakeWhile TakeWhile{};
+inline constexpr AdaptorImpl::t_Uniqued Uniqued{};
 
 template <int K>
 constexpr auto Adjacent = views::adjacent<K>;

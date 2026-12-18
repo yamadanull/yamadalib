@@ -8,22 +8,31 @@ using i128 = __int128_t;
 using u128 = __uint128_t;
 using ld = long double;
 template <typename T> using vc = vector<T>;
-template <typename T> using vvc = vector<vector<T>>;
-template <typename T> using vvvc = vector<vector<vector<T>>>;
-template <typename T> using vvvvc = vector<vector<vector<vector<T>>>>;
+template <typename T> using vvc = vc<vc<T>>;
+template <typename T> using vvvc = vc<vvc<T>>;
+template <typename T> using vvvvc = vc<vvvc<T>>;
 using vl = vector<long long>;
-using vvl = vector<vector<long long>>;
-using vvvl = vector<vector<vector<long long>>>;
-using vvvvl = vector<vector<vector<vector<long long>>>>;
+using vvl = vector<vl>;
+using vvvl = vector<vvl>;
+using vvvvl = vector<vvvl>;
 template <typename T> using minpq = priority_queue<T, vector<T>, greater<T>>;
 template <typename T> using maxpq = priority_queue<T, vector<T>, less<T>>;
 using pl = pair<ll, ll>;
 using vp = vector<pl>;
-using vvp = vector<vector<pl>>;
+using vvp = vector<vp>;
 using str = string;
 
 template <typename T>
 int len(const T &t) { return t.size(); }
+
+vector<int> range(int L, int R, int D = 1) {
+	assert(D);
+	vector<int> ans(max(0, R - L + abs(D) - 1) / abs(D));
+	if (D < 0) swap(L, R);
+	for (auto& a : ans) a = L, L += D;
+	return ans;
+}
+vector<int> range(int R) { return range(0, R); }
 
 constexpr int inf = 1001001001;
 constexpr long long infLL = 4004004004004004004LL;
@@ -45,7 +54,7 @@ int ub(const vector<T> &v, const T &a) { return ranges::upper_bound(v, a) - v.be
 
 constexpr long long TEN(int n) {
 	long long ret = 1, x = 10;
-	for (; n; x *= x, n >>= 1) ret *= (n & 1 ? x : 1);
+	for (; n; x *= x, n >>= 1) ret *= n & 1 ? x : 1;
 	return ret;
 }
 
@@ -78,10 +87,6 @@ vector<int> mkinv(const vector<T> &v) {
 	for (int i = 0; i < (int)v.size(); i++) inv[v[i]] = i;
 	return inv;
 }
-vector<int> mkiota(int N) { return views::iota(0, N) | ranges::to<vector>(); }
-template <typename T>
-T mkrev(const T &v) { return v | views::reverse | ranges::to<vector>(); }
-
 vector<int> p_mrg(const vector<int> &f, const vector<int> &g) { // g o f
 	return f | views::transform([&](auto a) { return g[a]; }) | ranges::to<vector>();
 }
@@ -180,7 +185,7 @@ long long Isqrt(long long n) {
 template <typename T>
 struct CumulativeSum {
 	vector<T> S;
-	CumulativeSum(vector<T> &A) : S(A.size() + 1) {
+	CumulativeSum(const vector<T> &A) : S(A.size() + 1) {
 		for (int i = 0; i < (int)A.size(); i++) S[i + 1] = S[i] + A[i];
 	}
 	T query(int l, int r) { return (l <= r ? S[r] - S[l] : T(0)); }
@@ -224,7 +229,7 @@ string tof(const mint &a) {
 template <typename mint>
 constexpr auto Tof = views::transform(tof<mint, 1000>);
 
-namespace yamadaAdaptorImpl{
+namespace AdaptorImpl{
 template <class F = identity>
 struct t_Fn {
 	F f;
@@ -233,7 +238,7 @@ struct t_Fn {
 	template <typename G>
 	constexpr auto operator<<(G g) const { return t_Fn<G>{std::move(g)}; }
 };
-} // namespace yamadaAdaptorImpl
-inline constexpr yamadaAdaptorImpl::t_Fn Fn{};
+} // namespace AdaptorImpl
+inline constexpr AdaptorImpl::t_Fn Fn{};
 
 } // namespace yamada

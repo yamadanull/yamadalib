@@ -1,5 +1,5 @@
 namespace yamada {
-namespace yamadaAdaptorImpl {
+namespace AdaptorImpl {
 
 template <class F = identity>
 struct t_All : ranges::range_adaptor_closure<t_All<F>> {
@@ -239,28 +239,28 @@ struct t_Sum : ranges::range_adaptor_closure<t_Sum<F>> {
 	auto operator<<(G&& g) const { return t_Sum<decay_t<G>>(forward<G>(g)); }
 };
 
-} // namespace yamadaAdaptorImpl
+} // namespace AdaptorImpl
 
-template <class T> auto BinarySearch(T x) { return yamadaAdaptorImpl::t_BinarySearch(x); }
-template <class T> auto Contains(T x) { return yamadaAdaptorImpl::t_Contains(x); }
-template <class T> auto Count(T x) { return yamadaAdaptorImpl::t_Count(x); }
-template <class T> auto Find(T x) { return yamadaAdaptorImpl::t_Find(x); }
-template <class T> auto rFind(T x) { return yamadaAdaptorImpl::t_rFind(x); }
-inline constexpr yamadaAdaptorImpl::t_All All{};
-inline constexpr yamadaAdaptorImpl::t_Any Any{};
-inline constexpr yamadaAdaptorImpl::t_BSearch BSearch{};
-inline constexpr yamadaAdaptorImpl::t_CountIf CountIf{};
-inline constexpr yamadaAdaptorImpl::t_Each Each{};
-inline constexpr yamadaAdaptorImpl::t_FindIf FindIf{};
-inline constexpr yamadaAdaptorImpl::t_IsSorted IsSorted{};
-inline constexpr yamadaAdaptorImpl::t_IsSortedUntil IsSortedUntil{};
-inline constexpr yamadaAdaptorImpl::t_Len Len{};
-inline constexpr yamadaAdaptorImpl::t_Max Max{};
-inline constexpr yamadaAdaptorImpl::t_MaxElement MaxElement{};
-inline constexpr yamadaAdaptorImpl::t_Min Min{};
-inline constexpr yamadaAdaptorImpl::t_MinElement MinElement{};
-inline constexpr yamadaAdaptorImpl::t_rFindIf rFindIf{};
-inline constexpr yamadaAdaptorImpl::t_Sum Sum{};
+template <class T> auto BinarySearch(T x) { return AdaptorImpl::t_BinarySearch(x); }
+template <class T> auto Contains(T x) { return AdaptorImpl::t_Contains(x); }
+template <class T> auto Count(T x) { return AdaptorImpl::t_Count(x); }
+template <class T> auto Find(T x) { return AdaptorImpl::t_Find(x); }
+template <class T> auto rFind(T x) { return AdaptorImpl::t_rFind(x); }
+inline constexpr AdaptorImpl::t_All All{};
+inline constexpr AdaptorImpl::t_Any Any{};
+inline constexpr AdaptorImpl::t_BSearch BSearch{};
+inline constexpr AdaptorImpl::t_CountIf CountIf{};
+inline constexpr AdaptorImpl::t_Each Each{};
+inline constexpr AdaptorImpl::t_FindIf FindIf{};
+inline constexpr AdaptorImpl::t_IsSorted IsSorted{};
+inline constexpr AdaptorImpl::t_IsSortedUntil IsSortedUntil{};
+inline constexpr AdaptorImpl::t_Len Len{};
+inline constexpr AdaptorImpl::t_Max Max{};
+inline constexpr AdaptorImpl::t_MaxElement MaxElement{};
+inline constexpr AdaptorImpl::t_Min Min{};
+inline constexpr AdaptorImpl::t_MinElement MinElement{};
+inline constexpr AdaptorImpl::t_rFindIf rFindIf{};
+inline constexpr AdaptorImpl::t_Sum Sum{};
 constexpr auto Ofs(const int K = 1) { return views::transform(bind(plus(), placeholders::_1, K)); }
 
 constexpr auto Fill = ranges::fill;

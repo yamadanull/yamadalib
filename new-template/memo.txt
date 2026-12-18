@@ -17,21 +17,10 @@ CFのコード長制限頭おかしいからしばらくこれ以上増やさな
 ・テンプレートにないライブラリもパイプで渡せるようにしたいけど（転倒数とか）どうしよう
 
 ・基本は元の名前のアッパーキャメルケースにする
-・例外
-	views::transform -> Map
-	views::reverse -> Reversed
-	ranges::fold_left -> Fold
-	ranges::fold_right -> rFold
-	ranges::all_of -> All
-	ranges::any_of -> Any
-	ranges::size -> Len
-
-・(2026 12 13 版で)未実装 ここに書いたものは 2027 01 10 の rated 復帰戦までに作りたい
-	Permutation
+・未実装
 	Concat (C++26で追加される)
 	Scan (partial_sum)
 	Fold, rFold の | バージョン
-	Range（python の range(...) と同じ）（Iota、Reversed、Stride で代替可能(※代替可能じゃなかった！？) Strideしても間のIota全部作っちゃうからどうにかする必要がある）
 
 ・ラムダ式を渡す関数は << で渡す（多重カッコによる複雑化の解消）
 	ex) auto B = A | Map << [&](auto a){ return a * 2; } | rtov
@@ -44,7 +33,6 @@ CFのコード長制限頭おかしいからしばらくこれ以上増やさな
 ・Projってあったら便利だけどそんな苦労せずに代替可能だしテンプレが複雑になるのも良くないから要らないと思う
 ・Index類は削除した イテレータが返ってきたほうが柔軟 (余計な auto it が嫌なら Fn 使える) ……かなあ
 ・C++ への理解度上げて出直してこいと C++ に言われてる気がする
-・Permutation, Range、Scan など遅延評価したいけど遅延評価作れるのか知らない
 ・YesNo::() 削除していい？
 ・Scan の設計どうすんだよ
 

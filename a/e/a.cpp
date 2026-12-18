@@ -1,49 +1,41 @@
 #include "../../template/template.hpp"
-#include "../../hashmap/hashmap.hpp"
-#include "../../misc/rng.hpp"
+#include "../../modint/arbitrary-modint.hpp"
 
 void yamada::solve()
 {
-	IN(N,M);
-	auto F=STR[N]()|MAP(s){
-		bool pre=0;
-		return s|MAP(c)->bool{bool ans=(c-'0')^pre;pre=c-'0';return ans;}|rtov;
-	}|rtov;
-
-	vc<u64> H(M);
-	each(h,H)h=randint(0,1LL<<60);
-	auto FH=F|MAP(f)->u64{
-		return f|Enumerate|SUM(j,e)->u64{return H[j]*e;};
-	}|rtov;
-
-	HashMap<u64,int>cnt;
-	each(h,FH)cnt[h]++;
-
-	ll ans=Zip(F,FH)|SUM(f,h)->ll{
-		return Iota(0,M)|SUM(l)->ll{
-			u64 h1=h+(f[l]?-H[l]:H[l]);
-			return cnt[h1];
+	IN(N,T);
+	using mint=ArbitraryModInt;
+	mint::set_mod(T*2);
+	rep(N){
+		IN(A,B,C,D);
+		ll E=C+D;
+		mint l0=-A-C;
+		mint r0=A-C+1;
+		mint l1=T-B-E;
+		mint r1=T+B-E+1;
+		if(A==T)r0-=1;
+		if(B==T)r1-=1;
+		/* if(A==0&&B==0){ */
+		/* 	out=l0==l1?l0.get():-1; */
+		/* 	continue; */
+		/* } */
+		auto check=[&](mint l,mint k,mint r)->bool{
+			ll L=l.get();
+			ll K=k.get();
+			ll R=r.get();
+			if(L>=R)return K<R||L<=K;
+			return L<=K&&K<R;
 		};
-	};
-	vc<u64> FH2=Zip(F,FH)|MAP(f,h){
-		return Iota(0,M)|MAP(l)->u64{
-			return h+(f[l]?-H[l]:H[l]);
-		};
-	}|Join|rtov;
-	err(FH);
-	Sort(FH2);
-	Sort(FH);
-	ll K=len(FH2);
-	ll bns=0;
-	for(ll l=0,r=0;l<K;l=r){
-		while(r<K&&FH2[l]==FH2[r])++r;
-		bns+=(r-l)*(r-l-1)/2;
+		/* if(A==0||B==0){ */
+		/* 	if(B==0){swap(l0,l1);swap(r0,r1);} */
+		/* 	out=check(l1,l0,r1)?l0.get():-1; */
+		/* 	continue; */
+		/* } */
+		err(l0,r0,l1,r1);
+		ll ans=infLL;
+		if(check(l0,0,r0)&&check(l1,0,r1))amin(ans,0);
+		if(check(l0,l1,r0))amin(ans,l1.get());
+		if(check(l1,l0,r1))amin(ans,l0.get());
+		out=ans==infLL?-1:ans;
 	}
-	ll cns=0;
-	for(ll l=0,r=0;l<N;l=r){
-		while(r<N&&FH[l]==FH[r])++r;
-		cns+=(r-l)*(r-l-1)/2*M;
-	}
-	err(ans,bns,cns);
-	out=(ans+bns-cns)/2;
 }

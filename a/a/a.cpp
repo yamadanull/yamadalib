@@ -1,8 +1,7 @@
-#include "../../template/template.hpp"
+#include "../../template/multitest-template.hpp"
 
 void yamada::solve()
 {
-	vl A{1,1,4,5,1,4};
-	A|RLE|EACH(a){if(len(a)>=2)each(e,a)e+=100;};
-	err(A);
+	IN(M,D,h,m);
+	YesNo=M==12&&(D==23||D==24)&&(18<=h&&h<22);
 }

@@ -1,5 +1,5 @@
 /**
- * date    : 2026-12-15 20:49:21
+ * date    : 2026-12-19 05:15:55
  * author  : yamadanull
  * library : https://github.com/yamadanull/yamadalib/
  */
@@ -21,22 +21,31 @@ using i128 = __int128_t;
 using u128 = __uint128_t;
 using ld = long double;
 template <typename T> using vc = vector<T>;
-template <typename T> using vvc = vector<vector<T>>;
-template <typename T> using vvvc = vector<vector<vector<T>>>;
-template <typename T> using vvvvc = vector<vector<vector<vector<T>>>>;
+template <typename T> using vvc = vc<vc<T>>;
+template <typename T> using vvvc = vc<vvc<T>>;
+template <typename T> using vvvvc = vc<vvvc<T>>;
 using vl = vector<long long>;
-using vvl = vector<vector<long long>>;
-using vvvl = vector<vector<vector<long long>>>;
-using vvvvl = vector<vector<vector<vector<long long>>>>;
+using vvl = vector<vl>;
+using vvvl = vector<vvl>;
+using vvvvl = vector<vvvl>;
 template <typename T> using minpq = priority_queue<T, vector<T>, greater<T>>;
 template <typename T> using maxpq = priority_queue<T, vector<T>, less<T>>;
 using pl = pair<ll, ll>;
 using vp = vector<pl>;
-using vvp = vector<vector<pl>>;
+using vvp = vector<vp>;
 using str = string;
 
 template <typename T>
 int len(const T &t) { return t.size(); }
+
+vector<long long> range(long long L, long long R, long long D = 1) {
+	assert(D);
+	vector<long long> ans(max(0LL, R - L + abs(D) - 1) / abs(D));
+	if (D < 0) swap(L, R);
+	for (auto& a : ans) a = L, L += D;
+	return ans;
+}
+vector<long long> range(long long R) { return range(0, R); }
 
 constexpr int inf = 1001001001;
 constexpr long long infLL = 4004004004004004004LL;
@@ -58,7 +67,7 @@ int ub(const vector<T> &v, const T &a) { return ranges::upper_bound(v, a) - v.be
 
 constexpr long long TEN(int n) {
 	long long ret = 1, x = 10;
-	for (; n; x *= x, n >>= 1) ret *= (n & 1 ? x : 1);
+	for (; n; x *= x, n >>= 1) ret *= n & 1 ? x : 1;
 	return ret;
 }
 
@@ -91,10 +100,6 @@ vector<int> mkinv(const vector<T> &v) {
 	for (int i = 0; i < (int)v.size(); i++) inv[v[i]] = i;
 	return inv;
 }
-vector<int> mkiota(int N) { return views::iota(0, N) | ranges::to<vector>(); }
-template <typename T>
-T mkrev(const T &v) { return v | views::reverse | ranges::to<vector>(); }
-
 vector<int> p_mrg(const vector<int> &f, const vector<int> &g) { // g o f
 	return f | views::transform([&](auto a) { return g[a]; }) | ranges::to<vector>();
 }
@@ -193,7 +198,7 @@ long long Isqrt(long long n) {
 template <typename T>
 struct CumulativeSum {
 	vector<T> S;
-	CumulativeSum(vector<T> &A) : S(A.size() + 1) {
+	CumulativeSum(const vector<T> &A) : S(A.size() + 1) {
 		for (int i = 0; i < (int)A.size(); i++) S[i + 1] = S[i] + A[i];
 	}
 	T query(int l, int r) { return (l <= r ? S[r] - S[l] : T(0)); }
@@ -237,7 +242,7 @@ string tof(const mint &a) {
 template <typename mint>
 constexpr auto Tof = views::transform(tof<mint, 1000>);
 
-namespace yamadaAdaptorImpl{
+namespace AdaptorImpl{
 template <class F = identity>
 struct t_Fn {
 	F f;
@@ -246,8 +251,8 @@ struct t_Fn {
 	template <typename G>
 	constexpr auto operator<<(G g) const { return t_Fn<G>{std::move(g)}; }
 };
-} // namespace yamadaAdaptorImpl
-inline constexpr yamadaAdaptorImpl::t_Fn Fn{};
+} // namespace AdaptorImpl
+inline constexpr AdaptorImpl::t_Fn Fn{};
 
 } // namespace yamada
 // ===== END INCLUDE: util.hpp =====
@@ -571,7 +576,7 @@ using ioImpl::TP;
 // ===== END INCLUDE: io-extension.hpp =====
 // ===== BEGIN INCLUDE: ranges.hpp =====
 namespace yamada {
-namespace yamadaAdaptorImpl {
+namespace AdaptorImpl {
 
 template <class F = identity>
 struct t_All : ranges::range_adaptor_closure<t_All<F>> {
@@ -811,28 +816,28 @@ struct t_Sum : ranges::range_adaptor_closure<t_Sum<F>> {
 	auto operator<<(G&& g) const { return t_Sum<decay_t<G>>(forward<G>(g)); }
 };
 
-} // namespace yamadaAdaptorImpl
+} // namespace AdaptorImpl
 
-template <class T> auto BinarySearch(T x) { return yamadaAdaptorImpl::t_BinarySearch(x); }
-template <class T> auto Contains(T x) { return yamadaAdaptorImpl::t_Contains(x); }
-template <class T> auto Count(T x) { return yamadaAdaptorImpl::t_Count(x); }
-template <class T> auto Find(T x) { return yamadaAdaptorImpl::t_Find(x); }
-template <class T> auto rFind(T x) { return yamadaAdaptorImpl::t_rFind(x); }
-inline constexpr yamadaAdaptorImpl::t_All All{};
-inline constexpr yamadaAdaptorImpl::t_Any Any{};
-inline constexpr yamadaAdaptorImpl::t_BSearch BSearch{};
-inline constexpr yamadaAdaptorImpl::t_CountIf CountIf{};
-inline constexpr yamadaAdaptorImpl::t_Each Each{};
-inline constexpr yamadaAdaptorImpl::t_FindIf FindIf{};
-inline constexpr yamadaAdaptorImpl::t_IsSorted IsSorted{};
-inline constexpr yamadaAdaptorImpl::t_IsSortedUntil IsSortedUntil{};
-inline constexpr yamadaAdaptorImpl::t_Len Len{};
-inline constexpr yamadaAdaptorImpl::t_Max Max{};
-inline constexpr yamadaAdaptorImpl::t_MaxElement MaxElement{};
-inline constexpr yamadaAdaptorImpl::t_Min Min{};
-inline constexpr yamadaAdaptorImpl::t_MinElement MinElement{};
-inline constexpr yamadaAdaptorImpl::t_rFindIf rFindIf{};
-inline constexpr yamadaAdaptorImpl::t_Sum Sum{};
+template <class T> auto BinarySearch(T x) { return AdaptorImpl::t_BinarySearch(x); }
+template <class T> auto Contains(T x) { return AdaptorImpl::t_Contains(x); }
+template <class T> auto Count(T x) { return AdaptorImpl::t_Count(x); }
+template <class T> auto Find(T x) { return AdaptorImpl::t_Find(x); }
+template <class T> auto rFind(T x) { return AdaptorImpl::t_rFind(x); }
+inline constexpr AdaptorImpl::t_All All{};
+inline constexpr AdaptorImpl::t_Any Any{};
+inline constexpr AdaptorImpl::t_BSearch BSearch{};
+inline constexpr AdaptorImpl::t_CountIf CountIf{};
+inline constexpr AdaptorImpl::t_Each Each{};
+inline constexpr AdaptorImpl::t_FindIf FindIf{};
+inline constexpr AdaptorImpl::t_IsSorted IsSorted{};
+inline constexpr AdaptorImpl::t_IsSortedUntil IsSortedUntil{};
+inline constexpr AdaptorImpl::t_Len Len{};
+inline constexpr AdaptorImpl::t_Max Max{};
+inline constexpr AdaptorImpl::t_MaxElement MaxElement{};
+inline constexpr AdaptorImpl::t_Min Min{};
+inline constexpr AdaptorImpl::t_MinElement MinElement{};
+inline constexpr AdaptorImpl::t_rFindIf rFindIf{};
+inline constexpr AdaptorImpl::t_Sum Sum{};
 constexpr auto Ofs(const int K = 1) { return views::transform(bind(plus(), placeholders::_1, K)); }
 
 constexpr auto Fill = ranges::fill;
@@ -850,7 +855,7 @@ constexpr auto rFold = ranges::fold_right;
 // ===== END INCLUDE: ranges.hpp =====
 // ===== BEGIN INCLUDE: views.hpp =====
 namespace yamada {
-namespace yamadaAdaptorImpl {
+namespace AdaptorImpl {
 
 struct t_ChunkBy {
 	template <class F>
@@ -884,6 +889,42 @@ struct t_Map {
 			if constexpr (invocable<decltype(f)&, decltype(t)>) return invoke(f, forward<decltype(t)>(t));
 			else return apply(f, forward<decltype(t)>(t));
 		});
+	}
+};
+
+template <class T>
+struct v_Permutation : ranges::view_interface<v_Permutation<T>> {
+	vector<T> A;
+	explicit v_Permutation(vector<T> A) : A(move(A)) {}
+	struct iterator {
+		v_Permutation* p;
+		vector<int> I;
+		bool done = false;
+		using iterator_concept = input_iterator_tag;
+		using value_type = vector<T>;
+		using difference_type = ptrdiff_t;
+		iterator() = default;
+		explicit iterator(v_Permutation* p) : p(p), I(p->A.size()) { iota(I.begin(), I.end(), 0); }
+		value_type operator*() const {
+			return I | views::transform([&](int i) { return p->A[i]; }) | ranges::to<value_type>();
+		}
+		iterator& operator++() {
+			if (!next_permutation(I.begin(), I.end())) done = true;
+			return *this;
+		}
+		void operator++(int) { ++*this; }
+		friend bool operator==(const iterator& it, default_sentinel_t) { return it.done; }
+	};
+	iterator begin() { return iterator(this); }
+	default_sentinel_t end() const { return {}; }
+};
+
+struct t_Permutation : ranges::range_adaptor_closure<t_Permutation> {
+	template <ranges::input_range R>
+	requires copy_constructible<ranges::range_value_t<R>>
+	auto operator()(R&& r) const {
+		using T = ranges::range_value_t<R>;
+		return v_Permutation<T>(r | ranges::to<vector<T>>());
 	}
 };
 
@@ -929,16 +970,17 @@ struct t_Uniqued : ranges::range_adaptor_closure<t_Uniqued> {
 	}
 };
 
-} // namespace adaptorImpl
-auto Slice(long long x, long long y) { return yamadaAdaptorImpl::t_Slice(x, y); }
+} // namespace AdaptorImpl
+auto Slice(long long x, long long y) { return AdaptorImpl::t_Slice(x, y); }
 
-inline constexpr yamadaAdaptorImpl::t_ChunkBy ChunkBy{};
-inline constexpr yamadaAdaptorImpl::t_DropWhile DropWhile{};
-inline constexpr yamadaAdaptorImpl::t_Filter Filter{};
-inline constexpr yamadaAdaptorImpl::t_Map Map{};
-inline constexpr yamadaAdaptorImpl::t_Sorted Sorted{};
-inline constexpr yamadaAdaptorImpl::t_TakeWhile TakeWhile{};
-inline constexpr yamadaAdaptorImpl::t_Uniqued Uniqued{};
+inline constexpr AdaptorImpl::t_ChunkBy ChunkBy{};
+inline constexpr AdaptorImpl::t_DropWhile DropWhile{};
+inline constexpr AdaptorImpl::t_Filter Filter{};
+inline constexpr AdaptorImpl::t_Map Map{};
+inline constexpr AdaptorImpl::t_Permutation Permutation{};
+inline constexpr AdaptorImpl::t_Sorted Sorted{};
+inline constexpr AdaptorImpl::t_TakeWhile TakeWhile{};
+inline constexpr AdaptorImpl::t_Uniqued Uniqued{};
 
 template <int K>
 constexpr auto Adjacent = views::adjacent<K>;
@@ -1123,10 +1165,677 @@ constexpr auto Zip = views::zip;
 namespace yamada { void solve(); }
 int main() { yamada::solve(); }
 // ===== END INCLUDE: ../../template/template.hpp =====
+// ===== BEGIN INCLUDE: ../../segment-tree/lazy-segment-tree-utility.hpp =====
+
+// ===== BEGIN INCLUDE: ../monoid/add-max.hpp =====
+
+// ===== BEGIN INCLUDE: add.hpp =====
+
+namespace MONOID {
+
+template <typename E>
+struct Add {
+	using value_type = E;
+	static constexpr value_type O(const value_type& x, const value_type& y) noexcept { return x + y; }
+	static constexpr value_type inverse(const value_type &x) noexcept { return -x; }
+	static constexpr value_type power(const value_type& x, long long n) noexcept { return value_type(n) * x; }
+	static constexpr value_type I() { return value_type(0); }
+	static constexpr bool COMMUTATIVE = true;
+};
+
+} // namespace monoid
+// ===== END INCLUDE: add.hpp =====
+// ===== BEGIN INCLUDE: max.hpp =====
+
+#include <algorithm>
+#include <limits>
+
+namespace MONOID {
+
+template <typename E, E MNF = std::numeric_limits<E>::min()>
+struct Max {
+	using value_type = E;
+	static constexpr value_type O(const value_type& x, const value_type& y) { return std::max(x, y); }
+	static constexpr value_type I() { return MNF; }
+	static constexpr bool COMMUTATIVE = true;
+};
+
+} // namespace monoid
+// ===== END INCLUDE: max.hpp =====
+
+namespace ACTED_MONOID {
+
+template <typename E, E MNF = std::numeric_limits<E>::min()>
+struct Add_Max {
+	using Monoid_X = MONOID::Max<E, MNF>;
+	using Monoid_A = MONOID::Add<E>;
+	using X = typename Monoid_X::value_type; // E
+	using A = typename Monoid_A::value_type; // E
+	static constexpr X O(const X& x, const A& a, const long long) {
+		return x == MNF ? x : x + a;
+	}
+};
+
+} // namespace ACTED_MONOID
+
+// ===== END INCLUDE: ../monoid/add-max.hpp =====
+// ===== BEGIN INCLUDE: ../monoid/add-min.hpp =====
+
+// ===== BEGIN INCLUDE: min.hpp =====
+
+#include <algorithm>
+#include <limits>
+
+namespace MONOID {
+
+template <typename E, E INF = std::numeric_limits<E>::max()>
+struct Min {
+	using value_type = E;
+	static constexpr value_type O(const value_type& x, const value_type& y) { return std::min(x, y); }
+	static constexpr value_type I() { return INF; }
+	static constexpr bool COMMUTATIVE = true;
+};
+
+} // namespace monoid
+// ===== END INCLUDE: min.hpp =====
+
+namespace ACTED_MONOID {
+
+template <typename E, E INF = std::numeric_limits<E>::max()>
+struct Add_Min {
+	using Monoid_X = MONOID::Min<E, INF>;
+	using Monoid_A = MONOID::Add<E>;
+	using X = typename Monoid_X::value_type; // E
+	using A = typename Monoid_A::value_type; // E
+	static constexpr X O(const X& x, const A& a, const long long) { return x + a; }
+};
+
+} // namespace ACTED_MONOID
+
+// ===== END INCLUDE: ../monoid/add-min.hpp =====
+// ===== BEGIN INCLUDE: ../monoid/add-sum.hpp =====
+
+
+namespace ACTED_MONOID {
+
+template <typename E>
+struct Add_Sum {
+	using Monoid_X = MONOID::Add<E>;
+	using Monoid_A = MONOID::Add<E>;
+	using X = typename Monoid_X::value_type; // E
+	using A = typename Monoid_A::value_type; // E
+	static constexpr X O(const X& x, const A& a, const long long &size) {
+		return x + a * E(size);
+	}
+};
+
+} // namespace ACTED_MONOID
+
+// ===== END INCLUDE: ../monoid/add-sum.hpp =====
+// ===== BEGIN INCLUDE: ../monoid/update-max.hpp =====
+
+// ===== BEGIN INCLUDE: update.hpp =====
+
+#include <optional>
+
+namespace MONOID {
+
+template <typename T>
+struct Update {
+	using value_type = std::optional<T>;
+	static constexpr value_type O(const value_type& x, const value_type& y) { return y.has_value() ? y : x; }
+	static constexpr value_type I() { return std::nullopt; }
+	static constexpr bool COMMUTATIVE = false;
+};
+
+} // namespace monoid
+// ===== END INCLUDE: update.hpp =====
+
+namespace ACTED_MONOID {
+
+template <typename E, E MNF = std::numeric_limits<E>::min()>
+struct Update_Max {
+	using Monoid_X = MONOID::Max<E, MNF>;
+	using Monoid_A = MONOID::Update<E>;
+	using X = typename Monoid_X::value_type; // E
+	using A = typename Monoid_A::value_type; // optional<E>
+	static constexpr X O(const X& x, A& a, const long long) {
+		return a.has_value() ? a.value() : x;
+	}
+};
+
+} // namespace ACTED_MONOID
+
+// ===== END INCLUDE: ../monoid/update-max.hpp =====
+// ===== BEGIN INCLUDE: ../monoid/update-min.hpp =====
+
+
+namespace ACTED_MONOID {
+
+template <typename E, E INF = std::numeric_limits<E>::max()>
+struct Update_Min {
+	using Monoid_X = MONOID::Min<E, INF>;
+	using Monoid_A = MONOID::Update<E>;
+	using X = typename Monoid_X::value_type; // E
+	using A = typename Monoid_A::value_type; // optional<E>
+	static constexpr X O(const X& x, const A& a, const long long) {
+		return a.has_value() ? a.value() : x;
+	}
+};
+
+} // namespace ACTED_MONOID
+
+// ===== END INCLUDE: ../monoid/update-min.hpp =====
+// ===== BEGIN INCLUDE: ../monoid/update-sum.hpp =====
+
+
+namespace ACTED_MONOID {
+
+template <typename E>
+struct Update_Sum {
+	using Monoid_X = MONOID::Add<E>;
+	using Monoid_A = MONOID::Update<E>;
+	using X = typename Monoid_X::value_type; // E
+	using A = typename Monoid_A::value_type; // optional<E>
+	static constexpr X O(const X& x, const A& a, const long long &size) {
+		return a.has_value() ? a.value() * E(size) : x;
+	}
+};
+
+} // namespace ACTED_MONOID
+
+// ===== END INCLUDE: ../monoid/update-sum.hpp =====
+// ===== BEGIN INCLUDE: ../monoid/generate-monoid.hpp =====
+
+template <typename T, T (*op)(T, T), T (*ti)(), bool COMMUTATIVE = 0>
+struct MyMonoid {
+	using value_type = T;
+	static constexpr value_type O(const value_type& x, const value_type& y) { return op(x, y); }
+	static constexpr value_type I() { return ti(); }
+};
+
+// h(f, g)(x) : g(f(x))
+template <typename T, typename E, T (*f)(T, T), T (*g)(T, E, long long), E (*h)(E, E), T (*ti)(), E (*ei)(), bool X_COM = 0, bool A_COM = 0>
+struct MyActedMonoid {
+	using Monoid_X = MyMonoid<T, f, ti, X_COM>;
+	using Monoid_A = MyMonoid<E, h, ei, A_COM>;
+	using X = typename Monoid_X::value_type; // T
+	using A = typename Monoid_A::value_type; // E
+	static constexpr X O(const X& x, const A& a, const long long &size) { return g(x, a, size); }
+};
+
+// ===== END INCLUDE: ../monoid/generate-monoid.hpp =====
+// ===== BEGIN INCLUDE: segment-tree.hpp =====
+#include <algorithm>
+#include <cassert>
+#include <vector>
+
+template <typename Monoid>
+struct SegmentTree {
+	using X = typename Monoid::value_type;
+	std::vector<X> dat;
+	int N, LOG, size;
+
+	SegmentTree() {}
+	SegmentTree(int N) { build(N); }
+	template <typename F>
+	SegmentTree(int N, F init) { build(N, init); }
+	template <std::ranges::input_range R>
+	SegmentTree(const R& v) { build(v); }
+
+	void build(int m) {
+		build(m, [](int i) -> X { return Monoid::I(); });
+	}
+	template <std::ranges::input_range R>
+	void build(const R& v) {
+		build(v.size(), [&](int i) -> X { return v[i]; });
+	}
+	template <typename F>
+	void build(int m, F init) {
+		N = m, LOG = 1;
+		while ((1 << LOG) < N) ++LOG;
+		size = 1 << LOG;
+		dat.assign(size << 1, Monoid::I());
+		for (int i = 0; i < N; i++) dat[size + i] = init(i);
+		for (int i = size - 1; i >= 1; i--) update(i);
+	}
+
+	X get(int i) const { return dat[size + i]; }
+	std::vector<X> get() const { return {dat.begin() + size, dat.begin() + size + N}; }
+
+	void update(int i) { dat[i] = Monoid::O(dat[2 * i], dat[2 * i + 1]); }
+	void set(int i, const X x) {
+		assert(i < N);
+		dat[i += size] = x;
+		while (i >>= 1) update(i);
+	}
+
+	void multiply(int i, const X x) {
+		assert(i < N);
+		i += size;
+		dat[i] = Monoid::O(dat[i], x);
+		while (i >>= 1) update(i);
+	}
+
+	X prod(int L, int R) const {
+		assert(0 <= L && L <= R && R <= N);
+		X vl = Monoid::I(), vr = Monoid::I();
+		L += size, R += size;
+		while (L < R) {
+			if (L & 1) vl = Monoid::O(vl, dat[L++]);
+			if (R & 1) vr = Monoid::O(dat[--R], vr);
+			L >>= 1, R >>= 1;
+		}
+		return Monoid::O(vl, vr);
+	}
+
+	std::vector<int> prod_ids(int L, int R) const {
+		assert(0 <= L && L <= R && R <= N);
+		std::vector<int> I, J;
+		L += size, R += size;
+		while (L < R) {
+			if (L & 1) I.emplace_back(L++);
+			if (R & 1) J.emplace_back(--R);
+			L >>= 1, R >>= 1;
+		}
+		std::ranges::reverse(J);
+		I.resize(I.size() + J.size());
+		for (int j = 0; j < (int)J.size(); j++) I[(int)I.size() - (int)J.size() + j] = J[j];
+		return I;
+	}
+
+	X prod() const { return dat[1]; }
+	template <typename... Args>
+	X operator()(Args... args) { return prod(args...); }
+	template <typename... Args>
+	X operator[](Args... args) { return get(args...); }
+
+	template <typename F>
+	int max_right(int L, F check) const {
+		assert(0 <= L && L <= N && check(Monoid::I()));
+		if (L == N) return N;
+		L += size;
+		X sm = Monoid::I();
+		do {
+			while (L % 2 == 0) L >>= 1;
+			if (!check(Monoid::O(sm, dat[L]))) {
+				while (L < size) {
+					L = 2 * L;
+					if (check(Monoid::O(sm, dat[L]))) {
+						sm = Monoid::O(sm, dat[L++]);
+					}
+				}
+				return L - size;
+			}
+			sm = Monoid::O(sm, dat[L++]);
+		} while ((L & -L) != L);
+		return N;
+	}
+
+	template <typename F>
+	int min_left(int R, F check) const {
+		assert(0 <= R && R <= N && check(Monoid::I()));
+		if (R == 0) return 0;
+		R += size;
+		X sm = Monoid::I();
+		do {
+			--R;
+			while (R > 1 && (R % 2)) R >>= 1;
+			if (!check(Monoid::O(dat[R], sm))) {
+				while (R < size) {
+					R = 2 * R + 1;
+					if (check(Monoid::O(dat[R], sm))) {
+						sm = Monoid::O(dat[R--], sm);
+					}
+				}
+				return R + 1 - size;
+			}
+			sm = Monoid::O(dat[R], sm);
+		} while ((R & -R) != R);
+		return 0;
+	}
+
+	// prod_{l<=i<r} A[i xor x]
+	X xor_prod(int l, int r, int xor_val) const {
+		static_assert(Monoid::COMMUTATIVE);
+		X x = Monoid::I();
+		for (int k = 0; k < LOG + 1; ++k) {
+			if (l >= r) break;
+			if (l & 1) {
+				x = Monoid::O(x, dat[(size >> k) + ((l++) ^ xor_val)]);
+			}
+			if (r & 1) {
+				x = Monoid::O(x, dat[(size >> k) + ((--r) ^ xor_val)]);
+			}
+			l /= 2, r /= 2, xor_val /= 2;
+		}
+		return x;
+	}
+};
+// ===== END INCLUDE: segment-tree.hpp =====
+// ===== BEGIN INCLUDE: lazy-segment-tree.hpp =====
+#include <vector>
+#include <cassert>
+
+template <typename ActedMonoid>
+struct LazySegmentTree {
+	using MX = typename ActedMonoid::Monoid_X;
+	using MA = typename ActedMonoid::Monoid_A;
+	using X = typename MX::value_type;
+	using A = typename MA::value_type;
+	int N, LOG, size;
+	std::vector<X> dat;
+	std::vector<A> laz;
+	std::vector<bool> has_laz;
+
+	LazySegmentTree() {}
+	LazySegmentTree(int N) { build(N); }
+	template <typename F>
+	LazySegmentTree(int N, F init) { build(N, init); }
+	template <std::ranges::input_range R>
+	LazySegmentTree(const R& v) { build(v); }
+
+	void build(int m) {
+		build(m, [](int i) -> X { return MX::I(); });
+	}
+	template <std::ranges::input_range R>
+	void build(const R& v) {
+		build(v.size(), [&](int i) -> X { return v[i]; });
+	}
+	template <typename F>
+	void build(int m, F init) {
+		N = m, LOG = 1;
+		while ((1 << LOG) < N) ++LOG;
+		size = 1 << LOG;
+		dat.assign(size << 1, MX::I());
+		laz.assign(size, MA::I());
+		has_laz.assign(size, false);
+		for (int i = 0; i < N; i++) dat[size + i] = init(i);
+		for (int i = size - 1; i >= 1; i--) update(i);
+	}
+
+	void update(int k) { dat[k] = MX::O(dat[2 * k], dat[2 * k + 1]); }
+	void set(int p, X x) {
+		assert(0 <= p && p < N);
+		p += size;
+		for (int i = LOG; i >= 1; i--) push(p >> i);
+		dat[p] = x;
+		for (int i = 1; i <= LOG; i++) update(p >> i);
+	}
+	void multiply(int p, const X& x) {
+		assert(0 <= p && p < N);
+		p += size;
+		for (int i = LOG; i >= 1; i--) push(p >> i);
+		dat[p] = MX::O(dat[p], x);
+		for (int i = 1; i <= LOG; i++) update(p >> i);
+	}
+
+	X get(int p) {
+		assert(0 <= p && p < N);
+		p += size;
+		for (int i = LOG; i >= 1; i--) push(p >> i);
+		return dat[p];
+	}
+
+	std::vector<X> get() {
+		for (int k = 0; k < size; k++) push(k);
+		return {dat.begin() + size, dat.begin() + size + N};
+	}
+
+	X prod(int l, int r) {
+		assert(0 <= l && l <= r && r <= N);
+		if (l == r) return MX::I();
+		l += size, r += size;
+		for (int i = LOG; i >= 1; i--) {
+			if (((l >> i) << i) != l) push(l >> i);
+			if (((r >> i) << i) != r) push((r - 1) >> i);
+		}
+		X xl = MX::I(), xr = MX::I();
+		while (l < r) {
+			if (l & 1) xl = MX::O(xl, dat[l++]);
+			if (r & 1) xr = MX::O(dat[--r], xr);
+			l >>= 1, r >>= 1;
+		}
+		return MX::O(xl, xr);
+	}
+
+	X prod() { return dat[1]; }
+	template <typename... Args>
+	X operator()(Args... args) { return prod(args...); }
+	template <typename... Args>
+	X operator[](Args... args) { return get(args...); }
+
+	void apply(int l, int r, A a) {
+		assert(0 <= l && l <= r && r <= N);
+		if (l == r) return;
+		l += size, r += size;
+		for (int i = LOG; i >= 1; i--) {
+			if (((l >> i) << i) != l) push(l >> i);
+			if (((r >> i) << i) != r) push((r - 1) >> i);
+		}
+		int l2 = l, r2 = r;
+		while (l < r) {
+			if (l & 1) apply_at(l++, a);
+			if (r & 1) apply_at(--r, a);
+			l >>= 1, r >>= 1;
+		}
+		l = l2, r = r2;
+		for (int i = 1; i <= LOG; i++) {
+			if (((l >> i) << i) != l) update(l >> i);
+			if (((r >> i) << i) != r) update((r - 1) >> i);
+		}
+	}
+
+	template <typename F>
+	int max_right(int l, const F check) {
+		assert(0 <= l && l <= N);
+		assert(check(MX::I()));
+		if (l == N) return N;
+		l += size;
+		for (int i = LOG; i >= 1; i--) push(l >> i);
+		X sm = MX::I();
+		do {
+			while (l % 2 == 0) l >>= 1;
+			if (!check(MX::O(sm, dat[l]))) {
+				while (l < size) {
+					push(l);
+					l = (2 * l);
+					if (check(MX::O(sm, dat[l]))) {
+						sm = MX::O(sm, dat[l++]);
+					}
+				}
+				return l - size;
+			}
+			sm = MX::O(sm, dat[l++]);
+		} while ((l & -l) != l);
+		return N;
+	}
+
+	template <typename F>
+	int min_left(int r, const F check) {
+		assert(0 <= r && r <= N);
+		assert(check(MX::I()));
+		if (r == 0) return 0;
+		r += size;
+		for (int i = LOG; i >= 1; i--) push((r - 1) >> i);
+		X sm = MX::I();
+		do {
+			r--;
+			while (r > 1 && (r % 2)) r >>= 1;
+			if (!check(MX::O(dat[r], sm))) {
+				while (r < size) {
+					push(r);
+					r = (2 * r + 1);
+					if (check(MX::O(dat[r], sm))) {
+						sm = MX::O(dat[r--], sm);
+					}
+				}
+				return r + 1 - size;
+			}
+			sm = MX::O(dat[r], sm);
+		} while ((r & -r) != r);
+		return 0;
+	}
+
+	// l <= i xor (xor_val) < r となる i 全体に apply
+	void apply_xor_range(int l, int r, int xor_val, A a) {
+		assert(!(N & (N - 1)));
+		assert(0 <= xor_val && xor_val < N);
+		assert(0 <= l && l <= r && r <= N);
+
+		auto dfs = [&](auto& dfs, int idx, int seg_l, int seg_r) -> void {
+			if (l <= seg_l && seg_r <= r) {
+				return apply_at(idx, a);
+			}
+			if (r <= seg_l || seg_r <= l) return;
+			push(idx);
+			int seg_m = (seg_l + seg_r) / 2;
+			int bit = (seg_r - seg_l) / 2;
+			int left = 2 * idx + 0, right = 2 * idx + 1;
+			if (xor_val & bit) std::swap(left, right);
+			dfs(dfs, left, seg_l, seg_m);
+			dfs(dfs, right, seg_m, seg_r);
+			update(idx);
+		};
+		dfs(dfs, 1, 0, N);
+	}
+
+	private:
+	inline int msb(const int &a) { return a ? 31 - __builtin_clz(a) : -1; }
+	void apply_at(int k, A a) {
+		long long sz = 1 << (LOG - msb(k));
+		dat[k] = ActedMonoid::O(dat[k], a, sz);
+		if (k < size) has_laz[k] = 1, laz[k] = MA::O(laz[k], a);
+	}
+	void push(int k) {
+		if (!has_laz[k]) return;
+		has_laz[k] = 0;
+		apply_at(2 * k, laz[k]), apply_at(2 * k + 1, laz[k]);
+		laz[k] = MA::I();
+	}
+};
+// ===== END INCLUDE: lazy-segment-tree.hpp =====
+
+template <typename T>
+using sum_segtree = SegmentTree<MONOID::Add<T>>;
+template <typename T>
+using min_segtree = SegmentTree<MONOID::Min<T>>;
+template <typename T>
+using max_segtree = SegmentTree<MONOID::Max<T>>;
+
+template <typename T, T MNF = std::numeric_limits<T>::min()>
+using addmax_lazyseg = LazySegmentTree<ACTED_MONOID::Add_Max<T, MNF>>;
+template <typename T, T INF = std::numeric_limits<T>::max()>
+using addmin_lazyseg = LazySegmentTree<ACTED_MONOID::Add_Min<T, INF>>;
+template <typename T>
+using addsum_lazyseg = LazySegmentTree<ACTED_MONOID::Add_Sum<T>>;
+template <typename T, T MNF = std::numeric_limits<T>::min()>
+using updatemax_lazyseg = LazySegmentTree<ACTED_MONOID::Update_Max<T, MNF>>;
+template <typename T, T INF = std::numeric_limits<T>::max()>
+using updatemin_lazyseg = LazySegmentTree<ACTED_MONOID::Update_Min<T, INF>>;
+template <typename T>
+using updatesum_lazyseg = LazySegmentTree<ACTED_MONOID::Update_Sum<T>>;
+// ===== END INCLUDE: ../../segment-tree/lazy-segment-tree-utility.hpp =====
+// ===== BEGIN INCLUDE: ../../data-structure/union-find.hpp =====
+
+#include <vector>
+#include <ranges>
+
+struct UnionFind {
+	std::vector<int> data, nxt;
+	UnionFind(int N) : data(N, -1), nxt(std::views::iota(0, N) | std::ranges::to<std::vector>()) {}
+
+	int find(int k) { return data[k] < 0 ? k : data[k] = find(data[k]); }
+
+	int unite(int x, int y) {
+		if ((x = find(x)) == (y = find(y))) return false;
+		if (data[x] > data[y]) std::swap(x, y);
+		data[x] += data[y];
+		data[y] = x;
+		std::swap(nxt[x], nxt[y]);
+		return true;
+	}
+
+	// f(x, y) : x に y をマージ
+	template <typename F>
+	int unite(int x, int y, const F &f) {
+		if ((x = find(x)) == (y = find(y))) return false;
+		if (data[x] > data[y]) std::swap(x, y);
+		data[x] += data[y];
+		data[y] = x;
+		f(x, y);
+		std::swap(nxt[x], nxt[y]);
+		return true;
+	}
+
+	// g(x, y) : y に x をマージ
+	template <typename F, typename G>
+	int unite(int x, int y, const F &f, const G &g) {
+		if ((x = find(x)) == (y = find(y))) return false;
+		if (data[x] > data[y]) {
+			g(x, y);
+			std::swap(x, y);
+		}
+		else f(x, y);
+		data[x] += data[y];
+		data[y] = x;
+		return true;
+	}
+
+	int size(int k) { return -data[find(k)]; }
+
+	int same(int x, int y) { return find(x) == find(y); }
+
+	std::vector<int> enumerate(int i) {
+		std::vector<int> res{i};
+		for (int j = nxt[i]; j != i; j = nxt[j]) res.push_back(j);
+		return res;
+	}
+
+	std::vector<std::vector<int>> groups() {
+		std::vector<std::vector<int>> ret;
+		std::vector<bool> vis(data.size());
+		for (int u = 0; u < (int)data.size(); ++u) if (!vis[u]) {
+			ret.emplace_back(enumerate(u));
+			for (auto& v : ret.back()) vis[v] = 1;
+		}
+		return ret;
+	}
+};
+// ===== END INCLUDE: ../../data-structure/union-find.hpp =====
 
 void yamada::solve()
 {
-	vl A{3,1,4,1,5};
-	A|Enumerate|Each<<[&](auto&& i,auto&& a){a+=i;};
-	err(A);
+	IN(N,M,P,Q,D);
+	UnionFind uf(N),UF(N);
+	rep(M){
+		IN(u,v,w); --u; --v;
+		if(w>=P){
+			UF.unite(u,v);
+		}
+		if(w>=P+Q){
+			uf.unite(u,v);
+		}
+	}
+	sum_segtree<ll> seg(vl(N,0));
+	vc<bool> vs(N);
+	out=UF.groups()|SUM(GR)->ll{
+		each(U,GR)seg.set(U,1);
+		auto ans=GR|SUM(u0)->ll{
+			if(vs[u0])return 0;
+			auto gr=uf.enumerate(u0);
+			each(u,gr)vs[u]=1;
+			each(u,gr)seg.set(u,0);
+			auto ans=gr|SUM(u){
+				ll ans=len(gr)-1;
+				ans+=seg(0,u);
+				if(u+D+1<N)ans+=seg(u+D+1,N);
+				return ans;
+			};
+			each(u,gr)seg.set(u,1);
+			return ans;
+		};
+		each(U,GR)seg.set(U,0);
+		return ans;
+	};
 }

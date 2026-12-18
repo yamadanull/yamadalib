@@ -147,14 +147,14 @@ int Contains(const Points& P, Point p) {
 }
 
 // 単純格子多角形 P の {内部格子点数, 境界格子点数} を Pick の定理で返す。
-std::pair<Point::T, Point::T> LatticePoints(const Points& P) {
-	Point::T area2 = abs(SignedArea2(P)), boundary = 0;
-	for (int i = 0; i < (int)P.size(); i++) {
-		Point d = P[i] - P[(i + 1) % P.size()];
-		boundary += std::gcd(abs(d.x), abs(d.y));
-	}
-	return {(area2 - boundary + 2) / 2, boundary};
-}
+/* std::pair<Point::T, Point::T> LatticePoints(const Points& P) { */
+/* 	Point::T area2 = std::abs(SignedArea2(P)), boundary = 0; */
+/* 	for (int i = 0; i < (int)P.size(); i++) { */
+/* 		Point d = P[i] - P[(i + 1) % P.size()]; */
+/* 		boundary += std::gcd(std::abs(d.x), std::abs(d.y)); */
+/* 	} */
+/* 	return {(area2 - boundary + 2) / 2, boundary}; */
+/* } */
 
 // 依存: geometry/Geometry2D_integer.cpp
 // 反時計回り凸多角形の Minkowski sum。各入力に重複終点がないこと。O(N + M)

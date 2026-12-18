@@ -2,6 +2,6 @@
 
 void yamada::solve()
 {
-	vl A{1,1,4,5,1,4};
-	YesNo=A|Enumerate|ANY(i,a){return a+i==1;};
+	/* ll N=4; */
+	range(2,10,-3)|Permutation|EACH(rg){out=rg;};
 }
