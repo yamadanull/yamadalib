@@ -25,7 +25,7 @@ using str = string;
 template <typename T>
 int len(const T &t) { return t.size(); }
 
-vector<int> range(int L, int R, int D = 1) {
+vector<int> range(int L, int R, int D = 1) { // 32bit!!!
 	assert(D);
 	vector<int> ans(max(0, R - L + abs(D) - 1) / abs(D));
 	if (D < 0) swap(L, R);
