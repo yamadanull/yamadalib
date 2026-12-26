@@ -1,20 +1,21 @@
-#include "../../template/multitest-template.hpp"
+#include "../../template/template.hpp"
 
 void yamada::solve()
 {
-	IN(N,K,A=LL*N);
-	ll ans=1;
-	rep(l,N)rep(r,l+1,N){
-		ll d=(A[r]-A[l])/(r-l);
-		auto check=[&](ll i)->bool{ return(i-l)*d+A[l]==A[i]; };
-		if(!check(r))continue;
-		ll k=K;
-		rep(i,l,r)if(!check(i))--k;
-		if(k<0)continue;
-		ll bns=r-l+1;
-		bns+=k;
-		amin(bns,N);
-		amax(ans,bns);
-	}
-	out(ans);
+	IN(N,K,BIND(A,B,C)=~TP(LL,LL,LL)[N]);
+	auto cost=[&](vl D)->ll{
+		ll ans=0;
+		ans+=Sum(D)*Sum(D);
+		ans+=range(N)|SUM(i){
+			return (A[i]+A[i]+C[i]*(D[i]-1))*D[i]/2;
+		};
+		return ans;
+	};
+	ll ans=0;
+	auto F=[&](vl D){
+		if(cost(D)<=K)amax(ans,Sum(D));
+	};
+	auto B2=B|MAP(b){return b+1;}|rtov;
+	RangeProduct(B2,F);
+	out=ans;
 }

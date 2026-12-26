@@ -1,5 +1,5 @@
 /**
- * date    : 2026-12-19 05:15:55
+ * date    : 2026-12-25 23:20:18
  * author  : yamadanull
  * library : https://github.com/yamadanull/yamadalib/
  */
@@ -38,14 +38,14 @@ using str = string;
 template <typename T>
 int len(const T &t) { return t.size(); }
 
-vector<long long> range(long long L, long long R, long long D = 1) {
+vector<int> range(int L, int R, int D = 1) { // 32bit!!!
 	assert(D);
-	vector<long long> ans(max(0LL, R - L + abs(D) - 1) / abs(D));
+	vector<int> ans(max(0, R - L + abs(D) - 1) / abs(D));
 	if (D < 0) swap(L, R);
 	for (auto& a : ans) a = L, L += D;
 	return ans;
 }
-vector<long long> range(long long R) { return range(0, R); }
+vector<int> range(int R) { return range(0, R); }
 
 constexpr int inf = 1001001001;
 constexpr long long infLL = 4004004004004004004LL;
@@ -1165,677 +1165,441 @@ constexpr auto Zip = views::zip;
 namespace yamada { void solve(); }
 int main() { yamada::solve(); }
 // ===== END INCLUDE: ../../template/template.hpp =====
-// ===== BEGIN INCLUDE: ../../segment-tree/lazy-segment-tree-utility.hpp =====
+// ===== BEGIN INCLUDE: ../../flow/project-selection-problem.hpp =====
 
-// ===== BEGIN INCLUDE: ../monoid/add-max.hpp =====
+// 1, 2, 3-variable submodular optimization 
+template<class COST>
+struct ProjectSelection {
+	// constructors
+	ProjectSelection() : N(2), S(0), T(0), OFFSET(0) {}
+	ProjectSelection(int n, COST inf = numeric_limits<COST>::max() / 2)
+		: N(n), S(n), T(n + 1), OFFSET(0), INF(inf), list(n + 2) {}
 
-// ===== BEGIN INCLUDE: add.hpp =====
-
-namespace MONOID {
-
-template <typename E>
-struct Add {
-	using value_type = E;
-	static constexpr value_type O(const value_type& x, const value_type& y) noexcept { return x + y; }
-	static constexpr value_type inverse(const value_type &x) noexcept { return -x; }
-	static constexpr value_type power(const value_type& x, long long n) noexcept { return value_type(n) * x; }
-	static constexpr value_type I() { return value_type(0); }
-	static constexpr bool COMMUTATIVE = true;
-};
-
-} // namespace monoid
-// ===== END INCLUDE: add.hpp =====
-// ===== BEGIN INCLUDE: max.hpp =====
-
-#include <algorithm>
-#include <limits>
-
-namespace MONOID {
-
-template <typename E, E MNF = std::numeric_limits<E>::min()>
-struct Max {
-	using value_type = E;
-	static constexpr value_type O(const value_type& x, const value_type& y) { return std::max(x, y); }
-	static constexpr value_type I() { return MNF; }
-	static constexpr bool COMMUTATIVE = true;
-};
-
-} // namespace monoid
-// ===== END INCLUDE: max.hpp =====
-
-namespace ACTED_MONOID {
-
-template <typename E, E MNF = std::numeric_limits<E>::min()>
-struct Add_Max {
-	using Monoid_X = MONOID::Max<E, MNF>;
-	using Monoid_A = MONOID::Add<E>;
-	using X = typename Monoid_X::value_type; // E
-	using A = typename Monoid_A::value_type; // E
-	static constexpr X O(const X& x, const A& a, const long long) {
-		return x == MNF ? x : x + a;
-	}
-};
-
-} // namespace ACTED_MONOID
-
-// ===== END INCLUDE: ../monoid/add-max.hpp =====
-// ===== BEGIN INCLUDE: ../monoid/add-min.hpp =====
-
-// ===== BEGIN INCLUDE: min.hpp =====
-
-#include <algorithm>
-#include <limits>
-
-namespace MONOID {
-
-template <typename E, E INF = std::numeric_limits<E>::max()>
-struct Min {
-	using value_type = E;
-	static constexpr value_type O(const value_type& x, const value_type& y) { return std::min(x, y); }
-	static constexpr value_type I() { return INF; }
-	static constexpr bool COMMUTATIVE = true;
-};
-
-} // namespace monoid
-// ===== END INCLUDE: min.hpp =====
-
-namespace ACTED_MONOID {
-
-template <typename E, E INF = std::numeric_limits<E>::max()>
-struct Add_Min {
-	using Monoid_X = MONOID::Min<E, INF>;
-	using Monoid_A = MONOID::Add<E>;
-	using X = typename Monoid_X::value_type; // E
-	using A = typename Monoid_A::value_type; // E
-	static constexpr X O(const X& x, const A& a, const long long) { return x + a; }
-};
-
-} // namespace ACTED_MONOID
-
-// ===== END INCLUDE: ../monoid/add-min.hpp =====
-// ===== BEGIN INCLUDE: ../monoid/add-sum.hpp =====
-
-
-namespace ACTED_MONOID {
-
-template <typename E>
-struct Add_Sum {
-	using Monoid_X = MONOID::Add<E>;
-	using Monoid_A = MONOID::Add<E>;
-	using X = typename Monoid_X::value_type; // E
-	using A = typename Monoid_A::value_type; // E
-	static constexpr X O(const X& x, const A& a, const long long &size) {
-		return x + a * E(size);
-	}
-};
-
-} // namespace ACTED_MONOID
-
-// ===== END INCLUDE: ../monoid/add-sum.hpp =====
-// ===== BEGIN INCLUDE: ../monoid/update-max.hpp =====
-
-// ===== BEGIN INCLUDE: update.hpp =====
-
-#include <optional>
-
-namespace MONOID {
-
-template <typename T>
-struct Update {
-	using value_type = std::optional<T>;
-	static constexpr value_type O(const value_type& x, const value_type& y) { return y.has_value() ? y : x; }
-	static constexpr value_type I() { return std::nullopt; }
-	static constexpr bool COMMUTATIVE = false;
-};
-
-} // namespace monoid
-// ===== END INCLUDE: update.hpp =====
-
-namespace ACTED_MONOID {
-
-template <typename E, E MNF = std::numeric_limits<E>::min()>
-struct Update_Max {
-	using Monoid_X = MONOID::Max<E, MNF>;
-	using Monoid_A = MONOID::Update<E>;
-	using X = typename Monoid_X::value_type; // E
-	using A = typename Monoid_A::value_type; // optional<E>
-	static constexpr X O(const X& x, A& a, const long long) {
-		return a.has_value() ? a.value() : x;
-	}
-};
-
-} // namespace ACTED_MONOID
-
-// ===== END INCLUDE: ../monoid/update-max.hpp =====
-// ===== BEGIN INCLUDE: ../monoid/update-min.hpp =====
-
-
-namespace ACTED_MONOID {
-
-template <typename E, E INF = std::numeric_limits<E>::max()>
-struct Update_Min {
-	using Monoid_X = MONOID::Min<E, INF>;
-	using Monoid_A = MONOID::Update<E>;
-	using X = typename Monoid_X::value_type; // E
-	using A = typename Monoid_A::value_type; // optional<E>
-	static constexpr X O(const X& x, const A& a, const long long) {
-		return a.has_value() ? a.value() : x;
-	}
-};
-
-} // namespace ACTED_MONOID
-
-// ===== END INCLUDE: ../monoid/update-min.hpp =====
-// ===== BEGIN INCLUDE: ../monoid/update-sum.hpp =====
-
-
-namespace ACTED_MONOID {
-
-template <typename E>
-struct Update_Sum {
-	using Monoid_X = MONOID::Add<E>;
-	using Monoid_A = MONOID::Update<E>;
-	using X = typename Monoid_X::value_type; // E
-	using A = typename Monoid_A::value_type; // optional<E>
-	static constexpr X O(const X& x, const A& a, const long long &size) {
-		return a.has_value() ? a.value() * E(size) : x;
-	}
-};
-
-} // namespace ACTED_MONOID
-
-// ===== END INCLUDE: ../monoid/update-sum.hpp =====
-// ===== BEGIN INCLUDE: ../monoid/generate-monoid.hpp =====
-
-template <typename T, T (*op)(T, T), T (*ti)(), bool COMMUTATIVE = 0>
-struct MyMonoid {
-	using value_type = T;
-	static constexpr value_type O(const value_type& x, const value_type& y) { return op(x, y); }
-	static constexpr value_type I() { return ti(); }
-};
-
-// h(f, g)(x) : g(f(x))
-template <typename T, typename E, T (*f)(T, T), T (*g)(T, E, long long), E (*h)(E, E), T (*ti)(), E (*ei)(), bool X_COM = 0, bool A_COM = 0>
-struct MyActedMonoid {
-	using Monoid_X = MyMonoid<T, f, ti, X_COM>;
-	using Monoid_A = MyMonoid<E, h, ei, A_COM>;
-	using X = typename Monoid_X::value_type; // T
-	using A = typename Monoid_A::value_type; // E
-	static constexpr X O(const X& x, const A& a, const long long &size) { return g(x, a, size); }
-};
-
-// ===== END INCLUDE: ../monoid/generate-monoid.hpp =====
-// ===== BEGIN INCLUDE: segment-tree.hpp =====
-#include <algorithm>
-#include <cassert>
-#include <vector>
-
-template <typename Monoid>
-struct SegmentTree {
-	using X = typename Monoid::value_type;
-	std::vector<X> dat;
-	int N, LOG, size;
-
-	SegmentTree() {}
-	SegmentTree(int N) { build(N); }
-	template <typename F>
-	SegmentTree(int N, F init) { build(N, init); }
-	template <std::ranges::input_range R>
-	SegmentTree(const R& v) { build(v); }
-
-	void build(int m) {
-		build(m, [](int i) -> X { return Monoid::I(); });
-	}
-	template <std::ranges::input_range R>
-	void build(const R& v) {
-		build(v.size(), [&](int i) -> X { return v[i]; });
-	}
-	template <typename F>
-	void build(int m, F init) {
-		N = m, LOG = 1;
-		while ((1 << LOG) < N) ++LOG;
-		size = 1 << LOG;
-		dat.assign(size << 1, Monoid::I());
-		for (int i = 0; i < N; i++) dat[size + i] = init(i);
-		for (int i = size - 1; i >= 1; i--) update(i);
+	// initializer
+	void init(int n, COST inf = numeric_limits<COST>::max() / 2) {
+		N = n, S = n, T = n + 1;
+		OFFSET = 0, INF = inf;
+		list.clear();
+		list.resize(N + 2);
+		pos.clear();
 	}
 
-	X get(int i) const { return dat[size + i]; }
-	std::vector<X> get() const { return {dat.begin() + size, dat.begin() + size + N}; }
+	// add constant cost
+	void add_cost(COST cost) { OFFSET += cost; }
 
-	void update(int i) { dat[i] = Monoid::O(dat[2 * i], dat[2 * i + 1]); }
-	void set(int i, const X x) {
-		assert(i < N);
-		dat[i += size] = x;
-		while (i >>= 1) update(i);
-	}
-
-	void multiply(int i, const X x) {
-		assert(i < N);
-		i += size;
-		dat[i] = Monoid::O(dat[i], x);
-		while (i >>= 1) update(i);
-	}
-
-	X prod(int L, int R) const {
-		assert(0 <= L && L <= R && R <= N);
-		X vl = Monoid::I(), vr = Monoid::I();
-		L += size, R += size;
-		while (L < R) {
-			if (L & 1) vl = Monoid::O(vl, dat[L++]);
-			if (R & 1) vr = Monoid::O(dat[--R], vr);
-			L >>= 1, R >>= 1;
+	// add 1-variable submodular function
+	void add_single_cost(int xi, COST false_cost, COST true_cost) {
+		assert(0 <= xi && xi < N);
+		if (false_cost >= true_cost) {
+			OFFSET += true_cost;
+			add_edge(S, xi, false_cost - true_cost);
+		} else {
+			OFFSET += false_cost;
+			add_edge(xi, T, true_cost - false_cost);
 		}
-		return Monoid::O(vl, vr);
 	}
 
-	std::vector<int> prod_ids(int L, int R) const {
-		assert(0 <= L && L <= R && R <= N);
-		std::vector<int> I, J;
-		L += size, R += size;
-		while (L < R) {
-			if (L & 1) I.emplace_back(L++);
-			if (R & 1) J.emplace_back(--R);
-			L >>= 1, R >>= 1;
+	// add "project selection" constraint
+	// v0 = F, v1 = T: strictly prohibited
+	void add_constraint01(int v0, int v1) {
+		assert(0 <= v0 && v0 < N);
+		assert(0 <= v1 && v1 < N);
+		add_edge(v1, v0, INF);
+	}
+
+	// add "project selection" penalty
+	// v0 = F, v1 = T: cost C
+	void add_penalty01(int v0, int v1, COST C) {
+		assert(0 <= v0 && v0 < N);
+		assert(0 <= v1 && v1 < N);
+		assert(C >= 0);
+		add_edge(v1, v0, C);
+	}
+
+	// add both True profit
+	// xi = T, xj = T: profit P (cost -P)
+	void add_profit11(int xi, int xj, COST P) {
+		assert(0 <= xi && xi < N);
+		assert(0 <= xj && xj < N);
+		assert(P >= 0);
+		OFFSET -= P;
+		add_edge(S, xi, P);
+		add_edge(xi, xj, P);
+	}
+
+	// add both False profit
+	// xi = F, xj = F: profit P (cost -P)
+	void add_profit00(int xi, int xj, COST P) {
+		assert(0 <= xi && xi < N);
+		assert(0 <= xj && xj < N);
+		assert(P >= 0);
+		OFFSET -= P;
+		add_edge(xj, T, P);
+		add_edge(xi, xj, P);
+	}
+
+	// add general 2-variable submodular function
+	// (xi, xj) = (F, F): A, (F, T): B
+	// (xi, xj) = (T, F): C, (T, T): D
+	void add_submodular_function(int xi, int xj, COST A, COST B, COST C, COST D) {
+		assert(0 <= xi && xi < N);
+		assert(0 <= xj && xj < N);
+		assert(B + C >= A + D);  // assure submodular function
+		OFFSET += A;
+		add_single_cost(xi, 0, D - B);
+		add_single_cost(xj, 0, B - A);
+		add_penalty01(xj, xi, B + C - A - D);
+	}
+
+	// add all True profit
+	// y = F: not gain profit (= cost is P), T: gain profit (= cost is 0)
+	// y: T, xi: F is prohibited
+	void add_profit_all1(const vector<int> &xs, COST P) {
+		assert(P >= 0);
+		int y = (int)list.size();
+		list.resize(y + 1);
+		OFFSET -= P;
+		add_edge(S, y, P);
+		for (auto xi : xs) {
+			assert(xi >= 0 && xi < N);
+			add_edge(y, xi, INF);
 		}
-		std::ranges::reverse(J);
-		I.resize(I.size() + J.size());
-		for (int j = 0; j < (int)J.size(); j++) I[(int)I.size() - (int)J.size() + j] = J[j];
-		return I;
 	}
 
-	X prod() const { return dat[1]; }
-	template <typename... Args>
-	X operator()(Args... args) { return prod(args...); }
-	template <typename... Args>
-	X operator[](Args... args) { return get(args...); }
+	// add all False profit
+	// y = F: gain profit (= cost is 0), T: not gain profit (= cost is P)
+	// xi = T, y = F is prohibited
+	void add_profit_all0(const vector<int> &xs, COST P) {
+		assert(P >= 0);
+		int y = (int)list.size();
+		list.resize(y + 1);
+		OFFSET -= P;
+		add_edge(y, T, P);
+		for (auto xi : xs) {
+			assert(xi >= 0 && xi < N);
+			add_edge(xi, y, INF);
+		}
+	}
 
-	template <typename F>
-	int max_right(int L, F check) const {
-		assert(0 <= L && L <= N && check(Monoid::I()));
-		if (L == N) return N;
-		L += size;
-		X sm = Monoid::I();
-		do {
-			while (L % 2 == 0) L >>= 1;
-			if (!check(Monoid::O(sm, dat[L]))) {
-				while (L < size) {
-					L = 2 * L;
-					if (check(Monoid::O(sm, dat[L]))) {
-						sm = Monoid::O(sm, dat[L++]);
-					}
+	// add general 3-variable submodular function
+	// (xi, xj, xk) = (F, F, F): cost A
+	// (xi, xj, xk) = (F, F, T): cost B
+	// (xi, xj, xk) = (F, T, F): cost C
+	// (xi, xj, xk) = (F, T, T): cost D
+	// (xi, xj, xk) = (T, F, F): cost E
+	// (xi, xj, xk) = (T, F, T): cost F
+	// (xi, xj, xk) = (T, T, F): cost G
+	// (xi, xj, xk) = (T, T, T): cost H
+	void add_submodular_function(int xi, int xj, int xk,
+			COST A, COST B, COST C, COST D,
+			COST E, COST F, COST G, COST H) {
+		assert(0 <= xi && xi < N);
+		assert(0 <= xj && xj < N);
+		assert(0 <= xk && xk < N);
+		COST P = (A + D + F + G) - (B + C + E + H);
+		COST P12 = (C + E) - (A + G), P13 = (D + G) - (C + H);
+		COST P21 = (D + F) - (B + H), P23 = (B + C) - (A + D);
+		COST P31 = (B + E) - (A + F), P32 = (F + G) - (E + H);
+		assert(P12 >= 0 && P21 >= 0);
+		assert(P23 >= 0 && P32 >= 0);
+		assert(P31 >= 0 && P13 >= 0);
+		if (P >= 0) {
+			OFFSET += A;
+			add_single_cost(xi, 0, F - B);
+			add_single_cost(xj, 0, G - E);
+			add_single_cost(xk, 0, D - C);
+			add_penalty01(xi, xj, P12);
+			add_penalty01(xj, xk, P23);
+			add_penalty01(xk, xi, P31);
+			add_profit_all1({xi, xj, xk}, P);
+		} else {
+			OFFSET += H;
+			add_single_cost(xi, C - G, 0);
+			add_single_cost(xj, B - D, 0);
+			add_single_cost(xk, E - F, 0);
+			add_penalty01(xj, xi, P21);
+			add_penalty01(xk, xj, P32);
+			add_penalty01(xi, xk, P13);
+			add_profit_all0({xi, xj, xk}, -P);
+		}
+	}
+
+	// solve
+	COST solve() { return dinic() + OFFSET; }
+
+	// reconstruct the optimal assignment
+	// call after calclating flow !
+	vector<bool> reconstruct() {
+		vector<bool> res(N, false), seen(list.size(), false);
+		queue<int> que;
+		seen[S] = true;
+		que.push(S);
+		while (!que.empty()) {
+			int v = que.front();
+			que.pop();
+			for (const auto &e : list[v]) {
+				if (e.cap && !seen[e.to]) {
+					if (e.to < N) res[e.to] = true;
+					seen[e.to] = true;
+					que.push(e.to);
 				}
-				return L - size;
 			}
-			sm = Monoid::O(sm, dat[L++]);
-		} while ((L & -L) != L);
-		return N;
-	}
-
-	template <typename F>
-	int min_left(int R, F check) const {
-		assert(0 <= R && R <= N && check(Monoid::I()));
-		if (R == 0) return 0;
-		R += size;
-		X sm = Monoid::I();
-		do {
-			--R;
-			while (R > 1 && (R % 2)) R >>= 1;
-			if (!check(Monoid::O(dat[R], sm))) {
-				while (R < size) {
-					R = 2 * R + 1;
-					if (check(Monoid::O(dat[R], sm))) {
-						sm = Monoid::O(dat[R--], sm);
-					}
-				}
-				return R + 1 - size;
-			}
-			sm = Monoid::O(dat[R], sm);
-		} while ((R & -R) != R);
-		return 0;
-	}
-
-	// prod_{l<=i<r} A[i xor x]
-	X xor_prod(int l, int r, int xor_val) const {
-		static_assert(Monoid::COMMUTATIVE);
-		X x = Monoid::I();
-		for (int k = 0; k < LOG + 1; ++k) {
-			if (l >= r) break;
-			if (l & 1) {
-				x = Monoid::O(x, dat[(size >> k) + ((l++) ^ xor_val)]);
-			}
-			if (r & 1) {
-				x = Monoid::O(x, dat[(size >> k) + ((--r) ^ xor_val)]);
-			}
-			l /= 2, r /= 2, xor_val /= 2;
 		}
-		return x;
-	}
-};
-// ===== END INCLUDE: segment-tree.hpp =====
-// ===== BEGIN INCLUDE: lazy-segment-tree.hpp =====
-#include <vector>
-#include <cassert>
-
-template <typename ActedMonoid>
-struct LazySegmentTree {
-	using MX = typename ActedMonoid::Monoid_X;
-	using MA = typename ActedMonoid::Monoid_A;
-	using X = typename MX::value_type;
-	using A = typename MA::value_type;
-	int N, LOG, size;
-	std::vector<X> dat;
-	std::vector<A> laz;
-	std::vector<bool> has_laz;
-
-	LazySegmentTree() {}
-	LazySegmentTree(int N) { build(N); }
-	template <typename F>
-	LazySegmentTree(int N, F init) { build(N, init); }
-	template <std::ranges::input_range R>
-	LazySegmentTree(const R& v) { build(v); }
-
-	void build(int m) {
-		build(m, [](int i) -> X { return MX::I(); });
-	}
-	template <std::ranges::input_range R>
-	void build(const R& v) {
-		build(v.size(), [&](int i) -> X { return v[i]; });
-	}
-	template <typename F>
-	void build(int m, F init) {
-		N = m, LOG = 1;
-		while ((1 << LOG) < N) ++LOG;
-		size = 1 << LOG;
-		dat.assign(size << 1, MX::I());
-		laz.assign(size, MA::I());
-		has_laz.assign(size, false);
-		for (int i = 0; i < N; i++) dat[size + i] = init(i);
-		for (int i = size - 1; i >= 1; i--) update(i);
-	}
-
-	void update(int k) { dat[k] = MX::O(dat[2 * k], dat[2 * k + 1]); }
-	void set(int p, X x) {
-		assert(0 <= p && p < N);
-		p += size;
-		for (int i = LOG; i >= 1; i--) push(p >> i);
-		dat[p] = x;
-		for (int i = 1; i <= LOG; i++) update(p >> i);
-	}
-	void multiply(int p, const X& x) {
-		assert(0 <= p && p < N);
-		p += size;
-		for (int i = LOG; i >= 1; i--) push(p >> i);
-		dat[p] = MX::O(dat[p], x);
-		for (int i = 1; i <= LOG; i++) update(p >> i);
-	}
-
-	X get(int p) {
-		assert(0 <= p && p < N);
-		p += size;
-		for (int i = LOG; i >= 1; i--) push(p >> i);
-		return dat[p];
-	}
-
-	std::vector<X> get() {
-		for (int k = 0; k < size; k++) push(k);
-		return {dat.begin() + size, dat.begin() + size + N};
-	}
-
-	X prod(int l, int r) {
-		assert(0 <= l && l <= r && r <= N);
-		if (l == r) return MX::I();
-		l += size, r += size;
-		for (int i = LOG; i >= 1; i--) {
-			if (((l >> i) << i) != l) push(l >> i);
-			if (((r >> i) << i) != r) push((r - 1) >> i);
-		}
-		X xl = MX::I(), xr = MX::I();
-		while (l < r) {
-			if (l & 1) xl = MX::O(xl, dat[l++]);
-			if (r & 1) xr = MX::O(dat[--r], xr);
-			l >>= 1, r >>= 1;
-		}
-		return MX::O(xl, xr);
-	}
-
-	X prod() { return dat[1]; }
-	template <typename... Args>
-	X operator()(Args... args) { return prod(args...); }
-	template <typename... Args>
-	X operator[](Args... args) { return get(args...); }
-
-	void apply(int l, int r, A a) {
-		assert(0 <= l && l <= r && r <= N);
-		if (l == r) return;
-		l += size, r += size;
-		for (int i = LOG; i >= 1; i--) {
-			if (((l >> i) << i) != l) push(l >> i);
-			if (((r >> i) << i) != r) push((r - 1) >> i);
-		}
-		int l2 = l, r2 = r;
-		while (l < r) {
-			if (l & 1) apply_at(l++, a);
-			if (r & 1) apply_at(--r, a);
-			l >>= 1, r >>= 1;
-		}
-		l = l2, r = r2;
-		for (int i = 1; i <= LOG; i++) {
-			if (((l >> i) << i) != l) update(l >> i);
-			if (((r >> i) << i) != r) update((r - 1) >> i);
-		}
-	}
-
-	template <typename F>
-	int max_right(int l, const F check) {
-		assert(0 <= l && l <= N);
-		assert(check(MX::I()));
-		if (l == N) return N;
-		l += size;
-		for (int i = LOG; i >= 1; i--) push(l >> i);
-		X sm = MX::I();
-		do {
-			while (l % 2 == 0) l >>= 1;
-			if (!check(MX::O(sm, dat[l]))) {
-				while (l < size) {
-					push(l);
-					l = (2 * l);
-					if (check(MX::O(sm, dat[l]))) {
-						sm = MX::O(sm, dat[l++]);
-					}
-				}
-				return l - size;
-			}
-			sm = MX::O(sm, dat[l++]);
-		} while ((l & -l) != l);
-		return N;
-	}
-
-	template <typename F>
-	int min_left(int r, const F check) {
-		assert(0 <= r && r <= N);
-		assert(check(MX::I()));
-		if (r == 0) return 0;
-		r += size;
-		for (int i = LOG; i >= 1; i--) push((r - 1) >> i);
-		X sm = MX::I();
-		do {
-			r--;
-			while (r > 1 && (r % 2)) r >>= 1;
-			if (!check(MX::O(dat[r], sm))) {
-				while (r < size) {
-					push(r);
-					r = (2 * r + 1);
-					if (check(MX::O(dat[r], sm))) {
-						sm = MX::O(dat[r--], sm);
-					}
-				}
-				return r + 1 - size;
-			}
-			sm = MX::O(dat[r], sm);
-		} while ((r & -r) != r);
-		return 0;
-	}
-
-	// l <= i xor (xor_val) < r となる i 全体に apply
-	void apply_xor_range(int l, int r, int xor_val, A a) {
-		assert(!(N & (N - 1)));
-		assert(0 <= xor_val && xor_val < N);
-		assert(0 <= l && l <= r && r <= N);
-
-		auto dfs = [&](auto& dfs, int idx, int seg_l, int seg_r) -> void {
-			if (l <= seg_l && seg_r <= r) {
-				return apply_at(idx, a);
-			}
-			if (r <= seg_l || seg_r <= l) return;
-			push(idx);
-			int seg_m = (seg_l + seg_r) / 2;
-			int bit = (seg_r - seg_l) / 2;
-			int left = 2 * idx + 0, right = 2 * idx + 1;
-			if (xor_val & bit) std::swap(left, right);
-			dfs(dfs, left, seg_l, seg_m);
-			dfs(dfs, right, seg_m, seg_r);
-			update(idx);
-		};
-		dfs(dfs, 1, 0, N);
-	}
-
-	private:
-	inline int msb(const int &a) { return a ? 31 - __builtin_clz(a) : -1; }
-	void apply_at(int k, A a) {
-		long long sz = 1 << (LOG - msb(k));
-		dat[k] = ActedMonoid::O(dat[k], a, sz);
-		if (k < size) has_laz[k] = 1, laz[k] = MA::O(laz[k], a);
-	}
-	void push(int k) {
-		if (!has_laz[k]) return;
-		has_laz[k] = 0;
-		apply_at(2 * k, laz[k]), apply_at(2 * k + 1, laz[k]);
-		laz[k] = MA::I();
-	}
-};
-// ===== END INCLUDE: lazy-segment-tree.hpp =====
-
-template <typename T>
-using sum_segtree = SegmentTree<MONOID::Add<T>>;
-template <typename T>
-using min_segtree = SegmentTree<MONOID::Min<T>>;
-template <typename T>
-using max_segtree = SegmentTree<MONOID::Max<T>>;
-
-template <typename T, T MNF = std::numeric_limits<T>::min()>
-using addmax_lazyseg = LazySegmentTree<ACTED_MONOID::Add_Max<T, MNF>>;
-template <typename T, T INF = std::numeric_limits<T>::max()>
-using addmin_lazyseg = LazySegmentTree<ACTED_MONOID::Add_Min<T, INF>>;
-template <typename T>
-using addsum_lazyseg = LazySegmentTree<ACTED_MONOID::Add_Sum<T>>;
-template <typename T, T MNF = std::numeric_limits<T>::min()>
-using updatemax_lazyseg = LazySegmentTree<ACTED_MONOID::Update_Max<T, MNF>>;
-template <typename T, T INF = std::numeric_limits<T>::max()>
-using updatemin_lazyseg = LazySegmentTree<ACTED_MONOID::Update_Min<T, INF>>;
-template <typename T>
-using updatesum_lazyseg = LazySegmentTree<ACTED_MONOID::Update_Sum<T>>;
-// ===== END INCLUDE: ../../segment-tree/lazy-segment-tree-utility.hpp =====
-// ===== BEGIN INCLUDE: ../../data-structure/union-find.hpp =====
-
-#include <vector>
-#include <ranges>
-
-struct UnionFind {
-	std::vector<int> data, nxt;
-	UnionFind(int N) : data(N, -1), nxt(std::views::iota(0, N) | std::ranges::to<std::vector>()) {}
-
-	int find(int k) { return data[k] < 0 ? k : data[k] = find(data[k]); }
-
-	int unite(int x, int y) {
-		if ((x = find(x)) == (y = find(y))) return false;
-		if (data[x] > data[y]) std::swap(x, y);
-		data[x] += data[y];
-		data[y] = x;
-		std::swap(nxt[x], nxt[y]);
-		return true;
-	}
-
-	// f(x, y) : x に y をマージ
-	template <typename F>
-	int unite(int x, int y, const F &f) {
-		if ((x = find(x)) == (y = find(y))) return false;
-		if (data[x] > data[y]) std::swap(x, y);
-		data[x] += data[y];
-		data[y] = x;
-		f(x, y);
-		std::swap(nxt[x], nxt[y]);
-		return true;
-	}
-
-	// g(x, y) : y に x をマージ
-	template <typename F, typename G>
-	int unite(int x, int y, const F &f, const G &g) {
-		if ((x = find(x)) == (y = find(y))) return false;
-		if (data[x] > data[y]) {
-			g(x, y);
-			std::swap(x, y);
-		}
-		else f(x, y);
-		data[x] += data[y];
-		data[y] = x;
-		return true;
-	}
-
-	int size(int k) { return -data[find(k)]; }
-
-	int same(int x, int y) { return find(x) == find(y); }
-
-	std::vector<int> enumerate(int i) {
-		std::vector<int> res{i};
-		for (int j = nxt[i]; j != i; j = nxt[j]) res.push_back(j);
 		return res;
 	}
 
-	std::vector<std::vector<int>> groups() {
-		std::vector<std::vector<int>> ret;
-		std::vector<bool> vis(data.size());
-		for (int u = 0; u < (int)data.size(); ++u) if (!vis[u]) {
-			ret.emplace_back(enumerate(u));
-			for (auto& v : ret.back()) vis[v] = 1;
+	// debug
+	friend ostream& operator << (ostream& s, const ProjectSelection &g) {
+		const auto &edges = g.get_edges();
+		for (const auto &e : edges) s << e << endl;
+		return s;
+	}
+
+	private:
+	// edge class
+	struct Edge {
+		// core members
+		int rev, from, to;
+		COST cap, icap, flow;
+
+		// constructor
+		Edge(int r, int f, int t, COST c)
+			: rev(r), from(f), to(t), cap(c), icap(c), flow(0) {}
+		void reset() { cap = icap, flow = 0; }
+
+		// debug
+		friend ostream& operator << (ostream& s, const Edge& E) {
+			return s << E.from << "->" << E.to << '(' << E.flow << '/' << E.icap << ')';
 		}
-		return ret;
+	};
+
+	// inner data
+	int N, S, T;
+	COST OFFSET, INF;
+	vector<vector<Edge>> list;
+	vector<pair<int,int>> pos;
+
+	// add edge
+	Edge &get_rev_edge(const Edge &e) {
+		if (e.from != e.to) return list[e.to][e.rev];
+		else return list[e.to][e.rev + 1];
+	}
+	Edge &get_edge(int i) {
+		return list[pos[i].first][pos[i].second];
+	}
+	const Edge &get_edge(int i) const {
+		return list[pos[i].first][pos[i].second];
+	}
+	vector<Edge> get_edges() const {
+		vector<Edge> edges;
+		for (int i = 0; i < (int)pos.size(); ++i) {
+			edges.push_back(get_edge(i));
+		}
+		return edges;
+	}
+	void add_edge(int from, int to, COST cap) {
+		if (!cap) return;
+		pos.emplace_back(from, (int)list[from].size());
+		list[from].push_back(Edge((int)list[to].size(), from, to, cap));
+		list[to].push_back(Edge((int)list[from].size() - 1, to, from, 0));
+	}
+
+	// Dinic's algorithm
+	COST dinic(COST limit_flow) {
+		COST current_flow = 0;
+		vector<int> level((int)list.size(), -1), iter((int)list.size(), 0);
+
+		// Dinic BFS
+		auto bfs = [&]() -> void {
+			level.assign((int)list.size(), -1);
+			level[S] = 0;
+			queue<int> que;
+			que.push(S);
+			while (!que.empty()) {
+				int v = que.front();
+				que.pop();
+				for (const Edge &e : list[v]) {
+					if (level[e.to] < 0 && e.cap > 0) {
+						level[e.to] = level[v] + 1;
+						if (e.to == T) return;
+						que.push(e.to);
+					}
+				}
+			}
+		};
+
+		// Dinic DFS
+		auto dfs = [&](auto self, int v, COST up_flow) {
+			if (v == T) return up_flow;
+			COST res_flow = 0;
+			for (int &i = iter[v]; i < (int)list[v].size(); ++i) {
+				Edge &e = list[v][i], &re = get_rev_edge(e);
+				if (level[v] >= level[e.to] || e.cap == 0) continue;
+				COST flow = self(self, e.to, min(up_flow - res_flow, e.cap));
+				if (flow <= 0) continue;
+				res_flow += flow;
+				e.cap -= flow, e.flow += flow;
+				re.cap += flow, re.flow -= flow;
+				if (res_flow == up_flow) break;
+			}
+			return res_flow;
+		};
+
+		// flow
+		while (current_flow < limit_flow) {
+			bfs();
+			if (level[T] < 0) break;
+			iter.assign((int)iter.size(), 0);
+			while (current_flow < limit_flow) {
+				COST flow = dfs(dfs, S, limit_flow - current_flow);
+				if (!flow) break;
+				current_flow += flow;
+			}
+		}
+		return current_flow;
+	};
+	COST dinic() { return dinic(numeric_limits<COST>::max() / 2); }
+};
+
+// K-value Two Variable Monge Function Optimization 
+/*
+   X[i] = 0, 1, ..., K-1 -> (x[i][1], ..., x[i][K-1])
+
+   X[i] < d -> x[i][d] = 1
+   X[i] = d -> x[i][1] = 0, ..., x[i][d] = 0, x[i][d+1] = 1, ..., x[i][K] = 1
+
+   X[i] = 0   -> (1, 1, 1, ..., 1, 1)
+   X[i] = 1   -> (0, 1, 1, ..., 1, 1)
+   X[i] = 2   -> (0, 0, 1, ..., 1, 1)
+   ...
+   X[i] = K-2 -> (0, 0, 0, ..., 0, 1)
+   X[i] = K-1 -> (0, 0, 0, ..., 0, 0)
+ */
+
+template<class COST>
+struct K_ProjectSelection {
+	// inner data
+	int N, N01;
+	COST INF;
+	vector<int> ks;  // size of x[i]
+	vector<vector<int>> x;  // index of x[i][k] in normal submodular optimization
+	ProjectSelection<COST> g;
+
+	// constructors
+	K_ProjectSelection() {}
+	K_ProjectSelection(int N, int K, COST inf = numeric_limits<COST>::max() / 2) {
+		vector<int> ks(N, K);
+		init(ks, inf);
+	}
+	K_ProjectSelection(const vector<int> &ks, COST inf = numeric_limits<COST>::max() / 2) {
+		init(ks, inf);
+	}
+	void init(const vector<int> &iks, COST inf = numeric_limits<COST>::max() / 2) {
+		N = (int)iks.size(), INF = inf, ks = iks, N01 = 0;
+		x.resize(N);
+		for (int i = 0; i < N; i++) {
+			assert(ks[i] >= 2);
+			x[i].assign(ks[i], 0);
+			for (int k = 1; k < ks[i]; k++) x[i][k] = N01++;
+		}
+		g.init(N01, INF);
+		for (int i = 0; i < N; i++) {
+			for (int k = 1; k < ks[i] - 1; k++) {
+				g.add_constraint01(x[i][k + 1], x[i][k]);
+			}
+		}
+	}
+
+	// add constant cost
+	void add_cost(COST cost) { g.add_cost(cost); }
+
+	// add 1-variable function
+	void add_single_cost(int xi, const vector<COST> &cost) {
+		assert(0 <= xi && xi < N);
+		assert((int)cost.size() == ks[xi]);
+		g.add_cost(cost[ks[xi] - 1]);
+		for (int k = 1; k < ks[xi]; k++) {
+			g.add_single_cost(x[xi][k], 0, cost[k-1] - cost[k]);
+		}
+	}
+
+	// add 2-variable Monge function
+	// cost[i][j]+cost[i+1][j+1] <= cost[i+1][j]+cost[i][j+1]
+	void add_monge_function(int xi, int xj, vector<vector<COST>> cost) {
+		assert(0 <= xi && xi < N);
+		assert(0 <= xj && xj < N);
+		assert(xi != xj);
+		assert(cost.size() == ks[xi]);
+		assert(cost[0].size() == ks[xj]);
+		vector<COST> icost(ks[xi]), jcost(ks[xj]);
+		for (int ki = 0; ki < ks[xi]; ki++) {
+			icost[ki] = cost[ki][0];
+			for (int kj = 0; kj < ks[xj]; kj++) cost[ki][kj] -= icost[ki];
+		}
+		for (int kj = 0; kj < ks[xj]; kj++) {
+			jcost[kj] = cost[0][kj];
+			for (int ki = 0; ki < ks[xi]; ki++) cost[ki][kj] -= jcost[kj];
+		}
+		add_single_cost(xi, icost), add_single_cost(xj, jcost);
+		for (int ki = 1; ki < ks[xi]; ki++) {
+			for (int kj = 1; kj < ks[xj]; kj++) {
+				COST c = cost[ki][kj] - cost[ki][kj-1] - cost[ki-1][kj] + cost[ki-1][kj-1];
+				assert(c <= 0);
+				g.add_profit00(x[xi][ki], x[xj][kj], -c);
+			}
+		}
+	}
+
+	// solve
+	COST solve() { return g.solve(); }
+
+	// reconstruct the optimal assignment
+	// call after calclating flow !
+	vector<int> reconstruct() {
+		vector<int> res(N, 0);
+		vector<bool> tres = g.reconstruct();
+		for (int i = 0; i < N; i++) for (int ki = 1; ki < ks[i]; ki++) {
+			res[i] += not tres[x[i][ki]];
+		}
+		return res;
 	}
 };
-// ===== END INCLUDE: ../../data-structure/union-find.hpp =====
+// ===== END INCLUDE: ../../flow/project-selection-problem.hpp =====
 
 void yamada::solve()
 {
-	IN(N,M,P,Q,D);
-	UnionFind uf(N),UF(N);
-	rep(M){
-		IN(u,v,w); --u; --v;
-		if(w>=P){
-			UF.unite(u,v);
-		}
-		if(w>=P+Q){
-			uf.unite(u,v);
-		}
+	IN(H,W,A,B,R=LL*W*H,X=LL*(W-2)*(H-2));
+	ProjectSelection<ll> g(H*W);
+	auto idx=[&](ll i,ll j){return i*W+j;};
+	rep(i,H)rep(j,W){
+		ll f=0;
+		ll t=-R[i][j];
+		if(i+j&1)swap(f,t);
+		g.add_single_cost(idx(i,j),f,t);
 	}
-	sum_segtree<ll> seg(vl(N,0));
-	vc<bool> vs(N);
-	out=UF.groups()|SUM(GR)->ll{
-		each(U,GR)seg.set(U,1);
-		auto ans=GR|SUM(u0)->ll{
-			if(vs[u0])return 0;
-			auto gr=uf.enumerate(u0);
-			each(u,gr)vs[u]=1;
-			each(u,gr)seg.set(u,0);
-			auto ans=gr|SUM(u){
-				ll ans=len(gr)-1;
-				ans+=seg(0,u);
-				if(u+D+1<N)ans+=seg(u+D+1,N);
-				return ans;
-			};
-			each(u,gr)seg.set(u,1);
-			return ans;
-		};
-		each(U,GR)seg.set(U,0);
-		return ans;
-	};
+	rep(i,H-1)rep(j,W){
+		g.add_profit00(idx(i,j),idx(i+1,j),B);
+		g.add_profit11(idx(i,j),idx(i+1,j),B);
+	}
+	rep(i,H)rep(j,W-1){
+		g.add_profit00(idx(i,j),idx(i,j+1),A);
+		g.add_profit11(idx(i,j),idx(i,j+1),A);
+	}
+	vl DI{0,0,1,2,2};
+	vl DJ{0,2,1,0,2};
+	rep(i,H-2)rep(j,W-2){
+		vc<int> st;
+		each(di,dj,Zip(DI,DJ)){
+			ll I=i+di;
+			ll J=j+dj;
+			st.eb(idx(I,J));
+		}
+		if(i+j&1)g.add_profit_all0(st,X[i][j]);
+		else g.add_profit_all1(st,X[i][j]);
+	}
+	out=-g.solve();
+	auto fn=g.reconstruct();
+	rep(i,H){
+		out=range(W)|MAP(j){return fn[idx(i,j)]^i&1^j&1?'R':'G';}|rtos;
+	}
 }

@@ -1,43 +1,49 @@
 #include "../../template/multitest-template.hpp"
 
+constexpr int DIV=300;
 void yamada::solve()
 {
-	IN(N,M,S=--LL,A=LL*N,UV=PR(--LL,--LL)[M]);
-	vvp g(N);
-	err("A");
-	rep(ei,M){
-		auto[u,v]=UV[ei];
-		err(u,v);
-		g[u].eb(ei,v);
-		g[v].eb(ei,u);
+	IN(N,Q);
+	vvl A,B;
+	vl Blaz;
+	rep(l,0,N,DIV){
+		ll r=min(l,l+DIV);
+		A.eb(r-l);
+		B.eb(r-l);
+		Blaz.eb(0);
 	}
-	err("A");
-	vl dp(M,infLL);
-	minpq<pl>q;
-	each(ei,v,g[S]){
-		q.emplace(1,ei);
-		dp[ei]=1;
-	}
-	while(q.size()){
-		auto[d,ei]=q.top(); q.pop();
-		if(dp[ei]!=d)continue;
-		auto[u,v]=UV[ei];
-		rep(2){
-			swap(u,v);
-			each(ej,k,g[v]){
-				ll add=A[k]-A[u]>A[u]-A[v];
-				if(amin(dp[ej],d+add)){
-					q.emplace(d+add,ej);
-				}
+	each(a,A|Join)in(a);
+	ll ans=A|Join|Sum;
+	rep(Q){
+		IN(op,l,r); --l;
+		ll L=l/DIV;
+		l%=DIV;
+		ll R=r/DIV;
+		r%=DIV;
+		if(op==1){
+			if(L==R){
+				rep(j,l,r)++B[L][j];
+			}
+			else{
+				rep(i,L+1,R)++Blaz[i];
 			}
 		}
-	}
-	vl ans(N,infLL);
-	each(uv,d,Zip(UV,dp)){
-		auto[u,v]=uv;
-		amin(ans[u],d);
-		amin(ans[v],d);
-	}
-	ans[S]=0;
-	out=ans|MAP(d)->ll{return d<infLL?d:-1;}|rtov;
-}
+		else{
+			if(L==R){
+				if(Blaz[L]){
+					--Blaz[L];
+					rep(i,len(B[L]))if(!inLR(l,i,r))B[L][i]++;
+				}
+				else{
+					rep(i,l,r){
+						if(!B[L][i]){
+							ans-=ceil(A[L][i],2);
+							A[L][i]/=2;
+						}
+						else{
+							--B[L][i];
+						}
+					}
+				}
+			}
+			else{

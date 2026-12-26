@@ -1,13 +1,16 @@
-#include "../../template/multitest-template.hpp"
-#include "../../segment-tree/lazy-segment-tree-utility.hpp"
+#include "../../template/template.hpp"
 
 void yamada::solve()
 {
-	IN(N,M);
-	addmax_lazyseg<ll>seg(vl(M,0));
-	rep(N){
-		IN(l,r); --l;
-		seg.apply(l,r,1);
-	}
-	out(N-seg());
+	IN(N,A,B);
+	vl ans{infLL};
+	ans.eb(N*A);
+	ans.eb(Digits(N,10).size()*B);
+	ans.eb((msb(N)+1)*A);
+	auto dig=Digits(N,16);
+	if(Max(dig)<10)ans.eb(len(dig)*B);
+	err(ans);
+	ll cns=Min(ans);
+	ll bns=(ans|Find(cns))-ans.begin();
+	out(bns,cns);
 }

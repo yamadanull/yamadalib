@@ -1,4 +1,4 @@
-puts [N=5000,M=1000]*' '
+puts [N=rand(1..4),K=rand(1..50)]*' '
 N.times{
-  puts M.times.map{rand(0..1)}*''
+  puts [a=rand(1..10),b=rand(1..10),c=rand(1..10)]*' '
 }

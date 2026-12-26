@@ -15,4 +15,4 @@ vector<int> bfs(vector<vector<int>>& g, vector<int> st) {
 	}
 	return d;
 }
-vector<int> bfs(vector<vector<int>>& g, int st = 0) { return bfs(g, {st}); }
+vector<int> bfs(vector<vector<int>>& g, int st = 0) { return bfs(g, vector<int>(1, st)); }
